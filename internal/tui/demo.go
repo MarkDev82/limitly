@@ -1,0 +1,77 @@
+package tui
+
+import (
+	"context"
+	"strings"
+	"time"
+
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/MarkDev82/clean_usage/internal/config"
+	"github.com/MarkDev82/clean_usage/internal/engine"
+	"github.com/MarkDev82/clean_usage/internal/provider"
+	"github.com/MarkDev82/clean_usage/internal/usage"
+)
+
+type demoProvider struct{ provider.Provider }
+
+func (demoProvider) Detect() (string, bool) { return "", true }
+func (demoProvider) Fetch(context.Context, string) (usage.Snapshot, error) {
+	return usage.Snapshot{}, nil
+}
+
+// demoModel builds a model filled with made-up numbers: used for screenshots
+// and `cleanusage render --demo`, so no real account data ends up in public.
+func demoModel(version string, cfg *config.Config) *model {
+	paths := map[string]string{
+		"claude": `~\.local\bin\claude.exe`,
+		"codex":  `~\AppData\Local\Programs\OpenAI\Codex\bin\codex.exe`,
+		"agy":    `~\AppData\Local\agy\bin\agy.exe`,
+	}
+	var dets []engine.Detected
+	for _, p := range provider.All() {
+		dets = append(dets, engine.Detected{Provider: demoProvider{p}, Bin: paths[p.ID()], Found: true})
+	}
+	m := newModel(version, cfg, dets)
+	now := time.Now()
+	m.now = now
+	in := func(d time.Duration) *time.Time { t := now.Add(d); return &t }
+
+	m.snaps["claude"] = usage.Snapshot{Provider: "claude", Plan: "Max 5x", Status: usage.StatusOK, FetchedAt: now.Add(-14 * time.Second),
+		Meters: []usage.Meter{
+			{ID: "five_hour", Label: "Session (5h)", UsedPct: 43, ResetsAt: in(2*time.Hour + 13*time.Minute), WindowMins: 300},
+			{ID: "seven_day", Label: "Weekly", UsedPct: 71, ResetsAt: in(3*24*time.Hour + 5*time.Hour), WindowMins: 10080},
+			{ID: "seven_day_opus", Label: "Weekly · Opus", UsedPct: 92, ResetsAt: in(3*24*time.Hour + 5*time.Hour), WindowMins: 10080},
+		}}
+	m.snaps["codex"] = usage.Snapshot{Provider: "codex", Plan: "Plus", Status: usage.StatusOK, FetchedAt: now.Add(-14 * time.Second),
+		Meters: []usage.Meter{
+			{ID: "codex:primary", Label: "Session (5h)", UsedPct: 12, ResetsAt: in(4*time.Hour + 2*time.Minute), WindowMins: 300},
+			{ID: "codex:secondary", Label: "Weekly", UsedPct: 34, ResetsAt: in(5*24*time.Hour + 9*time.Hour), WindowMins: 10080},
+		},
+		Details: []usage.Detail{{Label: "Reset credits", Value: "2 available"}}}
+	m.snaps["agy"] = usage.Snapshot{Provider: "agy", Status: usage.StatusOK, FetchedAt: now.Add(-14 * time.Second),
+		Meters: []usage.Meter{
+			{ID: "gemini-5h", Label: "Gemini · 5h", Group: "Gemini", UsedPct: 24, ResetsAt: in(2*time.Hour + 36*time.Minute), WindowMins: 300},
+			{ID: "gemini-weekly", Label: "Gemini · Weekly", Group: "Gemini", UsedPct: 6, ResetsAt: in(6*24*time.Hour + 21*time.Hour), WindowMins: 10080},
+			{ID: "3p-5h", Label: "Claude & GPT · 5h", Group: "Claude & GPT", UsedPct: 0, WindowMins: 300},
+			{ID: "3p-weekly", Label: "Claude & GPT · Weekly", Group: "Claude & GPT", UsedPct: 0, WindowMins: 10080},
+		}}
+	return m
+}
+
+// RenderDemo draws one frame of the panel with synthetic data.
+func RenderDemo(version string, w, h int, settings, color bool) string {
+	cfg := config.Default()
+	m := demoModel(version, cfg)
+	m.w, m.h = w, h
+	if settings {
+		m.tab = tabSettings
+	}
+	m.clamp()
+	lines, _ := m.screen()
+	out := joinLines(lines)
+	if !color {
+		out = ansi.Strip(out)
+	}
+	return strings.TrimRight(out, "\n")
+}

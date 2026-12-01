@@ -1,0 +1,317 @@
+// Package tui is the interactive panel (Bubble Tea).
+package tui
+
+import (
+	"context"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/MarkDev82/clean_usage/internal/cache"
+	"github.com/MarkDev82/clean_usage/internal/config"
+	"github.com/MarkDev82/clean_usage/internal/engine"
+	"github.com/MarkDev82/clean_usage/internal/usage"
+)
+
+type tab int
+
+const (
+	tabUsage tab = iota
+	tabSettings
+)
+
+const (
+	minW = 36
+	minH = 8
+)
+
+type (
+	tickMsg    time.Time
+	spinMsg    struct{}
+	fetchedMsg struct {
+		id   string
+		snap usage.Snapshot
+	}
+)
+
+type model struct {
+	version string
+	cfg     *config.Config
+	dets    []engine.Detected
+
+	snaps    map[string]usage.Snapshot
+	inflight map[string]bool
+	nextDue  map[string]time.Time
+	fails    map[string]int
+	seenMod  map[string]time.Time
+
+	now      time.Time
+	w, h     int
+	tab      tab
+	scroll   int // usage tab
+	sel      int // settings: selected row index
+	sscroll  int // settings: first visible row
+	spinning bool
+	spin     int
+	ticks    int
+	toast    string
+	toastEnd time.Time
+}
+
+// New builds the panel model. Cached snapshots are loaded immediately so the
+// first frame already has data.
+func New(version string, cfg *config.Config) tea.Model {
+	m := newModel(version, cfg, engine.DetectAll())
+	m.loadCache()
+	return m
+}
+
+// newModel builds a model around an explicit provider list (tests inject fakes).
+func newModel(version string, cfg *config.Config, dets []engine.Detected) *model {
+	return &model{
+		version:  version,
+		cfg:      cfg,
+		dets:     dets,
+		snaps:    map[string]usage.Snapshot{},
+		inflight: map[string]bool{},
+		nextDue:  map[string]time.Time{},
+		fails:    map[string]int{},
+		seenMod:  map[string]time.Time{},
+		now:      time.Now(),
+	}
+}
+
+func (m *model) loadCache() {
+	for _, d := range m.dets {
+		id := d.Provider.ID()
+		if !d.Found {
+			m.snaps[id] = usage.Snapshot{Provider: id, Status: usage.StatusNotInstalled}
+			continue
+		}
+		if s, ok := cache.Read(id); ok {
+			m.snaps[id] = s
+			m.seenMod[id] = cache.ModTime(id)
+			if s.Status == usage.StatusOK {
+				if iv := m.interval(); iv > 0 {
+					m.nextDue[id] = s.FetchedAt.Add(iv)
+				} else {
+					m.nextDue[id] = farFuture
+				}
+			}
+		}
+	}
+}
+
+var farFuture = time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC)
+
+func (m *model) interval() time.Duration {
+	return time.Duration(m.cfg.Interval()) * time.Second
+}
+
+func (m *model) Init() tea.Cmd {
+	return tea.Batch(tickCmd(), m.startDue(false))
+}
+
+func tickCmd() tea.Cmd {
+	return tea.Tick(time.Second, func(t time.Time) tea.Msg { return tickMsg(t) })
+}
+
+func spinCmd() tea.Cmd {
+	return tea.Tick(90*time.Millisecond, func(time.Time) tea.Msg { return spinMsg{} })
+}
+
+func fetchCmd(d engine.Detected, prev *usage.Snapshot) tea.Cmd {
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 75*time.Second)
+		defer cancel()
+		s := engine.Fetch(ctx, d, prev)
+		_ = cache.Write(s)
+		return fetchedMsg{id: d.Provider.ID(), snap: s}
+	}
+}
+
+func (m *model) anyInflight() bool {
+	for _, v := range m.inflight {
+		if v {
+			return true
+		}
+	}
+	return false
+}
+
+// startDue launches a fetch for every enabled, detected provider whose time has
+// come (force ignores the schedule).
+func (m *model) startDue(force bool) tea.Cmd {
+	var cmds []tea.Cmd
+	for _, d := range m.dets {
+		id := d.Provider.ID()
+		if !d.Found || !m.cfg.Provider(id).Enabled || m.inflight[id] {
+			continue
+		}
+		if !force {
+			due, ok := m.nextDue[id]
+			if _, have := m.snaps[id]; have && ok && m.now.Before(due) {
+				continue
+			}
+			// manual mode: only fetch when there is nothing to show yet
+			if m.cfg.Interval() == 0 {
+				if s, have := m.snaps[id]; have && s.Status != usage.StatusNotInstalled {
+					continue
+				}
+			}
+		}
+		m.inflight[id] = true
+		var prev *usage.Snapshot
+		if s, ok := m.snaps[id]; ok && s.HasData() {
+			prev = &s
+		}
+		cmds = append(cmds, fetchCmd(d, prev))
+	}
+	if len(cmds) > 0 && !m.spinning {
+		m.spinning = true
+		cmds = append(cmds, spinCmd())
+	}
+	return tea.Batch(cmds...)
+}
+
+// refreshAll is the manual refresh (r / click).
+func (m *model) refreshAll() tea.Cmd {
+	m.dets = engine.DetectAll() // pick up tools installed while we were running
+	for _, d := range m.dets {
+		if !d.Found {
+			id := d.Provider.ID()
+			m.snaps[id] = usage.Snapshot{Provider: id, Status: usage.StatusNotInstalled}
+		}
+	}
+	m.setToast("Refreshing…")
+	return m.startDue(true)
+}
+
+func (m *model) setToast(s string) {
+	m.toast = s
+	m.toastEnd = time.Now().Add(2500 * time.Millisecond)
+}
+
+// backoff decides when to ask again after a fetch.
+func (m *model) backoff(id string, s usage.Snapshot) time.Duration {
+	base := m.interval()
+	if base == 0 {
+		return time.Until(farFuture)
+	}
+	switch s.Status {
+	case usage.StatusLoggedOut, usage.StatusNoLimits:
+		if base < 5*time.Minute {
+			base = 5 * time.Minute
+		}
+	}
+	if s.Status == usage.StatusError || s.Warning != "" {
+		n := m.fails[id]
+		if n > 3 {
+			n = 3
+		}
+		base <<= n
+		if base > 15*time.Minute {
+			base = 15 * time.Minute
+		}
+	}
+	return base
+}
+
+// syncCache adopts fresher data written by another cleanusage instance, so
+// several open panels share one set of CLI calls.
+func (m *model) syncCache() {
+	for _, d := range m.dets {
+		id := d.Provider.ID()
+		if !d.Found || m.inflight[id] {
+			continue
+		}
+		mt := cache.ModTime(id)
+		if mt.IsZero() || !mt.After(m.seenMod[id]) {
+			continue
+		}
+		m.seenMod[id] = mt
+		s, ok := cache.Read(id)
+		if !ok || !s.FetchedAt.After(m.snaps[id].FetchedAt) {
+			continue
+		}
+		m.snaps[id] = s
+		if iv := m.interval(); iv > 0 {
+			if due := s.FetchedAt.Add(iv); due.After(m.nextDue[id]) {
+				m.nextDue[id] = due
+			}
+		}
+	}
+}
+
+func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.w, m.h = msg.Width, msg.Height
+		m.clamp()
+		return m, nil
+
+	case tickMsg:
+		m.now = time.Time(msg)
+		m.ticks++
+		if m.ticks%3 == 0 {
+			m.syncCache()
+		}
+		if m.toast != "" && time.Now().After(m.toastEnd) {
+			m.toast = ""
+		}
+		return m, tea.Batch(tickCmd(), m.startDue(false))
+
+	case spinMsg:
+		m.spin++
+		if m.anyInflight() {
+			return m, spinCmd()
+		}
+		m.spinning = false
+		return m, nil
+
+	case fetchedMsg:
+		m.inflight[msg.id] = false
+		m.snaps[msg.id] = msg.snap
+		m.seenMod[msg.id] = cache.ModTime(msg.id)
+		if msg.snap.Status == usage.StatusError || msg.snap.Warning != "" {
+			m.fails[msg.id]++
+		} else {
+			m.fails[msg.id] = 0
+		}
+		m.nextDue[msg.id] = time.Now().Add(m.backoff(msg.id, msg.snap))
+		m.clamp()
+		return m, nil
+
+	case tea.KeyPressMsg:
+		return m.onKey(msg)
+	case tea.MouseClickMsg:
+		return m.onClick(msg)
+	case tea.MouseWheelMsg:
+		return m.onWheel(msg)
+	}
+	return m, nil
+}
+
+func (m *model) View() tea.View {
+	lines, _ := m.screen()
+	v := tea.NewView(joinLines(lines))
+	v.AltScreen = true
+	v.MouseMode = tea.MouseModeCellMotion
+	v.WindowTitle = "cleanusage"
+	return v
+}
+
+func joinLines(lines []string) string {
+	n := 0
+	for _, l := range lines {
+		n += len(l) + 1
+	}
+	b := make([]byte, 0, n)
+	for i, l := range lines {
+		if i > 0 {
+			b = append(b, '\n')
+		}
+		b = append(b, l...)
+	}
+	return string(b)
+}
