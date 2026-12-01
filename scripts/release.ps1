@@ -37,6 +37,14 @@ Write-Host 'Running tests...'
 go test ./...
 if ($LASTEXITCODE -ne 0) { throw 'tests failed' }
 
+# Windows' tar stores every file as 0666 (binary not executable), so tarballs are
+# written by a tiny Go helper built for this machine, outside dist\.
+$tools = Join-Path ([IO.Path]::GetTempPath()) 'cleanusage-release-tools'
+New-Item -ItemType Directory -Force $tools | Out-Null
+$maketar = Join-Path $tools 'maketar.exe'
+go build -o $maketar ./scripts/maketar
+if ($LASTEXITCODE -ne 0) { throw 'could not build scripts/maketar' }
+
 $targets = @(
     @('windows', 'amd64'), @('windows', 'arm64'),
     @('linux', 'amd64'), @('linux', 'arm64'),
@@ -58,7 +66,8 @@ try {
         if ($os -eq 'windows') {
             Compress-Archive -Path (Join-Path $stage '*') -DestinationPath (Join-Path $dist "$name.zip")
         } else {
-            tar -C $stage -czf (Join-Path $dist "$name.tar.gz") .
+            & $maketar (Join-Path $dist "$name.tar.gz") $exeName (Join-Path $stage $exeName) (Join-Path $stage 'LICENSE') (Join-Path $stage 'README.md')
+            if ($LASTEXITCODE -ne 0) { throw "tar failed for $os/$arch" }
         }
         Remove-Item -Recurse -Force $stage
     }
