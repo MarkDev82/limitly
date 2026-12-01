@@ -1,0 +1,110 @@
+# cleanusage
+
+**One terminal panel for the usage limits of your AI coding CLIs** — Claude Code, Codex and Antigravity — with live percentages and reset timers, detected automatically from your machine.
+
+[Español](README.es.md)
+
+![cleanusage usage view](docs/usage.png)
+
+If you keep several agents open at once, each with its own 5-hour window, weekly cap and reset time, `cleanusage` puts all of them on one screen. It looks and behaves like the AI CLIs you already use: a full-window panel that fits your terminal, keyboard **and** mouse control, and a settings page to choose what you see.
+
+- **Automatic.** Finds `claude`, `codex` and `agy` on your PATH. Nothing to configure.
+- **Fast.** A single ~5 MB binary; the panel opens instantly from cache and refreshes in the background.
+- **Private.** It never reads your credentials, makes no network calls of its own and has no telemetry (details [below](#how-the-numbers-are-obtained)).
+- **Responsive.** Cards flow into columns on wide windows and stack on narrow ones; it keeps working down to 36×8.
+- **Configurable.** Show or hide each tool, each limit, plan badges, reset timers; choose *used* or *left*, relative or absolute reset times, and the refresh interval.
+
+## Install
+
+**Windows 10/11** — one line in PowerShell (no admin rights, works in Windows PowerShell 5.1 and PowerShell 7):
+
+```powershell
+irm https://raw.githubusercontent.com/MarkDev82/clean_usage/main/install.ps1 | iex
+```
+
+Then open a new terminal and run:
+
+```powershell
+cleanusage
+```
+
+The installer downloads the release zip, verifies its SHA-256, installs to `%LOCALAPPDATA%\Programs\cleanusage` and adds that folder to your user PATH. Run it again any time to update. To remove it: `$env:CLEANUSAGE_UNINSTALL=1; irm https://raw.githubusercontent.com/MarkDev82/clean_usage/main/install.ps1 | iex`.
+
+Other ways:
+
+- **Go**: `go install github.com/MarkDev82/clean_usage/cmd/cleanusage@latest`
+- **Manual**: download the archive for your platform from [Releases](https://github.com/MarkDev82/clean_usage/releases), check it against `checksums.txt` and put the binary on your PATH.
+
+> macOS and Linux: the code is cross-platform and release archives are built for both, but only Windows is tested and has an installer so far.
+
+## Using it
+
+| | |
+|---|---|
+| `tab` / `shift+tab`, `←` `→` | switch between **Usage** and **Settings** |
+| `↑` `↓` / `j` `k`, `pgup` `pgdn`, `home` `end` | scroll (Usage) · move the selection (Settings) |
+| `space` / `enter` | toggle or cycle the selected setting (`←` `→` also work) |
+| `r` | refresh everything now |
+| `v` | switch between *used* and *left* |
+| `q` / `ctrl+c` | quit |
+| **mouse** | click the tabs, `⇅ used`, `⟳ refresh` and any setting; the wheel scrolls |
+
+While the mouse is captured, hold **Shift** to select text with your terminal.
+
+![cleanusage settings view](docs/settings.png)
+
+### Settings
+
+Saved automatically to `%APPDATA%\cleanusage\config.json`.
+
+- **General**: refresh interval (1–15 min or manual) · show values as *used* / *left* · reset time *relative* / *absolute* / *both* · "updated" caption · show tools that aren't installed.
+- **Per tool**: show on the dashboard · plan badge · reset timers · and one switch for every limit it reports (for example *Weekly · Opus*).
+
+## How the numbers are obtained
+
+`cleanusage` does not scrape websites and does not touch your tokens. It asks each vendor's own CLI, which authenticates itself:
+
+| Tool | Source | Typical time |
+|---|---|---|
+| **Claude Code** | `claude -p "/usage"` — a local command: no model call, no tokens spent, no session saved — plus `claude auth status` once for the plan name | ~2 s |
+| **Codex** | `codex app-server` (JSON-RPC `account/rateLimits/read`); if that fails, the newest rate-limit snapshot Codex itself wrote in `~/.codex/sessions` | ~2 s |
+| **Antigravity** | `agy -p /usage --output-format json` | ~2 s |
+
+What it stores: only the resulting numbers, in `%LOCALAPPDATA%\cleanusage` (so a new window opens with data on screen, and several open panels share one set of calls). `claude auth status` also prints your account e-mail; it is read in memory for the plan name and discarded.
+
+Child processes run hidden, at low priority, with a hard timeout, and are killed as a tree if they hang. If a CLI changes its output or a call fails, the panel keeps showing the last good data with a warning and backs off before trying again.
+
+Tested with Claude Code 2.1.333, Codex CLI 0.172.0 and Antigravity CLI 1.5.21 on Windows 11. These are the vendors' own commands rather than a published API, so a future CLI update could change them — `cleanusage doctor` shows exactly what each source returned.
+
+## Commands
+
+```text
+cleanusage                  open the panel
+cleanusage --json           fetch fresh data and print it as JSON
+cleanusage --json --cached  print the cached data as JSON (instant)
+cleanusage --once           print a one-shot text summary
+cleanusage doctor           show what was detected, from where, and how long each source took
+cleanusage config           print the path of the settings file
+cleanusage render --demo    draw one frame with sample data (add: 100x30, settings, --color)
+```
+
+Override a CLI location with `CLEANUSAGE_CLAUDE`, `CLEANUSAGE_CODEX` or `CLEANUSAGE_AGY`; relocate settings and cache with `CLEANUSAGE_HOME`.
+
+## Build and test
+
+```powershell
+go build ./cmd/cleanusage
+go test ./...
+```
+
+Needs Go 1.26+. The TUI is built with [Bubble Tea](https://github.com/charmbracelet/bubbletea) v2 and [Lip Gloss](https://github.com/charmbracelet/lipgloss) v2. `scripts/release.ps1 vX.Y.Z` builds every platform archive and publishes the release.
+
+## Roadmap
+
+- macOS / Linux installer script and Homebrew / Scoop / winget packages
+- optional local token statistics per day and per model
+- burn-rate hints ("at this pace you'll hit the limit in…")
+
+## License
+
+[MIT](LICENSE)
