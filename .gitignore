@@ -1,0 +1,19 @@
+# build output
+/dist/
+*.exe
+*.test
+*.out
+/cleanusage
+/cleanusage.exe
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# local agent / tooling files never belong in the repo
+.claude/
+CLAUDE.md
+.codex/
+.gemini/
