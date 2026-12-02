@@ -61,9 +61,17 @@ p { margin: 0 0 1em; }
 .skip { position: absolute; left: 12px; top: -48px; z-index: 20; padding: 8px 14px; background: var(--text); color: var(--bg); text-decoration: none; }
 .skip:focus { top: 12px; }
 
+/* the five tools as a signature: a thin segmented line and a row of dots (the only places colour appears outside a tool's own frame and name) */
+.strip { display: flex; gap: 4px; height: 3px; }
+.strip i { flex: 1; }
+.top .strip { position: absolute; inset: 0 0 auto 0; }
+.dots5 { display: inline-flex; gap: 5px; margin-right: 12px; vertical-align: 1px; }
+.dots5 i { width: 7px; height: 7px; border-radius: 50%; }
+.s-claude { background: var(--claude); } .s-codex { background: var(--codex); } .s-agy { background: var(--agy); } .s-grok { background: var(--grok); } .s-copilot { background: var(--copilot); }
+
 /* ---- header ---- */
 .top { position: sticky; top: 0; z-index: 10; background: rgb(22 22 22 / 0.86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.top__in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
+.top__in { padding-top: 3px; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; text-decoration: none; letter-spacing: -0.01em; }
 .brand svg { display: block; }
 .nav { display: flex; align-items: center; gap: clamp(14px, 3vw, 28px); font-size: 14px; }
@@ -150,14 +158,14 @@ p { margin: 0 0 1em; }
 .sec__lead { margin: 18px 0 0; font-size: 17px; }
 
 /* a frame drawn with CSS (no glyph seams), the title sits on its border like the cards of the app */
-.fcard { position: relative; margin: 0; padding: 30px 22px 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
-.fcard__title { position: absolute; top: 0; left: 16px; transform: translateY(-50%); margin: 0; padding: 0 8px; background: var(--bg); font-size: 14px; line-height: 1.2; }
-.fcard__tag { position: absolute; top: 0; right: 16px; transform: translateY(-50%); padding: 0 8px; background: var(--bg); font-size: 13px; line-height: 1.2; color: var(--soft); }
-.fcard--claude { border-color: var(--claude); } .fcard--claude .fcard__title { color: var(--claude); }
-.fcard--codex { border-color: var(--codex); } .fcard--codex .fcard__title { color: var(--codex); }
-.fcard--agy { border-color: var(--agy); } .fcard--agy .fcard__title { color: var(--agy); }
-.fcard--grok { border-color: var(--grok); } .fcard--grok .fcard__title { color: var(--grok); }
-.fcard--copilot { border-color: var(--copilot); } .fcard--copilot .fcard__title { color: var(--copilot); }
+.fcard { --card-bg: var(--bg); position: relative; margin: 0; padding: 30px 22px 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-bg); transition: background-color 0.25s; }
+.fcard__title { position: absolute; top: 0; left: 16px; transform: translateY(-50%); margin: 0; padding: 0 8px; background: var(--card-bg); font-size: 14px; line-height: 1.2; }
+.fcard__tag { position: absolute; top: 0; right: 16px; transform: translateY(-50%); padding: 0 8px; background: var(--card-bg); font-size: 13px; line-height: 1.2; color: var(--soft); }
+.fcard--claude { border-color: var(--claude); } .fcard--claude .fcard__title, .fcard--claude .fcard__tag { color: var(--claude); } .fcard--claude .bar__f { background: var(--claude); } .fcard--claude:hover { --card-bg: color-mix(in srgb, var(--claude) 7%, var(--bg)); }
+.fcard--codex { border-color: var(--codex); } .fcard--codex .fcard__title, .fcard--codex .fcard__tag { color: var(--codex); } .fcard--codex .bar__f { background: var(--codex); } .fcard--codex:hover { --card-bg: color-mix(in srgb, var(--codex) 7%, var(--bg)); }
+.fcard--agy { border-color: var(--agy); } .fcard--agy .fcard__title, .fcard--agy .fcard__tag { color: var(--agy); } .fcard--agy .bar__f { background: var(--agy); } .fcard--agy:hover { --card-bg: color-mix(in srgb, var(--agy) 7%, var(--bg)); }
+.fcard--grok { border-color: var(--grok); } .fcard--grok .fcard__title, .fcard--grok .fcard__tag { color: var(--grok); } .fcard--grok .bar__f { background: var(--grok); } .fcard--grok:hover { --card-bg: color-mix(in srgb, var(--grok) 7%, var(--bg)); }
+.fcard--copilot { border-color: var(--copilot); } .fcard--copilot .fcard__title, .fcard--copilot .fcard__tag { color: var(--copilot); } .fcard--copilot .bar__f { background: var(--copilot); } .fcard--copilot:hover { --card-bg: color-mix(in srgb, var(--copilot) 7%, var(--bg)); }
 
 .grid { display: grid; gap: 34px 24px; grid-template-columns: 1fr; }
 @media (min-width: 640px) { .grid--tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -191,8 +199,8 @@ p { margin: 0 0 1em; }
 .fcard--plain .fcard__body p:last-child { margin-bottom: 0; }
 
 /* ---- footer ---- */
-.foot { border-top: 1px solid var(--line); padding: 36px 0 56px; font-size: 13px; color: var(--dim); }
-.foot__in { display: flex; flex-wrap: wrap; gap: 18px 40px; justify-content: space-between; }
+.foot { padding: 0 0 56px; font-size: 13px; color: var(--dim); }
+.foot__in { padding-top: 36px; display: flex; flex-wrap: wrap; gap: 18px 40px; justify-content: space-between; }
 .foot p { margin: 0; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .foot a { color: var(--soft); }

@@ -12,7 +12,7 @@
   "hero.eyebrow": "Free for noncommercial use · source available",
   "hero.h1": "know your limits.",
   "hero.h1sub": "limitly: the usage limits of your AI CLIs, in one terminal panel.",
-  "hero.lead": "Percentages, reset timers and tokens for Claude Code, Codex, Antigravity, Grok and GitHub Copilot, side by side. It asks each tool's own CLI, so there is nothing to configure.",
+  "hero.lead": "Percentages, reset timers and tokens for <span class=\"a-claude\">Claude Code</span>, <span class=\"a-codex\">Codex</span>, <span class=\"a-agy\">Antigravity</span>, <span class=\"a-grok\">Grok</span> and <span class=\"a-copilot\">GitHub Copilot</span>, side by side. It asks each tool's own CLI, so there is nothing to configure.",
   "hero.install.label": "Install on Windows",
   "hero.install.note": "PowerShell 5.1 or 7 · no administrator rights",
   "hero.install.other": "Other ways to install",

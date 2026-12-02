@@ -48,6 +48,10 @@ type tool struct {
 	NoteKey              string
 }
 
+// ReadsHead is the program of the command (it takes the colour of its tool), ReadsTail the rest.
+func (t tool) ReadsHead() string { h, _, _ := strings.Cut(t.Reads, " "); return h }
+func (t tool) ReadsTail() string { _, r, _ := strings.Cut(t.Reads, " "); return " " + r }
+
 var tools = []tool{
 	{"claude", "Claude Code", "claude", "Session (5h)", 43, `claude -p "/usage"`, "prov.claude.note"},
 	{"codex", "Codex", "codex", "Weekly", 34, `codex app-server`, "prov.codex.note"},
@@ -69,7 +73,10 @@ type pageData struct {
 
 // allowedTags are the only tags a copy string may contain.
 var tagRe = regexp.MustCompile(`</?([a-zA-Z][a-zA-Z0-9]*)([^>]*)>`)
-var allowedTags = map[string]bool{"code": true, "kbd": true, "strong": true, "em": true, "br": true, "a": true}
+var allowedTags = map[string]bool{"code": true, "kbd": true, "strong": true, "em": true, "br": true, "a": true, "span": true}
+
+// a span may only carry the colour class of one of the five tools
+var spanRe = regexp.MustCompile(`^ class="a-(claude|codex|agy|grok|copilot)"$`)
 var hrefRe = regexp.MustCompile(`^ href="(#[a-z0-9-]*|/[^" ]*|https://github\.com/MarkDev82/limitly[^" ]*)"$`)
 var strayRe = regexp.MustCompile(`&(?:[a-zA-Z]+|#[0-9]+|#x[0-9a-fA-F]+);`)
 
@@ -103,7 +110,10 @@ func checkMarkup(s string) error {
 		if name == "a" && !strings.HasPrefix(m[0], "</") && !hrefRe.MatchString(m[2]) {
 			return fmt.Errorf("a link in copy must be <a href=\"...\"> to this page or the repository, got %q", m[0])
 		}
-		if name != "a" && strings.TrimSpace(m[2]) != "" && !strings.HasPrefix(m[0], "</") {
+		if name == "span" && !strings.HasPrefix(m[0], "</") && !spanRe.MatchString(m[2]) {
+			return fmt.Errorf("a span in copy may only be <span class=\"a-claude\"> (or codex, agy, grok, copilot), got %q", m[0])
+		}
+		if name != "a" && name != "span" && strings.TrimSpace(m[2]) != "" && !strings.HasPrefix(m[0], "</") {
 			return fmt.Errorf("tag <%s> may not have attributes", name)
 		}
 	}

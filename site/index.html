@@ -16,6 +16,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
+  <div class="strip" aria-hidden="true"><i class="s-claude"></i><i class="s-codex"></i><i class="s-agy"></i><i class="s-grok"></i><i class="s-copilot"></i></div>
   <div class="wrap top__in">
     <a class="brand" href="/" aria-label="limitly"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span>limitly</span></a>
     <nav class="nav" aria-label="Main">
@@ -28,9 +29,9 @@
 
 <main id="main">
   <section class="hero wrap" aria-labelledby="top-h1">
-    <p class="eyebrow">Free for noncommercial use · source available</p>
+    <p class="eyebrow"><span class="dots5" aria-hidden="true"><i class="s-claude"></i><i class="s-codex"></i><i class="s-agy"></i><i class="s-grok"></i><i class="s-copilot"></i></span>Free for noncommercial use · source available</p>
     <h1 id="top-h1"><span class="h1__big">know your limits.<span class="caret" aria-hidden="true"></span></span><span class="h1__sub">limitly: the usage limits of your AI CLIs, in one terminal panel.</span></h1>
-    <p class="lead">Percentages, reset timers and tokens for Claude Code, Codex, Antigravity, Grok and GitHub Copilot, side by side. It asks each tool's own CLI, so there is nothing to configure.</p>
+    <p class="lead">Percentages, reset timers and tokens for <span class="a-claude">Claude Code</span>, <span class="a-codex">Codex</span>, <span class="a-agy">Antigravity</span>, <span class="a-grok">Grok</span> and <span class="a-copilot">GitHub Copilot</span>, side by side. It asks each tool's own CLI, so there is nothing to configure.</p>
 
     <div class="install">
       <p class="install__label">Install on Windows</p>
@@ -180,7 +181,7 @@
             <span class="meter__pct">43%</span>
           </p>
           <p class="reads">Reads from</p>
-          <code class="reads__cmd">claude -p &#34;/usage&#34;</code>
+          <code class="reads__cmd"><span class="a-claude">claude</span> -p &#34;/usage&#34;</code>
           <p class="fcard__note">A local command: it makes no model call. The plan name comes from <code>claude auth status</code>, once.</p>
         </article>
         <article class="fcard fcard--codex">
@@ -192,7 +193,7 @@
             <span class="meter__pct">34%</span>
           </p>
           <p class="reads">Reads from</p>
-          <code class="reads__cmd">codex app-server</code>
+          <code class="reads__cmd"><span class="a-codex">codex</span> app-server</code>
           <p class="fcard__note">The account's rate limits over JSON-RPC. If that fails, the newest snapshot Codex itself wrote in <code>~/.codex/sessions</code>.</p>
         </article>
         <article class="fcard fcard--agy">
@@ -204,7 +205,7 @@
             <span class="meter__pct">6%</span>
           </p>
           <p class="reads">Reads from</p>
-          <code class="reads__cmd">agy -p /usage --output-format json</code>
+          <code class="reads__cmd"><span class="a-agy">agy</span> -p /usage --output-format json</code>
           <p class="fcard__note">Gemini and Claude &amp; GPT limits, each with its own windows.</p>
         </article>
         <article class="fcard fcard--grok">
@@ -216,7 +217,7 @@
             <span class="meter__pct">18%</span>
           </p>
           <p class="reads">Reads from</p>
-          <code class="reads__cmd">grok usage --json</code>
+          <code class="reads__cmd"><span class="a-grok">grok</span> usage --json</code>
           <p class="fcard__note">Asked at most every 10 minutes, because it starts Grok's background service.</p>
         </article>
         <article class="fcard fcard--copilot">
@@ -228,7 +229,7 @@
             <span class="meter__pct">37%</span>
           </p>
           <p class="reads">Reads from</p>
-          <code class="reads__cmd">copilot  (hidden terminal, /usage)</code>
+          <code class="reads__cmd"><span class="a-copilot">copilot</span>  (hidden terminal, /usage)</code>
           <p class="fcard__note">Copilot has no command for its plan, so limitly types <code>/usage</code> in a hidden terminal with a private home. Windows only, at most every 10 minutes.</p>
         </article>
       </div>
@@ -292,6 +293,7 @@
 </main>
 
 <footer class="foot">
+  <div class="strip" aria-hidden="true"><i class="s-claude"></i><i class="s-codex"></i><i class="s-agy"></i><i class="s-grok"></i><i class="s-copilot"></i></div>
   <div class="wrap foot__in">
     <p>limitly · know your limits.</p>
     <nav aria-label="Licence">
@@ -305,5 +307,6 @@
 </footer>
 </body>
 </html>
+
 
 
