@@ -12,7 +12,7 @@ If you keep several agents open at once, each with its own 5-hour window, weekly
 
 - **Automatic.** Finds `claude`, `codex`, `agy`, `grok` and `copilot` on your machine. Nothing to configure.
 - **Fast.** A single ~5 MB binary; the panel opens instantly from cache and refreshes in the background.
-- **Private.** It never reads your credentials, makes no network calls of its own and has no telemetry (details [below](#how-the-numbers-are-obtained)).
+- **Private.** It never reads your credentials and has no telemetry. The only network requests limitly makes itself go to GitHub: a check for a new release at most every 12 hours (a HEAD request, which shows GitHub your IP address and the limitly version) and, when updates are automatic or you ask for one, downloading that release. Turn both off in Settings → Updates or with `LIMITLY_NO_UPDATE_CHECK=1` (details [below](#updating)).
 - **Responsive.** Cards flow into columns on wide windows and stack on narrow ones; it keeps working down to 36×8.
 - **Configurable.** Show or hide each tool, each limit, plan badges, reset timers; choose *used* or *left*, relative or absolute reset times, and the refresh interval.
 - **Calm.** The interface is monochrome — your terminal's own text colour, greys, bold and highlighted text. The only colour is each provider's: its frame and name. A limit that is close to running out gets heavier (bold from 60 %, highlighted from 85 %) instead of turning red.
@@ -48,6 +48,7 @@ Other ways:
 | `↑` `↓` / `j` `k`, `pgup` `pgdn`, `home` `end` | scroll (Usage) · move the selection (Settings) |
 | `space` / `enter` | toggle or cycle the selected setting (`←` `→` also work) |
 | `r` | refresh everything now |
+| `u` | install the new version (only when one is available) |
 | `v` | switch between *used* and *left* |
 | `q` / `ctrl+c` | quit |
 | **mouse** | click the tabs, `⇅ used`, `⟳ refresh` and any setting; the wheel scrolls |
@@ -62,6 +63,18 @@ Every change is saved the moment you make it (you will see `✓ saved`) to `%APP
 
 - **General**: refresh interval (1–15 min or manual) · show values as *used* / *left* · reset time *relative* / *absolute* / *both* · "updated" caption · show tools that aren't installed.
 - **Per tool**: show on the dashboard · plan badge · reset timers · and one switch for every limit it reports (for example *Weekly · Opus*).
+
+## Updating
+
+limitly looks for a new release at most every 12 hours. **Settings → Updates → Install updates** chooses what happens:
+
+| Mode | What it does |
+|---|---|
+| `automatic` (default) | downloads the release, verifies its SHA-256 against `checksums.txt`, checks that the new program answers `--version` and swaps it in. Open panels keep running the old version until you restart them; the header shows `↻ restart`. |
+| `notify only` | shows `↑ v0.6.0` in the header; press `u` (or click it) to install. |
+| `off` | never looks. |
+
+`LIMITLY_NO_UPDATE_CHECK=1` also disables the automatic checks. Development builds and copies installed with `go install` or a package manager are never replaced; they only tell you. You can also run it by hand: `limitly update`, `limitly update --check` (exit 10 when there is news) or `limitly update --version v0.4.0` to go back. The old program is kept as `limitly.exe.old` until the next start, because Windows cannot delete a running program.
 
 ## How the numbers are obtained
 
@@ -79,7 +92,7 @@ Every change is saved the moment you make it (you will see `✓ saved`) to `%APP
 
 What it stores: only the resulting numbers, in `%LOCALAPPDATA%\limitly` (so a new window opens with data on screen, and several open panels share one set of calls). `claude auth status` also prints your account e-mail; it is read in memory for the plan name and discarded.
 
-Child processes run hidden, at low priority, with a hard timeout, and are killed as a tree if they hang. If a CLI changes its output or a call fails, the panel keeps showing the last good data with a warning and backs off before trying again.
+This section is about the usage numbers; the update check above is the only other thing limitly asks the network for. Child processes run hidden, at low priority, with a hard timeout, and are killed as a tree if they hang. If a CLI changes its output or a call fails, the panel keeps showing the last good data with a warning and backs off before trying again.
 
 Tested with Claude Code 2.1.333, Codex CLI 0.172.0, Antigravity CLI 1.5.21, Grok 2.0.6 and GitHub Copilot CLI 1.0.118 on Windows 11. These are the vendors' own commands rather than a published API, so a future CLI update could change them — `limitly doctor` shows exactly what each source returned.
 
@@ -90,6 +103,7 @@ limitly                  open the panel
 limitly --json           fetch fresh data and print it as JSON
 limitly --json --cached  print the cached data as JSON (instant)
 limitly --once           print a one-shot text summary
+limitly update           install the newest release (--check: only look; --version vX.Y.Z: a given one)
 limitly doctor           show what was detected, from where, and how long each source took
 limitly config           print the path of the settings file
 limitly render --demo    draw one frame with sample data (add: 100x30, settings, --color)

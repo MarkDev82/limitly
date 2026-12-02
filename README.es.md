@@ -38,6 +38,7 @@ También: `go install github.com/MarkDev82/limitly/cmd/limitly@latest`, o descar
 | `↑` `↓` / `j` `k`, `pgup` `pgdn`, `home` `end` | desplazar (Usage) · mover la selección (Settings) |
 | `space` / `enter` | activar o cambiar el ajuste seleccionado (también `←` `→`) |
 | `r` | refrescar todo ahora |
+| `u` | instalar la versión nueva (solo si hay una) |
 | `v` | alternar entre *usado* y *restante* |
 | `q` / `ctrl+c` | salir |
 | **ratón** | clic en las pestañas, `⇅ used`, `⟳ refresh` y en cualquier ajuste; la rueda desplaza |
@@ -50,6 +51,18 @@ Los ajustes se guardan en el mismo instante en que los cambias (verás `✓ save
 
 La interfaz es monocroma (el color de texto de tu terminal, grises, negrita y texto resaltado): el único color es el de cada proveedor, en su recuadro y su nombre. Un límite que se acaba pasa a negrita desde el 60 % y a resaltado desde el 85 %, en vez de ponerse rojo.
 
+## Actualizaciones
+
+limitly busca una versión nueva como mucho cada 12 horas. **Settings → Updates → Install updates** elige qué ocurre:
+
+| Modo | Qué hace |
+|---|---|
+| `automatic` (por defecto) | descarga la release, verifica su SHA-256 con `checksums.txt`, comprueba que el programa nuevo responde a `--version` y lo sustituye. Los paneles abiertos siguen con la versión vieja hasta que los reinicies; la cabecera muestra `↻ restart`. |
+| `notify only` | muestra `↑ v0.6.0` en la cabecera; pulsa `u` (o haz clic) para instalar. |
+| `off` | no busca nunca. |
+
+`LIMITLY_NO_UPDATE_CHECK=1` también desactiva las comprobaciones automáticas. Las compilaciones de desarrollo y las copias instaladas con `go install` o con un gestor de paquetes nunca se sustituyen: solo avisan. También puedes hacerlo a mano: `limitly update`, `limitly update --check` (sale con 10 si hay novedades) o `limitly update --version v0.4.0` para volver atrás. El programa viejo queda como `limitly.exe.old` hasta el siguiente arranque, porque Windows no puede borrar un programa en ejecución.
+
 ## Cómo obtiene los datos
 
 No hace scraping ni toca tus tokens: le pregunta a la propia CLI de cada herramienta, que se autentica sola.
@@ -60,7 +73,7 @@ No hace scraping ni toca tus tokens: le pregunta a la propia CLI de cada herrami
 - **Grok**: `grok usage --json`.
 - **GitHub Copilot**: su CLI no tiene un comando para el plan (`-p "/usage"` se manda al modelo y ACP solo informa de la sesión), así que `limitly` lanza Copilot CLI en un terminal oculto con un `COPILOT_HOME` privado (tus sesiones, historial y logs de Copilot no se tocan), teclea `/usage` y lee la pantalla. Solo se copian los nombres de usuario, nunca una credencial. La cifra es de toda la cuenta, así que incluye Visual Studio Code. Por ahora solo en Windows y como mucho cada 10 minutos.
 
-Solo guarda los números resultantes en `%LOCALAPPDATA%\limitly`. No hace llamadas de red propias ni envía telemetría. Los procesos hijos van ocultos, con prioridad baja, con timeout y se matan en árbol si se cuelgan. Si una CLI cambia su salida, el panel mantiene el último dato bueno con un aviso. `limitly doctor` enseña qué devolvió cada fuente.
+Solo guarda los números resultantes en `%LOCALAPPDATA%\limitly`. No envía telemetría. Las únicas peticiones de red propias van a GitHub: comprobar si hay una release nueva como mucho cada 12 horas (una petición HEAD, que muestra a GitHub tu IP y la versión de limitly) y, si las actualizaciones son automáticas o las pides, descargar esa release; se desactivan en Settings → Updates o con `LIMITLY_NO_UPDATE_CHECK=1`. Los procesos hijos van ocultos, con prioridad baja, con timeout y se matan en árbol si se cuelgan. Si una CLI cambia su salida, el panel mantiene el último dato bueno con un aviso. `limitly doctor` enseña qué devolvió cada fuente.
 
 ## Comandos
 
@@ -68,6 +81,7 @@ Solo guarda los números resultantes en `%LOCALAPPDATA%\limitly`. No hace llamad
 limitly                  abre el panel
 limitly --json           datos frescos en JSON (con --cached: solo la caché)
 limitly --once           resumen de texto de una sola vez
+limitly update           instala la release más nueva (--check: solo mirar; --version vX.Y.Z: una concreta)
 limitly doctor           qué se detectó, de dónde y cuánto tarda cada fuente
 limitly render --demo    dibuja un fotograma con datos de ejemplo
 ```
