@@ -14,6 +14,10 @@ import (
 
 // TestMain lets the test binary impersonate `codex app-server`.
 func TestMain(m *testing.M) {
+	if mode := os.Getenv("FAKE_COPILOT_TUI"); mode != "" {
+		fakeCopilotTUI(mode)
+		os.Exit(0)
+	}
 	if len(os.Args) > 1 && os.Args[1] == "app-server" {
 		switch os.Getenv("FAKE_CODEX") {
 		case "ok":

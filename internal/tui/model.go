@@ -13,6 +13,7 @@ import (
 	"github.com/MarkDev82/clean_usage/internal/cache"
 	"github.com/MarkDev82/clean_usage/internal/config"
 	"github.com/MarkDev82/clean_usage/internal/engine"
+	"github.com/MarkDev82/clean_usage/internal/provider"
 	"github.com/MarkDev82/clean_usage/internal/usage"
 )
 
@@ -103,7 +104,7 @@ func (m *model) loadCache() {
 			m.snaps[id] = s
 			m.seenMod[id] = cache.ModTime(id)
 			if s.Status == usage.StatusOK {
-				if iv := m.interval(); iv > 0 {
+				if iv := m.intervalFor(id); iv > 0 {
 					m.nextDue[id] = s.FetchedAt.Add(iv)
 				} else {
 					m.nextDue[id] = farFuture
@@ -117,6 +118,24 @@ var farFuture = time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC)
 
 func (m *model) interval() time.Duration {
 	return time.Duration(m.cfg.Interval()) * time.Second
+}
+
+// intervalFor is the refresh interval of one provider: the user's choice, but
+// never shorter than what an expensive provider asks for. Manual stays manual.
+func (m *model) intervalFor(id string) time.Duration {
+	iv := m.interval()
+	if iv == 0 {
+		return 0
+	}
+	for _, d := range m.dets {
+		if d.Provider.ID() != id {
+			continue
+		}
+		if t, ok := d.Provider.(provider.Throttled); ok && iv < t.MinInterval() {
+			return t.MinInterval()
+		}
+	}
+	return iv
 }
 
 func (m *model) Init() tea.Cmd {
@@ -257,7 +276,7 @@ func (m *model) flush() {
 
 // backoff decides when to ask again after a fetch.
 func (m *model) backoff(id string, s usage.Snapshot) time.Duration {
-	base := m.interval()
+	base := m.intervalFor(id)
 	if base == 0 {
 		return time.Until(farFuture)
 	}
@@ -298,7 +317,7 @@ func (m *model) syncCache() {
 			continue
 		}
 		m.snaps[id] = s
-		if iv := m.interval(); iv > 0 {
+		if iv := m.intervalFor(id); iv > 0 {
 			if due := s.FetchedAt.Add(iv); due.After(m.nextDue[id]) {
 				m.nextDue[id] = due
 			}

@@ -24,9 +24,11 @@ func (demoProvider) Fetch(context.Context, string) (usage.Snapshot, error) {
 // and `cleanusage render --demo`, so no real account data ends up in public.
 func demoModel(version string, cfg *config.Config) *model {
 	paths := map[string]string{
-		"claude": `~\.local\bin\claude.exe`,
-		"codex":  `~\AppData\Local\Programs\OpenAI\Codex\bin\codex.exe`,
-		"agy":    `~\AppData\Local\agy\bin\agy.exe`,
+		"claude":  `~\.local\bin\claude.exe`,
+		"codex":   `~\AppData\Local\Programs\OpenAI\Codex\bin\codex.exe`,
+		"agy":     `~\AppData\Local\agy\bin\agy.exe`,
+		"grok":    `~\.grok\bin\grok.exe`,
+		"copilot": `~\AppData\Local\GitHubCopilotCLI\copilot.exe`,
 	}
 	var dets []engine.Detected
 	for _, p := range provider.All() {
@@ -56,6 +58,13 @@ func demoModel(version string, cfg *config.Config) *model {
 			{ID: "3p-5h", Label: "Claude & GPT · 5h", Group: "Claude & GPT", UsedPct: 0, WindowMins: 300},
 			{ID: "3p-weekly", Label: "Claude & GPT · Weekly", Group: "Claude & GPT", UsedPct: 0, WindowMins: 10080},
 		}}
+	m.snaps["grok"] = usage.Snapshot{Provider: "grok", Plan: "SuperGrok", Status: usage.StatusOK, FetchedAt: now.Add(-14 * time.Second),
+		Meters: []usage.Meter{
+			{ID: "plan", Label: "Weekly", UsedPct: 18, ResetsAt: in(4*24*time.Hour + 2*time.Hour), WindowMins: 10080},
+		}}
+	m.snaps["copilot"] = usage.Snapshot{Provider: "copilot", Status: usage.StatusOK, FetchedAt: now.Add(-3 * time.Minute),
+		Meters:  []usage.Meter{{ID: "plan", Label: "Plan (AI credits)", UsedPct: 37, ResetsAt: in(12 * 24 * time.Hour)}},
+		Details: []usage.Detail{{Label: "AI credits", Value: "74 / 200"}}}
 	return m
 }
 

@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"time"
 
 	"github.com/MarkDev82/clean_usage/internal/config"
 	"github.com/MarkDev82/clean_usage/internal/usage"
@@ -34,9 +35,16 @@ type Provider interface {
 	Fetch(ctx context.Context, bin string) (usage.Snapshot, error)
 }
 
-// All returns the supported providers in display order.
+// Throttled is implemented by providers that are expensive to refresh: the
+// panel never asks them more often than MinInterval, whatever the user chose.
+type Throttled interface {
+	MinInterval() time.Duration
+}
+
+// All returns the supported providers in display order. Adding a provider is
+// one file implementing Provider (plus an entry here).
 func All() []Provider {
-	return []Provider{&Claude{}, &Codex{}, &Agy{}}
+	return []Provider{&Claude{}, &Codex{}, &Agy{}, &Grok{}, &Copilot{}}
 }
 
 // ByID looks a provider up by its ID.

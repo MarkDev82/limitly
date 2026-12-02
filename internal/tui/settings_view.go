@@ -116,7 +116,7 @@ func (m *model) settingsRows() []row {
 		target := cycle(config.RefreshChoices, curRefresh, dir)
 		m.change(func(c *config.Config) { c.RefreshSecs = target })
 		for id, s := range m.snaps {
-			if iv := m.interval(); iv > 0 {
+			if iv := m.intervalFor(id); iv > 0 {
 				m.nextDue[id] = s.FetchedAt.Add(iv)
 			} else {
 				m.nextDue[id] = farFuture

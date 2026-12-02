@@ -112,8 +112,8 @@ func (m *model) emptyState(w int) []string {
 	return out
 }
 
-func (m *model) stale(s usage.Snapshot) bool {
-	iv := m.interval()
+func (m *model) stale(id string, s usage.Snapshot) bool {
+	iv := m.intervalFor(id)
 	if iv == 0 {
 		iv = 30 * time.Minute
 	}
@@ -177,7 +177,7 @@ func (m *model) caption(id string, snap usage.Snapshot, have bool) string {
 	if m.inflight[id] {
 		return bold(spinner(m.spin) + " refreshing…")
 	}
-	stale := m.stale(snap) || snap.Warning != ""
+	stale := m.stale(id, snap) || snap.Warning != ""
 	if (!m.cfg.ShowUpdated && !stale) || snap.FetchedAt.IsZero() {
 		return ""
 	}

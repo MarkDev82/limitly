@@ -246,6 +246,39 @@ func TestProviderColoursDoAppear(t *testing.T) {
 	}
 }
 
+// The real providers' colours (not the test fakes'): every colour in a frame with
+// all five of them must be one of their accents or a pure grey.
+func TestRealProvidersAreTheOnlyColours(t *testing.T) {
+	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	m := demoModel("test", config.Default())
+	allowed := map[rgb]bool{}
+	for _, d := range m.dets {
+		allowed[hexRGB(d.Provider.Accent())] = true
+	}
+	if len(allowed) != 5 {
+		t.Fatalf("expected five distinct provider colours, got %d", len(allowed))
+	}
+	for _, tabNow := range []tab{tabUsage, tabSettings} {
+		m.tab = tabNow
+		m.w, m.h = 200, 60
+		m.clamp()
+		found, odd := colours(rawFrame(m))
+		if len(odd) > 0 {
+			t.Errorf("tab %d: unexpected named colours %v", tabNow, odd)
+		}
+		for c := range found {
+			if !c.grey() && !allowed[c] {
+				t.Errorf("tab %d: colour %v is neither grey nor a provider accent", tabNow, c)
+			}
+		}
+		for id := range allowed {
+			if found[id] == 0 {
+				t.Errorf("tab %d: a provider colour %v never appears", tabNow, id)
+			}
+		}
+	}
+}
+
 func TestNoHealthDotAndNoPurple(t *testing.T) {
 	m := fixture(t)
 	for _, tabNow := range []tab{tabUsage, tabSettings} {
