@@ -1,2 +1,4 @@
 * text=auto
 *.png binary
+*.woff2 binary
+site/** text eol=lf

@@ -61,7 +61,7 @@ func runOnce() int {
 		}
 	}
 	if len(found) == 0 {
-		fmt.Println("No supported CLI detected (claude, codex, agy).")
+		fmt.Println("No supported CLI detected (claude, codex, agy, grok, copilot).")
 		return 1
 	}
 	ctx, cancel := fetchContext()

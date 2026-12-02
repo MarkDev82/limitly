@@ -11,7 +11,7 @@
 If you keep several agents open at once, each with its own 5-hour window, weekly cap and reset time, `limitly` puts all of them on one screen. It looks and behaves like the AI CLIs you already use: a full-window panel that fits your terminal, keyboard **and** mouse control, and a settings page to choose what you see.
 
 - **Automatic.** Finds `claude`, `codex`, `agy`, `grok` and `copilot` on your machine. Nothing to configure.
-- **Fast.** A single ~5 MB binary; the panel opens instantly from cache and refreshes in the background.
+- **Fast.** A single binary, under 4 MB to download; the panel opens instantly from cache and refreshes in the background.
 - **Private.** It never reads your credentials and has no telemetry. The only network requests limitly makes itself go to GitHub: a check for a new release at most every 12 hours (a HEAD request, which shows GitHub your IP address and the limitly version) and, when updates are automatic or you ask for one, downloading that release. Turn both off in Settings → Updates or with `LIMITLY_NO_UPDATE_CHECK=1` (details [below](#updating)).
 - **Responsive.** Cards flow into columns on wide windows and stack on narrow ones; it keeps working down to 36×8.
 - **Configurable.** Show or hide each tool, each limit, plan badges, reset timers; choose *used* or *left*, relative or absolute reset times, and the refresh interval.
