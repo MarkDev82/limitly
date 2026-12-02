@@ -59,7 +59,8 @@ func TestCopyAvoidsClaimsThatAreNotTrue(t *testing.T) {
 					}
 					at := i + j
 					if !(strings.HasSuffix(low[:at], "not ") || strings.HasSuffix(low[:at], "no es ") || strings.HasSuffix(low[:at], "ni ") ||
-						strings.HasSuffix(low[:at], "is it ") || strings.HasSuffix(low[:at], "¿es ")) { // a question about it is fine
+						strings.HasSuffix(low[:at], "is it ") || strings.HasSuffix(low[:at], "¿es ") ||
+						strings.HasSuffix(low[:at], "no ") || strings.HasSuffix(low[:at], "¿es de ")) { // a question about it is fine
 						t.Errorf("%s %q calls the project %q", lg.Code, k, phrase)
 					}
 					i = at + len(phrase)
@@ -85,7 +86,7 @@ func TestCopyMarkupIsRestricted(t *testing.T) {
 func TestPagesAreSelfContained(t *testing.T) {
 	scriptRe := regexp.MustCompile(`<script[^>]*>`)
 	hostRe := regexp.MustCompile(`https?://[^"'\s<>)]+`)
-	allowedHosts := map[string]bool{"github.com": true, "raw.githubusercontent.com": true, "limitly-cli.vercel.app": true}
+	allowedHosts := map[string]bool{"github.com": true, "raw.githubusercontent.com": true, "limitly-cli.vercel.app": true, "schema.org": true}
 	for name, b := range pages(t) {
 		s := string(b)
 		if strings.Contains(s, "style=") || strings.Contains(s, "<style") {
@@ -183,7 +184,7 @@ func TestEveryCopyKeyIsUsed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	src := pageSource
+	src := pageSource + notFoundSource
 	if b, err := os.ReadFile("page.go"); err == nil {
 		src += string(b)
 	}

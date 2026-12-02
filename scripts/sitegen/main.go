@@ -42,7 +42,21 @@ func main() {
 	check := flag.Bool("check", false, "do not write: fail if the files are out of date")
 	siteURL := flag.String("site-url", defaultSiteURL, "where the site lives (canonical links, hreflang, sitemap)")
 	serveAddr := flag.String("serve", "", "do not generate: serve the site folder, for example -serve :4173")
+	imagePages := flag.String("image-pages", "", "do not generate the site: write the HTML pages of the share images and the icon into this folder (scripts/site.ps1 photographs them)")
 	flag.Parse()
+
+	if *imagePages != "" {
+		frames, err := renderFrames()
+		if err == nil {
+			err = writeImagePages(*imagePages, *out, frames)
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "sitegen:", err)
+			os.Exit(1)
+		}
+		fmt.Println("wrote the image pages in", *imagePages)
+		return
+	}
 
 	if *serveAddr != "" {
 		if err := serve(*serveAddr, *out); err != nil {

@@ -28,14 +28,17 @@ const (
 )
 
 type language struct {
-	Code string
-	Path string // the URL path of the page: "/" or "/es/"
-	File string // under the site folder
+	Code   string
+	Path   string // the URL path of the page: "/" or "/es/"
+	File   string // under the site folder
+	Locale string // for Open Graph
+	OG     string // the share image, under the site folder
 }
 
 // languages: English is the root, other languages live under their code.
 var languages = []language{
-	{"en", "/", "index.html"},
+	{"en", "/", "index.html", "en_US", "og.png"},
+	{"es", "/es/", "es/index.html", "es_ES", "og-es.png"},
 }
 
 // sections lists the sections after the hero, in order: the navigation and the numbers come from here.
@@ -123,6 +126,9 @@ type pageData struct {
 	Alternates                      []alternate
 	Providers                       []tool
 	InstallCmd, GoCmd, UninstallCmd string
+	Other                           language
+	OGImage, Locale, AltLocale      string
+	JSONLD                          template.JS
 	HeroFrames                      template.HTML
 	Features                        []string
 	Tour                            []tourPanel
@@ -273,7 +279,14 @@ func buildPages(siteURL string, frames map[string][]byte) (map[string][]byte, er
 		if err != nil {
 			return nil, err
 		}
+		var other language
+		for _, o := range languages {
+			if o.Code != lg.Code {
+				other = o
+			}
+		}
 		d := pageData{Lang: lg.Code, Path: lg.Path, URL: siteURL + lg.Path, Providers: tools,
+			Other: other, OGImage: siteURL + "/" + lg.OG, Locale: lg.Locale, AltLocale: other.Locale,
 			InstallCmd: installCmd, GoCmd: goCmd, UninstallCmd: uninstallCmd,
 			Features: features, Keys: keyRows, Cmds: cmdRows, FAQ: faqCount}
 		if d.HeroFrames, err = framesHTML(frames, "usage"); err != nil {
@@ -304,11 +317,23 @@ func buildPages(siteURL string, frames map[string][]byte) (map[string][]byte, er
 		if len(languages) > 1 {
 			d.Alternates = append(d.Alternates, alternate{"x-default", siteURL + languages[0].Path})
 		}
+		ld, err := jsonLD(d, stripTags(cp["meta.description"]))
+		if err != nil {
+			return nil, err
+		}
+		d.JSONLD = template.JS(ld)
 		var buf bytes.Buffer
 		if err := tmpl.Execute(&buf, d); err != nil {
 			return nil, fmt.Errorf("%s: %w", lg.Code, err)
 		}
 		out[lg.File] = buf.Bytes()
 	}
+	nf, err := buildNotFound()
+	if err != nil {
+		return nil, err
+	}
+	out["404.html"] = nf
+	out["robots.txt"] = robots(siteURL)
+	out["sitemap.xml"] = sitemap(siteURL)
 	return out, nil
 }

@@ -1,6 +1,7 @@
 {
   "meta.title": "limitly: AI CLI usage limits in one terminal panel",
   "meta.description": "Free for noncommercial use. A terminal panel with the usage limits, reset timers, tokens and history of Claude Code, Codex, Antigravity, Grok and GitHub Copilot.",
+  "og.alt": "limitly: the Usage tab in a terminal window",
   "skip": "Skip to content",
   "nav.label": "Main",
   "nav.providers": "Tools",
@@ -11,6 +12,8 @@
   "nav.keys": "Keys",
   "nav.faq": "FAQ",
   "nav.github": "GitHub",
+  "lang.short": "ES",
+  "lang.label": "Leer en español",
   "copy": "Copy",
   "copied": "Copied",
 
@@ -151,6 +154,10 @@
 
   "cta.title": "See your limits before the next prompt fails.",
 
+  "nf.title": "Page not found",
+  "nf.cmd": "limitly open this-page",
+  "nf.err": "limitly: there is no such page.",
+  "nf.home": "Back to the start",
   "foot.tag": "limitly · know your limits.",
   "foot.github": "GitHub",
   "foot.releases": "Releases",

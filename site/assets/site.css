@@ -286,3 +286,11 @@ html { scroll-behavior: smooth; }
 
 /* inline code in prose stays on one line (so --version is never cut after its first hyphen) */
 p code, li code, dd code { white-space: nowrap; }
+
+/* ---- language link and the 404 page ---- */
+.nav__lang { padding: 4px 8px !important; border-radius: 4px; font-size: 13px; letter-spacing: 0.06em; }
+.nav__lang:hover { background: var(--text); color: var(--bg) !important; }
+.notfound { padding: clamp(48px, 9vw, 112px) 0 clamp(64px, 10vw, 128px); }
+.notfound h1 { margin-bottom: 28px; font-size: clamp(64px, 16vw, 144px); line-height: 1; letter-spacing: -0.04em; }
+.notfound .term { width: min(100%, 640px); }
+.nf__line { margin: 0; font-size: 15px; line-height: 26px; }

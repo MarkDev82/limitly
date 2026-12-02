@@ -36,7 +36,6 @@ func serve(addr, dir string) error {
 		}
 	}
 	files := http.FileServer(http.Dir(dir))
-	notFound, _ := os.ReadFile(filepath.Join(dir, "404.html"))
 	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		for k, v := range headers {
 			w.Header().Set(k, v)
@@ -46,7 +45,7 @@ func serve(addr, dir string) error {
 		if st, err := os.Stat(p); err != nil || (st.IsDir() && !fileExists(filepath.Join(p, "index.html"))) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.WriteHeader(http.StatusNotFound)
-			if notFound != nil {
+			if notFound, err := os.ReadFile(filepath.Join(dir, "404.html")); err == nil {
 				w.Write(notFound)
 			} else {
 				fmt.Fprint(w, "404")
