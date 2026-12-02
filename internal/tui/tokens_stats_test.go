@@ -168,7 +168,7 @@ func TestTokenLinesUnderTheMeters(t *testing.T) {
 	runForecast(t, m)
 	runTokens(t, m)
 	out := plain(m)
-	for _, want := range []string{"today", "last 5h", "7 days", "30 days", "last 24 h", "opus-5", "cached reads"} {
+	for _, want := range []string{"today", "last 5h", "7 days", "30 days", "opus-5", "cached reads"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q:\n%s", want, out)
 		}
@@ -316,5 +316,13 @@ func TestPassesRespectThePerToolSwitch(t *testing.T) {
 	m.cfg.TrackTokens = false
 	if len(m.tokenIDs()) != 0 {
 		t.Fatal("the master switch must win")
+	}
+}
+
+func TestModelWordsPickTheModelOfAMeter(t *testing.T) {
+	for label, want := range map[string]int{"Session (5h)": 0, "Weekly": 0, "Weekly · Opus": 1, "Gemini · 5h": 1, "Claude & GPT · Weekly": 2, "Plan (AI credits)": 0, "Monthly": 0} {
+		if got := modelWords(label); len(got) != want {
+			t.Errorf("%q: %v, want %d words", label, got, want)
+		}
 	}
 }

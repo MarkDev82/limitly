@@ -257,7 +257,7 @@ func (m *model) footer(w int) string {
 	case tabSettings:
 		hs = []hint{{"↑↓", "select"}, {"space", "toggle"}, {"←→", "change"}, {"tab", "tabs"}, {"r", "refresh"}, {"q", "quit"}}
 	case tabTokens:
-		hs = []hint{{"r", "refresh"}, {"tab", "tabs"}, {"↑↓", "scroll"}, {"q", "quit"}}
+		hs = []hint{{"bar", "sent | received"}, {"r", "refresh"}, {"tab", "tabs"}, {"↑↓", "scroll"}, {"q", "quit"}}
 	case tabHistory:
 		hs = []hint{{"[ ]", "range"}, {"r", "refresh"}, {"tab", "tabs"}, {"↑↓", "scroll"}, {"q", "quit"}}
 	default:

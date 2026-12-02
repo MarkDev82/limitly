@@ -11,6 +11,7 @@ import (
 
 	"github.com/MarkDev82/limitly/internal/chart"
 	"github.com/MarkDev82/limitly/internal/tokens"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 // tokenStats is what the Tokens tab shows for one tool; it is built off the UI goroutine and
@@ -23,6 +24,7 @@ type tokenStats struct {
 	Today, Last5h, Last7d, Last30d tokens.Counts
 	Hourly24                       [24]float64 // "new" tokens per hour, the running hour last
 	Models                         []modelShare
+	Buckets                        []tokens.HourBucket // the last month, hour by hour: per-window sums are taken from these
 }
 
 type modelShare struct {
@@ -109,7 +111,7 @@ func (m *model) onTokens(msg tokensLoadedMsg) {
 // buildTokenStats turns hourly buckets into the numbers on screen. now and loc are passed in
 // so a test can put the clock anywhere (a change of day, daylight saving time).
 func buildTokenStats(buckets []tokens.HourBucket, now time.Time, loc *time.Location) tokenStats {
-	st := tokenStats{Source: true}
+	st := tokenStats{Source: true, Buckets: buckets}
 	cur := now.Unix() / 3600
 	midnight := time.Date(now.In(loc).Year(), now.In(loc).Month(), now.In(loc).Day(), 0, 0, 0, 0, loc)
 	byModel := map[string]int64{}
@@ -223,18 +225,6 @@ func (m *model) tokenLines(id string, lw, inner int) []string {
 	}
 	lines := []string{label + fitSegments(segs, avail)}
 
-	maxV := 0.0
-	for _, v := range st.Hourly24 {
-		maxV = max(maxV, v)
-	}
-	spark := chart.Sparkline(st.Hourly24[:23], maxV) + dim(chart.Sparkline(st.Hourly24[23:], maxV))
-	if avail >= 24+1+9 {
-		spark += " " + dim("last 24 h")
-	}
-	if avail >= 24 {
-		lines = append(lines, pad+spark)
-	}
-
 	var parts []string
 	for _, s := range st.Models {
 		parts = append(parts, s.Name+" "+pctText(s.Pct))
@@ -256,4 +246,82 @@ func (m *model) tokenLines(id string, lw, inner int) []string {
 		lines = append(lines, pad+line)
 	}
 	return lines
+}
+
+// since adds up the tokens of every hour that ends after from (the hour that holds from counts
+// whole, so a window total can be up to an hour generous). With words, only models whose name
+// contains one of them are counted.
+func (st tokenStats) since(from time.Time, words []string) tokens.Counts {
+	var c tokens.Counts
+	for _, b := range st.Buckets {
+		if !b.Time().Add(time.Hour).After(from) {
+			continue
+		}
+		if len(words) == 0 {
+			c = c.Add(b.Total())
+			continue
+		}
+		for name, mc := range b.Models {
+			ln := strings.ToLower(name)
+			for _, w := range words {
+				if strings.Contains(ln, w) {
+					c = c.Add(mc)
+					break
+				}
+			}
+		}
+	}
+	return c
+}
+
+var genericWords = map[string]bool{"weekly": true, "monthly": true, "daily": true, "session": true, "plan": true, "limit": true, "credits": true, "total": true, "usage": true, "tokens": true}
+
+// modelWords are the words of a meter label that name a model ("Weekly · Opus" -> opus), so a
+// per-model meter counts only that model's tokens. A label with none counts everything.
+func modelWords(label string) []string {
+	var out []string
+	for _, f := range strings.FieldsFunc(strings.ToLower(label), func(r rune) bool { return !(r >= 'a' && r <= 'z') && !(r >= '0' && r <= '9') }) {
+		if len(f) >= 3 && !genericWords[f] && f[0] >= 'a' && f[0] <= 'z' && strings.Trim(f, "0123456789") != "" && !isDuration(f) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+func isDuration(f string) bool { // "5h", "24h", "7d"
+	n := len(f)
+	return n >= 2 && (f[n-1] == 'h' || f[n-1] == 'd') && strings.Trim(f[:n-1], "0123456789") == ""
+}
+
+// windowStart is when the window of a meter began: its reset minus its length, or a month back
+// for a meter that has no window.
+func windowStart(mt usage.Meter, now time.Time) time.Time {
+	if mt.WindowMins > 0 {
+		win := time.Duration(mt.WindowMins) * time.Minute
+		if mt.ResetsAt != nil && mt.ResetsAt.After(now) {
+			return mt.ResetsAt.Add(-win)
+		}
+		return now.Add(-win)
+	}
+	return now.AddDate(0, 0, -30)
+}
+
+// splitBar fills a whole bar with what was sent (fresh input and cache writes, the plain part)
+// and what came back (output, the grey part). An empty window is an empty track.
+func splitBar(w int, c tokens.Counts) string {
+	if w < 1 {
+		return ""
+	}
+	sent, got := c.In+c.CW, c.Out
+	if sent+got <= 0 {
+		return paint(strings.Repeat("░", w), cTrack)
+	}
+	outCells := int(float64(got)/float64(sent+got)*float64(w) + 0.5)
+	if got > 0 && outCells == 0 {
+		outCells = 1
+	}
+	if sent > 0 && outCells >= w {
+		outCells = w - 1
+	}
+	return strings.Repeat("█", w-outCells) + paint(strings.Repeat("█", outCells), cDim)
 }

@@ -189,7 +189,7 @@ func (m *model) forecastRows(id string, snap usage.Snapshot, pc config.ProviderC
 		lw = max(lw, width(mt.Label))
 	}
 	lw = min(max(lw, 6), 22)
-	const pctW = 4
+	const pctW = 5
 	bw := inner - lw - 1 - 1 - pctW
 	if bw < 4 {
 		lw = max(6, lw-(4-bw))
@@ -205,7 +205,7 @@ func (m *model) forecastRows(id string, snap usage.Snapshot, pc config.ProviderC
 }
 
 func (m *model) forecastMeterRows(id string, vis []usage.Meter, lw, bw, inner int) []string {
-	const pctW = 4
+	const pctW = 5
 	clock := func(t time.Time) string { return absTime(t, m.now) }
 
 	var rows []string
@@ -216,8 +216,7 @@ func (m *model) forecastMeterRows(id string, vis []usage.Meter, lw, bw, inner in
 		used, _ := mt.Effective(m.now)
 		res, have := m.forecast[id][mt.ID]
 		// the same bar as the Usage tab: the forecast is in the words below, not in the bar
-		pct := padLeft(emphasize(pctText(used), used), pctW)
-		rows = append(rows, fit(mt.Label, lw)+" "+bar(bw, used, nil)+" "+pct)
+		rows = append(rows, fit(mt.Label, lw)+" "+m.windowBar(id, mt, used, bw, pctW))
 		rows = append(rows, strings.Repeat(" ", lw+1)+m.verdictLine(res, have, clock, inner-lw-1))
 	}
 	return rows
@@ -273,4 +272,16 @@ func paceTexts(r forecast.Result) []string {
 		return []string{"pace " + forecast.Pace(r.PaceRecent) + " now · " + forecast.Pace(r.PaceWindow) + " avg", avg}
 	}
 	return []string{avg}
+}
+
+// windowBar is the bar of a meter on this tab and the figure at its right: the tokens spent in
+// the meter's window, the bar showing how they split into sent and received. Without token data
+// it falls back to the usage bar and its percentage.
+func (m *model) windowBar(id string, mt usage.Meter, used float64, bw, pctW int) string {
+	st, ok := m.tokView[id]
+	if !m.cfg.TrackTokens || !m.cfg.Provider(id).Tokens || !ok || !st.Have {
+		return bar(bw, used, nil) + " " + padLeft(emphasize(pctText(used), used), pctW)
+	}
+	c := st.since(windowStart(mt, m.now), modelWords(mt.Label))
+	return splitBar(bw, c) + " " + padLeft(countText(c.New()), pctW)
 }
