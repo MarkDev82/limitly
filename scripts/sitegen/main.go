@@ -30,6 +30,10 @@ func buildSite(siteURL string) (map[string][]byte, error) {
 	for p, b := range pages {
 		files[p] = b
 	}
+	// the files of the site use LF whatever the line endings of the templates in this checkout
+	for p, b := range files {
+		files[p] = bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n"))
+	}
 	return files, nil
 }
 

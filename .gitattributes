@@ -1,6 +1,7 @@
 * text=auto
 site/** text eol=lf
-# binaries last, so that they win over the rule above
+scripts/sitegen/** text eol=lf
+# binaries last, so that they win over the rules above
 *.png binary
 *.woff2 binary
 *.ico binary
