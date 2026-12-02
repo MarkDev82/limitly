@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/cache"
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/engine"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/cache"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/engine"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 // configStatus says whether the settings file exists and can be read.
@@ -90,7 +90,7 @@ func runOnce() int {
 }
 
 func runDoctor() int {
-	fmt.Println("cleanusage", version)
+	fmt.Println("limitly", version)
 	fmt.Println("  config:", config.Path(), configStatus())
 	fmt.Println("  cache :", config.CacheDir())
 	fmt.Println()

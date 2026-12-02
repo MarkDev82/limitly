@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/engine"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/engine"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 const (
@@ -101,7 +101,7 @@ func (m *model) emptyState(w int) []string {
 		}
 	}
 	if found == 0 {
-		msg = "No supported CLI was found on this machine.\n\ncleanusage looks for `claude` (Claude Code), `codex` (Codex) and `agy` (Antigravity) on your PATH and in their usual install folders. Install one and press r."
+		msg = "No supported CLI was found on this machine.\n\nlimitly looks for `claude` (Claude Code), `codex` (Codex) and `agy` (Antigravity) on your PATH and in their usual install folders. Install one and press r."
 	} else {
 		msg = "Every tool is hidden.\n\nOpen Settings (tab) and switch a tool back on."
 	}

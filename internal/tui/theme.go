@@ -5,7 +5,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"github.com/MarkDev82/clean_usage/internal/provider"
+	"github.com/MarkDev82/limitly/internal/provider"
 )
 
 // The panel is monochrome: the terminal's own foreground colour for primary

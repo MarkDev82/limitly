@@ -3,7 +3,7 @@ package tui
 import (
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
+	"github.com/MarkDev82/limitly/internal/config"
 )
 
 func (m *model) setTab(t tab) {

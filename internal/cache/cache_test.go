@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 func TestRoundTripAndMissing(t *testing.T) {
-	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	t.Setenv("LIMITLY_HOME", t.TempDir())
 	if _, ok := Read("claude"); ok {
 		t.Fatal("empty cache should miss")
 	}
@@ -37,7 +37,7 @@ func TestRoundTripAndMissing(t *testing.T) {
 }
 
 func TestCorruptOrMismatchedFilesAreIgnored(t *testing.T) {
-	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	t.Setenv("LIMITLY_HOME", t.TempDir())
 	p := filepath.Join(config.CacheDir(), "snapshots", "claude.json")
 	os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, []byte("garbage"), 0o644)

@@ -9,9 +9,9 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/engine"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/engine"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 type fakeProv struct{ id, name string }
@@ -62,7 +62,7 @@ func fixtureSnaps() map[string]usage.Snapshot {
 
 func fixture(t *testing.T) *model {
 	t.Helper()
-	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	t.Setenv("LIMITLY_HOME", t.TempDir())
 	m := newModel("test", config.Default(), fixtureDets())
 	m.now = fixedNow
 	for id, s := range fixtureSnaps() {

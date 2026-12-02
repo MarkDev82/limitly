@@ -195,7 +195,7 @@ func TestParseCopilotReset(t *testing.T) {
 func TestCopilotPrivateHomeCopiesOnlyLoginNames(t *testing.T) {
 	real := t.TempDir()
 	t.Setenv("COPILOT_HOME", real)
-	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	t.Setenv("LIMITLY_HOME", t.TempDir())
 	cfg := "// User settings belong in settings.json.\n// This file is managed automatically.\n" +
 		`{"firstLaunchAt":"2026-04-06T19:38:00Z","copilotTokens":{"github.com:someone":"SECRET-TOKEN-VALUE"},` +
 		`"loggedInUsers":[{"host":"https://github.com","login":"someone"}],"lastLoggedInUser":{"host":"https://github.com","login":"someone"}}`
@@ -203,7 +203,7 @@ func TestCopilotPrivateHomeCopiesOnlyLoginNames(t *testing.T) {
 		t.Fatal(err)
 	}
 	// leftovers from earlier runs must be swept
-	priv := filepath.Join(os.Getenv("CLEANUSAGE_HOME"), "cache", "copilot-home")
+	priv := filepath.Join(os.Getenv("LIMITLY_HOME"), "cache", "copilot-home")
 	os.MkdirAll(filepath.Join(priv, "session-state", "old"), 0o755)
 	os.MkdirAll(filepath.Join(priv, "logs"), 0o755)
 	os.WriteFile(filepath.Join(priv, "logs", "old.log"), []byte("x"), 0o644)
@@ -236,7 +236,7 @@ func TestCopilotPrivateHomeCopiesOnlyLoginNames(t *testing.T) {
 
 func TestCopilotPrivateHomeWithoutARealConfig(t *testing.T) {
 	t.Setenv("COPILOT_HOME", t.TempDir())
-	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	t.Setenv("LIMITLY_HOME", t.TempDir())
 	home, err := copilotPrivateHome()
 	if err != nil {
 		t.Fatal(err)

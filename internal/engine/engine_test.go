@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/cache"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/cache"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 type fake struct {
@@ -76,7 +76,7 @@ func TestFetchErrorWithoutHistoryIsAnErrorSnapshot(t *testing.T) {
 }
 
 func TestFetchAllRunsInParallelAndPersists(t *testing.T) {
-	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	t.Setenv("LIMITLY_HOME", t.TempDir())
 	a := &fake{id: "a", snap: good("a")}
 	b := &fake{id: "b", err: errors.New("down")}
 	snaps := FetchAll(context.Background(), []Detected{{Provider: a, Found: true}, {Provider: b, Found: true}})
@@ -95,7 +95,7 @@ func TestFetchAllRunsInParallelAndPersists(t *testing.T) {
 }
 
 func TestCached(t *testing.T) {
-	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	t.Setenv("LIMITLY_HOME", t.TempDir())
 	cache.Write(good("a"))
 	out := Cached([]Detected{
 		{Provider: &fake{id: "a"}, Found: true},

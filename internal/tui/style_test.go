@@ -11,8 +11,8 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 var sgrRe = regexp.MustCompile("\x1b\\[([0-9;:]*)m")
@@ -249,7 +249,7 @@ func TestProviderColoursDoAppear(t *testing.T) {
 // The real providers' colours (not the test fakes'): every colour in a frame with
 // all five of them must be one of their accents or a pure grey.
 func TestRealProvidersAreTheOnlyColours(t *testing.T) {
-	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	t.Setenv("LIMITLY_HOME", t.TempDir())
 	m := demoModel("test", config.Default())
 	allowed := map[rgb]bool{}
 	for _, d := range m.dets {

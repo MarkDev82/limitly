@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 // Copilot reads the GitHub Copilot plan usage (account-wide, so it includes
@@ -43,7 +43,7 @@ func (*Copilot) Detect() (string, bool) {
 	h := homeDir()
 	// prefer the real binary over the VS Code shim that PATH finds first
 	for _, p := range []string{
-		os.Getenv("CLEANUSAGE_COPILOT"),
+		os.Getenv("LIMITLY_COPILOT"),
 		filepath.Join(os.Getenv("LOCALAPPDATA"), "GitHubCopilotCLI", exeName("copilot")),
 		filepath.Join(h, ".local", "bin", exeName("copilot")),
 	} {
@@ -51,7 +51,7 @@ func (*Copilot) Detect() (string, bool) {
 			return p, true
 		}
 	}
-	return findBinary("CLEANUSAGE_COPILOT", []string{"copilot"}, nil)
+	return findBinary("LIMITLY_COPILOT", []string{"copilot"}, nil)
 }
 
 var errCopilotLoggedOut = errors.New("copilot is not signed in")
@@ -92,7 +92,7 @@ func copilotRealHome() string {
 	return filepath.Join(homeDir(), ".copilot")
 }
 
-// copilotPrivateHome prepares a COPILOT_HOME owned by cleanusage. Only the
+// copilotPrivateHome prepares a COPILOT_HOME owned by limitly. Only the
 // login names (host and login, no secret: the token is in the OS credential
 // store) are copied from the real config, so the CLI knows who is signed in.
 // Sessions and logs from earlier runs are removed, so nothing piles up.

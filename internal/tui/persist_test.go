@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
+	"github.com/MarkDev82/limitly/internal/config"
 )
 
 // panel opens a second "window": a model whose settings were loaded from disk,
-// exactly as `cleanusage` does at startup.
+// exactly as `limitly` does at startup.
 func panel(t *testing.T) *model {
 	t.Helper()
 	cfg, err := config.Load()
@@ -31,7 +31,7 @@ func panel(t *testing.T) *model {
 func isolated(t *testing.T) string {
 	t.Helper()
 	home := t.TempDir()
-	t.Setenv("CLEANUSAGE_HOME", home)
+	t.Setenv("LIMITLY_HOME", home)
 	return home
 }
 
@@ -159,7 +159,7 @@ func TestSavingFailureIsRetriedAndFlushedOnQuit(t *testing.T) {
 	if err := os.WriteFile(home, []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("CLEANUSAGE_HOME", home)
+	t.Setenv("LIMITLY_HOME", home)
 	cfg, _ := config.Load()
 	m := newModel("test", cfg, fixtureDets())
 	m.now = fixedNow

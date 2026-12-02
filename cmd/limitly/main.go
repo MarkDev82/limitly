@@ -1,4 +1,4 @@
-// Command cleanusage is a terminal dashboard for the usage limits of your AI
+// Command limitly is a terminal dashboard for the usage limits of your AI
 // coding CLIs (Claude Code, Codex, Antigravity).
 package main
 
@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/engine"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/engine"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 // version is overridden at build time: -ldflags "-X main.version=v0.1.0".
@@ -25,23 +25,23 @@ func resolveVersion() string {
 	if version != "dev" {
 		return version
 	}
-	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" && !strings.HasSuffix(bi.Main.Version, "+dirty") {
 		return bi.Main.Version
 	}
 	return version
 }
 
-const helpText = `cleanusage - usage limits of your AI coding CLIs in one terminal panel
+const helpText = `limitly - know your limits: the usage limits of your AI coding CLIs in one terminal panel
 
 Usage:
-  cleanusage                 open the interactive panel
-  cleanusage --json          fetch fresh data and print it as JSON
-  cleanusage --json --cached print the cached data as JSON (instant)
-  cleanusage --once          print a one-shot text summary
-  cleanusage doctor          show what was detected and how long each source takes
-  cleanusage config          print the path of the settings file
-  cleanusage render --demo   draw one frame with sample data (add: 100x30, settings, --color)
-  cleanusage --version       print the version
+  limitly                 open the interactive panel
+  limitly --json          fetch fresh data and print it as JSON
+  limitly --json --cached print the cached data as JSON (instant)
+  limitly --once          print a one-shot text summary
+  limitly doctor          show what was detected and how long each source takes
+  limitly config          print the path of the settings file
+  limitly render --demo   draw one frame with sample data (add: 100x30, settings, --color)
+  limitly --version       print the version
 
 Keys inside the panel:
   tab / shift+tab / left / right   switch section      r   refresh now
@@ -80,7 +80,7 @@ func run(args []string) int {
 		fmt.Print(helpText)
 		return 0
 	case has("-v", "--version", "-version") || cmd == "version":
-		fmt.Println("cleanusage", version)
+		fmt.Println("limitly", version)
 		return 0
 	case cmd == "config":
 		fmt.Println(config.Path())
@@ -96,7 +96,7 @@ func run(args []string) int {
 	case cmd == "":
 		return runTUI()
 	default:
-		fmt.Fprintf(os.Stderr, "cleanusage: unknown command %q\n\n%s", cmd, helpText)
+		fmt.Fprintf(os.Stderr, "limitly: unknown command %q\n\n%s", cmd, helpText)
 		return 2
 	}
 }
@@ -131,7 +131,7 @@ func runJSON(cached bool) int {
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")
 	if err := enc.Encode(doc); err != nil {
-		fmt.Fprintln(os.Stderr, "cleanusage:", err)
+		fmt.Fprintln(os.Stderr, "limitly:", err)
 		return 1
 	}
 	return 0

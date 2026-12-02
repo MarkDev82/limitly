@@ -3,8 +3,8 @@
 *.exe
 *.test
 *.out
-/cleanusage
-/cleanusage.exe
+/limitly
+/limitly.exe
 
 # editor / OS
 .vscode/

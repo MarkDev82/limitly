@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/tui"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/tui"
 )
 
 // loadConfig reads the settings. The second result is a message for the user
@@ -24,13 +24,13 @@ func loadConfig() (*config.Config, string) {
 func runTUI() int {
 	cfg, note := loadConfig()
 	if err := tui.Run(version, cfg, note); err != nil {
-		fmt.Fprintln(os.Stderr, "cleanusage:", err)
+		fmt.Fprintln(os.Stderr, "limitly:", err)
 		return 1
 	}
 	return 0
 }
 
-// runRender prints one frame from cached data: cleanusage render 100x30 [settings] [--color]
+// runRender prints one frame from cached data: limitly render 100x30 [settings] [--color]
 func runRender(args []string) int {
 	w, h := 100, 30
 	settings, color, demo := false, false, false
@@ -58,7 +58,7 @@ func runRender(args []string) int {
 	}
 	cfg, note := loadConfig()
 	if note != "" {
-		fmt.Fprintln(os.Stderr, "cleanusage:", note)
+		fmt.Fprintln(os.Stderr, "limitly:", note)
 	}
 	fmt.Println(tui.Render(version, cfg, w, h, settings, color))
 	return 0

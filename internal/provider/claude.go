@@ -13,9 +13,9 @@ import (
 	"time"
 	_ "time/tzdata" // Windows has no IANA database; Claude prints zones like Europe/Madrid
 
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/proc"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/proc"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 // Claude reads Claude Code's plan limits by running `claude -p "/usage"`.
@@ -33,7 +33,7 @@ func (*Claude) Accent() string { return "#D97757" }
 
 func (*Claude) Detect() (string, bool) {
 	h := homeDir()
-	return findBinary("CLEANUSAGE_CLAUDE", []string{"claude"}, []string{
+	return findBinary("LIMITLY_CLAUDE", []string{"claude"}, []string{
 		filepath.Join(h, ".local", "bin", exeName("claude")),
 		filepath.Join(h, ".claude", "local", exeName("claude")),
 		filepath.Join(os.Getenv("APPDATA"), "npm", "claude.cmd"),

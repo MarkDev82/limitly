@@ -1,4 +1,4 @@
-// Package config loads and saves the user's cleanusage settings.
+// Package config loads and saves the user's limitly settings.
 //
 // Several panels can be open at once (one per terminal), so every change goes
 // through Update, which re-reads the file, applies just that change and writes
@@ -16,7 +16,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/atomicfile"
+	"github.com/MarkDev82/limitly/internal/atomicfile"
 )
 
 const (
@@ -89,9 +89,9 @@ func Default() *Config {
 	}
 }
 
-// Home returns the root override directory (CLEANUSAGE_HOME), used by tests
+// Home returns the root override directory (LIMITLY_HOME), used by tests
 // and portable installs.
-func Home() string { return os.Getenv("CLEANUSAGE_HOME") }
+func Home() string { return os.Getenv("LIMITLY_HOME") }
 
 // Dir is where config.json lives.
 func Dir() string {
@@ -100,9 +100,9 @@ func Dir() string {
 	}
 	base, err := os.UserConfigDir()
 	if err != nil || base == "" {
-		base = filepath.Join(os.TempDir(), "cleanusage-config")
+		base = filepath.Join(os.TempDir(), "limitly-config")
 	}
-	return filepath.Join(base, "cleanusage")
+	return filepath.Join(base, "limitly")
 }
 
 // CacheDir is where snapshots and scratch files live.
@@ -112,9 +112,9 @@ func CacheDir() string {
 	}
 	base, err := os.UserCacheDir()
 	if err != nil || base == "" {
-		base = filepath.Join(os.TempDir(), "cleanusage-cache")
+		base = filepath.Join(os.TempDir(), "limitly-cache")
 	}
-	return filepath.Join(base, "cleanusage")
+	return filepath.Join(base, "limitly")
 }
 
 // Path is the full path of config.json.
@@ -134,8 +134,16 @@ func readFile(path string) (*Config, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := Default()
+	c, err := readFileBytes(b)
+	if err != nil {
+		return nil, err
+	}
 	c.path = path
+	return c, nil
+}
+
+func readFileBytes(b []byte) (*Config, error) {
+	c := Default()
 	// tolerate a UTF-8 byte-order mark (older Notepad adds one)
 	if err := json.Unmarshal(bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")), c); err != nil {
 		return nil, fmt.Errorf("%w: %v", errBadJSON, err)
@@ -162,10 +170,43 @@ func backup(path string) {
 	_ = os.Rename(path, bad)
 }
 
+// legacyPath is where the settings lived while the tool was called cleanusage.
+func legacyPath() string {
+	if h := Home(); h != "" {
+		return filepath.Join(h, "legacy", "config.json")
+	}
+	base, err := os.UserConfigDir()
+	if err != nil || base == "" {
+		return ""
+	}
+	return filepath.Join(base, "cleanusage", "config.json")
+}
+
+// migrateLegacy brings the settings of the old name over once: only when there
+// are no settings under the new name yet. The old file is left where it is.
+func migrateLegacy() {
+	if _, err := os.Stat(Path()); err == nil {
+		return
+	}
+	old := legacyPath()
+	if old == "" {
+		return
+	}
+	b, err := os.ReadFile(old)
+	if err != nil {
+		return
+	}
+	if _, err := readFileBytes(b); err != nil {
+		return // do not carry a broken file over
+	}
+	_ = atomicfile.Write(Path(), b, 0o644)
+}
+
 // Load reads config.json. A missing file yields defaults and no error. An
 // unparseable one is kept as config.json.bad and yields defaults plus an error
 // wrapping ErrCorrupt, so callers can tell the user.
 func Load() (*Config, error) {
+	migrateLegacy()
 	path := Path()
 	c, err := readFile(path)
 	switch {

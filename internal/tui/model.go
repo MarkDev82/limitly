@@ -10,11 +10,11 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/MarkDev82/clean_usage/internal/cache"
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/engine"
-	"github.com/MarkDev82/clean_usage/internal/provider"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/cache"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/engine"
+	"github.com/MarkDev82/limitly/internal/provider"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 type tab int
@@ -299,7 +299,7 @@ func (m *model) backoff(id string, s usage.Snapshot) time.Duration {
 	return base
 }
 
-// syncCache adopts fresher data written by another cleanusage instance, so
+// syncCache adopts fresher data written by another limitly instance, so
 // several open panels share one set of CLI calls.
 func (m *model) syncCache() {
 	for _, d := range m.dets {
@@ -385,7 +385,7 @@ func (m *model) View() tea.View {
 	v := tea.NewView(joinLines(lines))
 	v.AltScreen = true
 	v.MouseMode = tea.MouseModeCellMotion
-	v.WindowTitle = "cleanusage"
+	v.WindowTitle = "limitly"
 	return v
 }
 

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/proc"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/proc"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 // Grok reads the Grok Build CLI's plan limit with `grok usage --json`, a
@@ -27,7 +27,7 @@ func (*Grok) MinInterval() time.Duration { return 10 * time.Minute }
 
 func (*Grok) Detect() (string, bool) {
 	h := homeDir()
-	return findBinary("CLEANUSAGE_GROK", []string{"grok"}, []string{
+	return findBinary("LIMITLY_GROK", []string{"grok"}, []string{
 		filepath.Join(h, ".grok", "bin", exeName("grok")),
 		filepath.Join(h, ".local", "bin", exeName("grok")),
 		"/usr/local/bin/grok",

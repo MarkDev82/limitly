@@ -8,13 +8,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 func fetchFake(t *testing.T, mode string) (usage.Snapshot, error, time.Duration) {
 	t.Helper()
 	t.Setenv("FAKE_COPILOT_TUI", mode)
-	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	t.Setenv("LIMITLY_HOME", t.TempDir())
 	t.Setenv("COPILOT_HOME", t.TempDir())
 	ctx, cancel := context.WithTimeout(context.Background(), 70*time.Second)
 	defer cancel()

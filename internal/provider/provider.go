@@ -1,6 +1,6 @@
 // Package provider contains one adapter per supported AI CLI.
 //
-// Design rule: cleanusage never reads credentials. Every adapter asks the
+// Design rule: limitly never reads credentials. Every adapter asks the
 // vendor's own CLI for the numbers (the CLI authenticates itself), or, for
 // Codex, falls back to the rate-limit snapshots Codex writes next to its
 // session logs.
@@ -14,8 +14,8 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 // Provider is implemented by every supported CLI.

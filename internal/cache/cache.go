@@ -1,5 +1,5 @@
 // Package cache persists the latest snapshot of every provider so a fresh
-// cleanusage starts with data on screen, and so several running instances
+// limitly starts with data on screen, and so several running instances
 // share the work instead of each spawning the provider CLIs.
 //
 // One file per provider keeps writers from clobbering each other.
@@ -11,9 +11,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/atomicfile"
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/atomicfile"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 func path(provider string) string {

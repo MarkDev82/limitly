@@ -11,7 +11,7 @@ import (
 
 // Windows refuses to rename over a file another process has open. Write must
 // ride that out instead of failing (this is what an antivirus scan, or another
-// cleanusage reading the shared cache, looks like).
+// limitly reading the shared cache, looks like).
 func TestWriteSurvivesTheTargetBeingBrieflyOpen(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "config.json")
 	if err := os.WriteFile(p, []byte("old"), 0o644); err != nil {

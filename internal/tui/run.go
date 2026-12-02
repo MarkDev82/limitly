@@ -7,7 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
+	"github.com/MarkDev82/limitly/internal/config"
 )
 
 // Run opens the interactive panel and blocks until the user quits. note, when
@@ -26,7 +26,7 @@ func Run(version string, cfg *config.Config, note string) error {
 }
 
 // Render draws one frame of the panel from the cached data, without starting
-// the program: used by `cleanusage render` for screenshots and by tests.
+// the program: used by `limitly render` for screenshots and by tests.
 func Render(version string, cfg *config.Config, w, h int, settings bool, color bool) string {
 	m := New(version, cfg).(*model)
 	m.w, m.h = w, h

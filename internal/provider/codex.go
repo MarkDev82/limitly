@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/proc"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/proc"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 // Codex asks the Codex app-server (`codex app-server`, JSON-RPC over stdio)
@@ -29,7 +29,7 @@ func (*Codex) Accent() string { return "#10A37F" }
 
 func (*Codex) Detect() (string, bool) {
 	h := homeDir()
-	return findBinary("CLEANUSAGE_CODEX", []string{"codex"}, []string{
+	return findBinary("LIMITLY_CODEX", []string{"codex"}, []string{
 		filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs", "OpenAI", "Codex", "bin", exeName("codex")),
 		filepath.Join(os.Getenv("APPDATA"), "npm", "codex.cmd"),
 		filepath.Join(h, ".local", "bin", exeName("codex")),
@@ -125,7 +125,7 @@ func fetchCodexAppServer(ctx context.Context, bin string) (usage.Snapshot, error
 	}
 
 	if err := send(map[string]any{"method": "initialize", "id": 1, "params": map[string]any{
-		"clientInfo": map[string]any{"name": "cleanusage", "title": "cleanusage", "version": "1"},
+		"clientInfo": map[string]any{"name": "limitly", "title": "limitly", "version": "1"},
 	}}); err != nil {
 		return usage.Snapshot{}, err
 	}

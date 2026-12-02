@@ -1,6 +1,6 @@
 // Package proc runs external CLIs the way a background monitor should:
 // no console window, stdin closed, hard timeout, and the whole process tree
-// killed when the deadline hits (or when cleanusage itself dies).
+// killed when the deadline hits (or when limitly itself dies).
 package proc
 
 import (

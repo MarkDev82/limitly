@@ -1,30 +1,32 @@
-# cleanusage
+# Limitly
+
+> **know your limits**
 
 **Un solo panel de terminal con los límites de uso de tus CLIs de IA** — Claude Code, Codex, Antigravity, Grok y GitHub Copilot — con porcentajes y tiempos de reset en vivo, detectados automáticamente en tu equipo.
 
 [English](README.md)
 
-![vista de uso de cleanusage](docs/usage.png)
+![vista de uso de limitly](docs/usage.png)
 
-Si trabajas con varios agentes a la vez, cada uno con su ventana de 5 horas, su tope semanal y su hora de reset, `cleanusage` los junta en una pantalla. Tiene el aspecto y el manejo de las CLIs de IA que ya usas: panel a ventana completa que se ajusta al terminal, control con teclado **y** ratón, y una pestaña de ajustes para elegir qué ver.
+Si trabajas con varios agentes a la vez, cada uno con su ventana de 5 horas, su tope semanal y su hora de reset, `limitly` los junta en una pantalla. Tiene el aspecto y el manejo de las CLIs de IA que ya usas: panel a ventana completa que se ajusta al terminal, control con teclado **y** ratón, y una pestaña de ajustes para elegir qué ver.
 
 ## Instalación
 
 **Windows 10/11** — una línea en PowerShell (sin permisos de administrador; funciona en Windows PowerShell 5.1 y PowerShell 7):
 
 ```powershell
-irm https://raw.githubusercontent.com/MarkDev82/clean_usage/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex
 ```
 
 Abre un terminal nuevo y ejecuta:
 
 ```powershell
-cleanusage
+limitly
 ```
 
-El instalador descarga la release, verifica su SHA-256, instala en `%LOCALAPPDATA%\Programs\cleanusage` y añade esa carpeta a tu PATH de usuario. Vuelve a ejecutarlo para actualizar. Para desinstalar: `$env:CLEANUSAGE_UNINSTALL=1; irm https://raw.githubusercontent.com/MarkDev82/clean_usage/main/install.ps1 | iex`.
+El instalador descarga la release, verifica su SHA-256, instala en `%LOCALAPPDATA%\Programs\limitly` y añade esa carpeta a tu PATH de usuario. Vuelve a ejecutarlo para actualizar. Si tienes la herramienta con su nombre antiguo, **cleanusage**, este mismo comando la sustituye: se quita el programa viejo y su entrada del PATH, y tus ajustes pasan al nuevo. Para desinstalar: `$env:LIMITLY_UNINSTALL=1; irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex`.
 
-También: `go install github.com/MarkDev82/clean_usage/cmd/cleanusage@latest`, o descargar el archivo de tu plataforma desde [Releases](https://github.com/MarkDev82/clean_usage/releases).
+También: `go install github.com/MarkDev82/limitly/cmd/limitly@latest`, o descargar el archivo de tu plataforma desde [Releases](https://github.com/MarkDev82/limitly/releases).
 
 > macOS y Linux: el código es multiplataforma y las releases incluyen binarios para ambos, pero de momento solo Windows está probado y tiene instalador.
 
@@ -42,9 +44,9 @@ También: `go install github.com/MarkDev82/clean_usage/cmd/cleanusage@latest`, o
 
 Con el ratón capturado, mantén **Shift** para seleccionar texto con el terminal.
 
-![ajustes de cleanusage](docs/settings.png)
+![ajustes de limitly](docs/settings.png)
 
-Los ajustes se guardan en el mismo instante en que los cambias (verás `✓ saved`) en `%APPDATA%\cleanusage\config.json`, así que cerrar el terminal nunca pierde nada: intervalo de refresco, usado/restante, formato de la hora de reset (relativa/absoluta/ambas) y, por herramienta, si se muestra, la etiqueta del plan, los temporizadores y cada límite por separado. También puedes tener varios paneles abiertos: cada cambio se fusiona con lo que guardaron los demás y los paneles abiertos recogen los cambios de los otros en un par de segundos.
+Los ajustes se guardan en el mismo instante en que los cambias (verás `✓ saved`) en `%APPDATA%\limitly\config.json`, así que cerrar el terminal nunca pierde nada: intervalo de refresco, usado/restante, formato de la hora de reset (relativa/absoluta/ambas) y, por herramienta, si se muestra, la etiqueta del plan, los temporizadores y cada límite por separado. También puedes tener varios paneles abiertos: cada cambio se fusiona con lo que guardaron los demás y los paneles abiertos recogen los cambios de los otros en un par de segundos.
 
 La interfaz es monocroma (el color de texto de tu terminal, grises, negrita y texto resaltado): el único color es el de cada proveedor, en su recuadro y su nombre. Un límite que se acaba pasa a negrita desde el 60 % y a resaltado desde el 85 %, en vez de ponerse rojo.
 
@@ -56,20 +58,20 @@ No hace scraping ni toca tus tokens: le pregunta a la propia CLI de cada herrami
 - **Codex**: `codex app-server` (JSON-RPC `account/rateLimits/read`); si falla, la última lectura de límites que Codex dejó en `~/.codex/sessions`.
 - **Antigravity**: `agy -p /usage --output-format json`.
 - **Grok**: `grok usage --json`.
-- **GitHub Copilot**: su CLI no tiene un comando para el plan (`-p "/usage"` se manda al modelo y ACP solo informa de la sesión), así que `cleanusage` lanza Copilot CLI en un terminal oculto con un `COPILOT_HOME` privado (tus sesiones, historial y logs de Copilot no se tocan), teclea `/usage` y lee la pantalla. Solo se copian los nombres de usuario, nunca una credencial. La cifra es de toda la cuenta, así que incluye Visual Studio Code. Por ahora solo en Windows y como mucho cada 10 minutos.
+- **GitHub Copilot**: su CLI no tiene un comando para el plan (`-p "/usage"` se manda al modelo y ACP solo informa de la sesión), así que `limitly` lanza Copilot CLI en un terminal oculto con un `COPILOT_HOME` privado (tus sesiones, historial y logs de Copilot no se tocan), teclea `/usage` y lee la pantalla. Solo se copian los nombres de usuario, nunca una credencial. La cifra es de toda la cuenta, así que incluye Visual Studio Code. Por ahora solo en Windows y como mucho cada 10 minutos.
 
-Solo guarda los números resultantes en `%LOCALAPPDATA%\cleanusage`. No hace llamadas de red propias ni envía telemetría. Los procesos hijos van ocultos, con prioridad baja, con timeout y se matan en árbol si se cuelgan. Si una CLI cambia su salida, el panel mantiene el último dato bueno con un aviso. `cleanusage doctor` enseña qué devolvió cada fuente.
+Solo guarda los números resultantes en `%LOCALAPPDATA%\limitly`. No hace llamadas de red propias ni envía telemetría. Los procesos hijos van ocultos, con prioridad baja, con timeout y se matan en árbol si se cuelgan. Si una CLI cambia su salida, el panel mantiene el último dato bueno con un aviso. `limitly doctor` enseña qué devolvió cada fuente.
 
 ## Comandos
 
 ```text
-cleanusage                  abre el panel
-cleanusage --json           datos frescos en JSON (con --cached: solo la caché)
-cleanusage --once           resumen de texto de una sola vez
-cleanusage doctor           qué se detectó, de dónde y cuánto tarda cada fuente
-cleanusage render --demo    dibuja un fotograma con datos de ejemplo
+limitly                  abre el panel
+limitly --json           datos frescos en JSON (con --cached: solo la caché)
+limitly --once           resumen de texto de una sola vez
+limitly doctor           qué se detectó, de dónde y cuánto tarda cada fuente
+limitly render --demo    dibuja un fotograma con datos de ejemplo
 ```
 
 ## Licencia
 
-**Uso libre, no para lucrarse.** `cleanusage` se publica bajo la [PolyForm Noncommercial License 1.0.0](LICENSE): puedes usarlo, copiarlo, modificarlo y compartirlo para cualquier fin no comercial (uso personal, estudio, proyectos por afición, entidades sin ánimo de lucro, centros educativos, investigación, instituciones públicas), pero no para sacar beneficio de él. Es una licencia de código disponible, no "open source" en el sentido de la OSI. Las versiones 0.1.0 y 0.2.0 se publicaron antes con licencia MIT y siguen disponibles con ella.
+**Uso libre, no para lucrarse.** `limitly` se publica bajo la [PolyForm Noncommercial License 1.0.0](LICENSE): puedes usarlo, copiarlo, modificarlo y compartirlo para cualquier fin no comercial (uso personal, estudio, proyectos por afición, entidades sin ánimo de lucro, centros educativos, investigación, instituciones públicas), pero no para sacar beneficio de él. Es una licencia de código disponible, no "open source" en el sentido de la OSI. Las versiones 0.1.0 y 0.2.0 se publicaron antes con licencia MIT y siguen disponibles con ella.

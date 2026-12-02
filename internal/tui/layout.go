@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
+	"github.com/MarkDev82/limitly/internal/config"
 )
 
 type hitKind int
@@ -69,7 +69,7 @@ func (m *model) screen() ([]string, []hit) {
 }
 
 func tooSmall(w, h int) []string {
-	msg := fmt.Sprintf("cleanusage needs at least %d×%d (now %d×%d)", minW, minH, w, h)
+	msg := fmt.Sprintf("limitly needs at least %d×%d (now %d×%d)", minW, minH, w, h)
 	var out []string
 	for _, l := range wrap(msg, max(w, 4)) {
 		out = append(out, bold(l))
@@ -85,7 +85,7 @@ type chip struct {
 
 func (m *model) header(w int) (string, []hit) {
 	var hits []hit
-	brand := bold("◐") + " " + bold("cleanusage")
+	brand := bold("◐") + " " + bold("limitly")
 	if w < 46 {
 		brand = bold("◐")
 	}

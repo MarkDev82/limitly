@@ -7,10 +7,10 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/engine"
-	"github.com/MarkDev82/clean_usage/internal/provider"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/engine"
+	"github.com/MarkDev82/limitly/internal/provider"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 type demoProvider struct{ provider.Provider }
@@ -21,7 +21,7 @@ func (demoProvider) Fetch(context.Context, string) (usage.Snapshot, error) {
 }
 
 // demoModel builds a model filled with made-up numbers: used for screenshots
-// and `cleanusage render --demo`, so no real account data ends up in public.
+// and `limitly render --demo`, so no real account data ends up in public.
 func demoModel(version string, cfg *config.Config) *model {
 	paths := map[string]string{
 		"claude":  `~\.local\bin\claude.exe`,

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 func mustLoc(t *testing.T, name string) *time.Location {

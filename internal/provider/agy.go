@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/config"
-	"github.com/MarkDev82/clean_usage/internal/proc"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/config"
+	"github.com/MarkDev82/limitly/internal/proc"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 // Agy reads the Antigravity CLI's quota with `agy -p /usage`, a local slash
@@ -25,7 +25,7 @@ func (*Agy) Accent() string { return "#60A5FA" }
 
 func (*Agy) Detect() (string, bool) {
 	h := homeDir()
-	return findBinary("CLEANUSAGE_AGY", []string{"agy"}, []string{
+	return findBinary("LIMITLY_AGY", []string{"agy"}, []string{
 		filepath.Join(os.Getenv("LOCALAPPDATA"), "agy", "bin", exeName("agy")),
 		filepath.Join(h, ".gemini", "bin", exeName("agy")),
 		filepath.Join(h, ".local", "bin", exeName("agy")),

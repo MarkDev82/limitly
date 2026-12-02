@@ -1,4 +1,4 @@
-// Package atomicfile writes files so readers (including other cleanusage
+// Package atomicfile writes files so readers (including other limitly
 // instances) never observe a half-written file.
 package atomicfile
 
@@ -67,7 +67,7 @@ func ReadFile(path string) ([]byte, error) {
 }
 
 // rename moves from over to. On Windows the destination can be held open for a
-// moment by another process (an antivirus scan, another cleanusage reading the
+// moment by another process (an antivirus scan, another limitly reading the
 // file), which makes the rename fail with "Access is denied" or a sharing
 // violation; those errors are retried with a short back-off.
 func rename(from, to string) error {

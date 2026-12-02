@@ -21,7 +21,7 @@ if ($Version -notmatch '^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "Version mus
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 $ver = $Version.TrimStart('v')
-$repo = 'MarkDev82/clean_usage'
+$repo = 'MarkDev82/limitly'
 
 if (-not $NoPublish) {
     if (git status --porcelain) { throw 'Working tree is not clean: commit your changes first.' }
@@ -39,7 +39,7 @@ if ($LASTEXITCODE -ne 0) { throw 'tests failed' }
 
 # Windows' tar stores every file as 0666 (binary not executable), so tarballs are
 # written by a tiny Go helper built for this machine, outside dist\.
-$tools = Join-Path ([IO.Path]::GetTempPath()) 'cleanusage-release-tools'
+$tools = Join-Path ([IO.Path]::GetTempPath()) 'limitly-release-tools'
 New-Item -ItemType Directory -Force $tools | Out-Null
 $maketar = Join-Path $tools 'maketar.exe'
 go build -o $maketar ./scripts/maketar
@@ -56,13 +56,13 @@ try {
         Write-Host "Building $os/$arch..."
         $stage = Join-Path $dist "stage_${os}_${arch}"
         New-Item -ItemType Directory $stage | Out-Null
-        $exeName = 'cleanusage'
-        if ($os -eq 'windows') { $exeName = 'cleanusage.exe' }
+        $exeName = 'limitly'
+        if ($os -eq 'windows') { $exeName = 'limitly.exe' }
         $env:GOOS = $os; $env:GOARCH = $arch; $env:CGO_ENABLED = '0'
-        go build -trimpath -ldflags "-s -w -X main.version=$Version" -o (Join-Path $stage $exeName) ./cmd/cleanusage
+        go build -trimpath -ldflags "-s -w -X main.version=$Version" -o (Join-Path $stage $exeName) ./cmd/limitly
         if ($LASTEXITCODE -ne 0) { throw "build failed for $os/$arch" }
         Copy-Item LICENSE, README.md $stage
-        $name = "cleanusage_${ver}_${os}_${arch}"
+        $name = "limitly_${ver}_${os}_${arch}"
         if ($os -eq 'windows') {
             Compress-Archive -Path (Join-Path $stage '*') -DestinationPath (Join-Path $dist "$name.zip")
         } else {
@@ -95,10 +95,10 @@ if (-not $Notes) {
 irm https://raw.githubusercontent.com/$repo/main/install.ps1 | iex
 ``````
 
-Then open a new terminal and run ``cleanusage``. Archives for other platforms are attached; verify them with ``checksums.txt``.
+Then open a new terminal and run ``limitly``. Archives for other platforms are attached; verify them with ``checksums.txt``.
 "@
 }
 $assets = @(Get-ChildItem $dist -File | ForEach-Object { $_.FullName })
-gh release create $Version @assets --repo $repo --target main --title "cleanusage $Version" --notes $Notes
+gh release create $Version @assets --repo $repo --target main --title "limitly $Version" --notes $Notes
 if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
 Write-Host "`nPublished: https://github.com/$repo/releases/tag/$Version"

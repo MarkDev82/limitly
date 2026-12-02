@@ -10,7 +10,7 @@ import (
 
 func isolate(t *testing.T) {
 	t.Helper()
-	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	t.Setenv("LIMITLY_HOME", t.TempDir())
 }
 
 func TestMissingFileGivesDefaults(t *testing.T) {
@@ -193,6 +193,48 @@ func TestByteOrderMarkIsTolerated(t *testing.T) {
 	c, err := Load()
 	if err != nil || c.RefreshSecs != 600 {
 		t.Fatalf("BOM broke loading: %+v %v", c, err)
+	}
+}
+
+// The tool used to be called cleanusage: its settings come along, once.
+func TestSettingsOfTheOldNameAreMigratedOnce(t *testing.T) {
+	isolate(t)
+	old := legacyPath()
+	os.MkdirAll(filepath.Dir(old), 0o755)
+	os.WriteFile(old, []byte(`{"refreshSeconds":60,"showMissing":true,"providers":{"agy":{"enabled":false}}}`), 0o644)
+
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.RefreshSecs != 60 || !c.ShowMissing || c.Provider("agy").Enabled {
+		t.Fatalf("the old settings were not carried over: %+v", c)
+	}
+	if _, err := os.Stat(Path()); err != nil {
+		t.Fatal("the migrated settings were not written under the new name")
+	}
+	if _, err := os.Stat(old); err != nil {
+		t.Error("the old file must be left alone")
+	}
+	// later changes live under the new name; the old file never overrides them
+	c.Update(func(c *Config) { c.RefreshSecs = 300 })
+	os.WriteFile(old, []byte(`{"refreshSeconds":900}`), 0o644)
+	if d, _ := Load(); d.RefreshSecs != 300 {
+		t.Fatalf("the old file overrode the new one: %d", d.RefreshSecs)
+	}
+}
+
+func TestBrokenOldSettingsAreNotMigrated(t *testing.T) {
+	isolate(t)
+	old := legacyPath()
+	os.MkdirAll(filepath.Dir(old), 0o755)
+	os.WriteFile(old, []byte("{ nope"), 0o644)
+	c, err := Load()
+	if err != nil || c.RefreshSecs != 180 {
+		t.Fatalf("expected clean defaults, got %+v %v", c, err)
+	}
+	if _, err := os.Stat(Path()); err == nil {
+		t.Error("a broken file must not be copied over")
 	}
 }
 

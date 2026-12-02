@@ -27,7 +27,7 @@ func prepare(cmd *exec.Cmd) {
 }
 
 // attach puts the child in a Job Object that is killed when the job handle is
-// closed (also happens if cleanusage crashes). The returned func terminates the
+// closed (also happens if limitly crashes). The returned func terminates the
 // whole tree and is safe to call more than once.
 func attach(cmd *exec.Cmd) func() {
 	job, err := windows.CreateJobObject(nil, nil)

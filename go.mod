@@ -1,4 +1,4 @@
-module github.com/MarkDev82/clean_usage
+module github.com/MarkDev82/limitly
 
 go 1.26.0
 

@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MarkDev82/clean_usage/internal/cache"
-	"github.com/MarkDev82/clean_usage/internal/provider"
-	"github.com/MarkDev82/clean_usage/internal/usage"
+	"github.com/MarkDev82/limitly/internal/cache"
+	"github.com/MarkDev82/limitly/internal/provider"
+	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 // Detected is a provider plus where its CLI lives (empty when missing).

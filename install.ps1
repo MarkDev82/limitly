@@ -1,37 +1,37 @@
 <#
 .SYNOPSIS
-  Installs (or updates) cleanusage on Windows.
+  Installs (or updates) limitly on Windows.
 
 .DESCRIPTION
-  irm https://raw.githubusercontent.com/MarkDev82/clean_usage/main/install.ps1 | iex
+  irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex
 
   Works in Windows PowerShell 5.1 and PowerShell 7+. Downloads the release zip
   from GitHub, verifies its SHA-256 against checksums.txt, installs it into
-  %LOCALAPPDATA%\Programs\cleanusage and adds that folder to your user PATH.
+  %LOCALAPPDATA%\Programs\limitly and adds that folder to your user PATH.
   No administrator rights needed.
 
   Optional environment variables:
-    CLEANUSAGE_VERSION      tag to install, e.g. v0.1.0   (default: latest release)
-    CLEANUSAGE_INSTALL_DIR  target folder                  (default: %LOCALAPPDATA%\Programs\cleanusage)
-    CLEANUSAGE_NO_PATH=1    do not touch the PATH
-    CLEANUSAGE_UNINSTALL=1  remove cleanusage (your settings are kept)
+    LIMITLY_VERSION      tag to install, e.g. v0.1.0   (default: latest release)
+    LIMITLY_INSTALL_DIR  target folder                  (default: %LOCALAPPDATA%\Programs\limitly)
+    LIMITLY_NO_PATH=1    do not touch the PATH
+    LIMITLY_UNINSTALL=1  remove limitly (your settings are kept)
 #>
 
-function Install-CleanUsage {
+function Install-Limitly {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'   # progress bars make Invoke-WebRequest very slow in 5.1
-    $repo = 'MarkDev82/clean_usage'
+    $repo = 'MarkDev82/limitly'
 
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     } catch { }
 
-    $installDir = $env:CLEANUSAGE_INSTALL_DIR
-    if (-not $installDir) { $installDir = Join-Path $env:LOCALAPPDATA 'Programs\cleanusage' }
+    $installDir = $env:LIMITLY_INSTALL_DIR
+    if (-not $installDir) { $installDir = Join-Path $env:LOCALAPPDATA 'Programs\limitly' }
 
     # Registry key holding the user's environment. Only the test-suite overrides it.
     $envKeyPath = 'Environment'
-    if ($env:CLEANUSAGE_TEST_ENVKEY) { $envKeyPath = $env:CLEANUSAGE_TEST_ENVKEY }
+    if ($env:LIMITLY_TEST_ENVKEY) { $envKeyPath = $env:LIMITLY_TEST_ENVKEY }
 
     # ---- helpers -------------------------------------------------------------
     function Get-UserPathRaw {
@@ -54,14 +54,14 @@ function Install-CleanUsage {
         # Tell running programs (Explorer, Windows Terminal...) that the environment changed,
         # so NEW terminals see the PATH without logging out.
         try {
-            if (-not ('CleanUsageInstaller.Native' -as [type])) {
-                Add-Type -Namespace CleanUsageInstaller -Name Native -MemberDefinition @'
+            if (-not ('LimitlyInstaller.Native' -as [type])) {
+                Add-Type -Namespace LimitlyInstaller -Name Native -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Auto)]
 public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint Msg, System.UIntPtr wParam, string lParam, uint fuFlags, uint uTimeout, out System.UIntPtr lpdwResult);
 '@
             }
             $result = [UIntPtr]::Zero
-            [void][CleanUsageInstaller.Native]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$result)
+            [void][LimitlyInstaller.Native]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$result)
         } catch { }
     }
 
@@ -70,9 +70,9 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     }
 
     # ---- uninstall -----------------------------------------------------------
-    if ($env:CLEANUSAGE_UNINSTALL -eq '1') {
+    if ($env:LIMITLY_UNINSTALL -eq '1') {
         if (Test-Path -LiteralPath $installDir) { Remove-Item -LiteralPath $installDir -Recurse -Force }
-        if ($env:CLEANUSAGE_NO_PATH -ne '1') {
+        if ($env:LIMITLY_NO_PATH -ne '1') {
             $all = @()
             $kept = @()
             foreach ($p in ((Get-UserPathRaw) -split ';')) {
@@ -85,7 +85,7 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
                 Send-EnvironmentChange
             }
         }
-        Write-Host "cleanusage removed from $installDir (settings in %APPDATA%\cleanusage were kept)."
+        Write-Host "limitly removed from $installDir (settings in %APPDATA%\limitly were kept)."
         return
     }
 
@@ -98,19 +98,19 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         default { throw "Unsupported processor architecture: $procArch" }
     }
 
-    $tag = $env:CLEANUSAGE_VERSION
+    $tag = $env:LIMITLY_VERSION
     if (-not $tag) {
         Write-Host 'Looking up the latest release...'
-        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest" -Headers @{ 'User-Agent' = 'cleanusage-installer' }
+        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest" -Headers @{ 'User-Agent' = 'limitly-installer' }
         $tag = $rel.tag_name
     }
     if (-not $tag) { throw 'Could not determine the latest release.' }
     $ver = $tag.TrimStart('v')
-    $asset = "cleanusage_${ver}_windows_${arch}.zip"
+    $asset = "limitly_${ver}_windows_${arch}.zip"
     $base = "https://github.com/$repo/releases/download/$tag"
-    if ($env:CLEANUSAGE_BASE_URL) { $base = $env:CLEANUSAGE_BASE_URL.TrimEnd('/') }   # mirror / offline testing
+    if ($env:LIMITLY_BASE_URL) { $base = $env:LIMITLY_BASE_URL.TrimEnd('/') }   # mirror / offline testing
 
-    $work = Join-Path ([IO.Path]::GetTempPath()) ('cleanusage-' + [guid]::NewGuid().ToString('N'))
+    $work = Join-Path ([IO.Path]::GetTempPath()) ('limitly-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $work | Out-Null
     try {
         $zip = Join-Path $work $asset
@@ -132,11 +132,11 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         # ---- install ---------------------------------------------------------
         $unzipped = Join-Path $work 'unzipped'
         Expand-Archive -LiteralPath $zip -DestinationPath $unzipped -Force
-        $newExe = Join-Path $unzipped 'cleanusage.exe'
-        if (-not (Test-Path -LiteralPath $newExe)) { throw 'cleanusage.exe is missing from the archive.' }
+        $newExe = Join-Path $unzipped 'limitly.exe'
+        if (-not (Test-Path -LiteralPath $newExe)) { throw 'limitly.exe is missing from the archive.' }
 
         New-Item -ItemType Directory -Force -Path $installDir | Out-Null
-        $exe = Join-Path $installDir 'cleanusage.exe'
+        $exe = Join-Path $installDir 'limitly.exe'
         $old = "$exe.old"
         if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue }
         if (Test-Path -LiteralPath $exe) {
@@ -152,7 +152,7 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
 
     # ---- PATH ----------------------------------------------------------------
     $pathNote = ''
-    if ($env:CLEANUSAGE_NO_PATH -ne '1') {
+    if ($env:LIMITLY_NO_PATH -ne '1') {
         $parts = @()
         foreach ($p in ((Get-UserPathRaw) -split ';')) { if ($p -ne '') { $parts += $p } }
         $present = $false
@@ -167,12 +167,42 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         if (-not $inSession) { $env:Path = $env:Path.TrimEnd(';') + ';' + $installDir }
     }
 
+    # ---- the tool used to be called cleanusage: retire that install -----------
+    $legacyDir = $env:LIMITLY_LEGACY_DIR
+    if (-not $legacyDir) { $legacyDir = Join-Path $env:LOCALAPPDATA 'Programs\cleanusage' }
+    $legacyNote = ''
+    if (Test-Path -LiteralPath $legacyDir) {
+        try {
+            Remove-Item -LiteralPath $legacyDir -Recurse -Force -ErrorAction Stop
+            $legacyNote = 'The old cleanusage program was removed; your settings were kept and carry over.'
+        } catch {
+            $legacyNote = "The old cleanusage folder could not be removed (is a panel still open? close it): $legacyDir"
+        }
+    }
+    if ($env:LIMITLY_NO_PATH -ne '1') {
+        $all = @(); $kept = @()
+        foreach ($p in ((Get-UserPathRaw) -split ';')) {
+            if ($p -eq '') { continue }
+            $all += $p
+            if (-not (Same-Dir $p $legacyDir)) { $kept += $p }
+        }
+        if ($kept.Count -ne $all.Count) {
+            Set-UserPathRaw ($kept -join ';')
+            Send-EnvironmentChange
+        }
+        $sess = @()
+        foreach ($p in ($env:Path -split ';')) { if ($p -ne '' -and -not (Same-Dir $p $legacyDir)) { $sess += $p } }
+        $env:Path = $sess -join ';'
+        if (-not ($sess | Where-Object { Same-Dir $_ $installDir })) { $env:Path = $env:Path.TrimEnd(';') + ';' + $installDir }
+    }
+
     Write-Host ''
-    Write-Host "cleanusage $tag installed to $installDir$pathNote" -ForegroundColor Green
+    Write-Host "limitly $tag installed to $installDir$pathNote" -ForegroundColor Green
+    if ($legacyNote) { Write-Host $legacyNote }
     & $exe --version
     Write-Host ''
-    Write-Host 'Run it with:  cleanusage'
+    Write-Host 'Run it with:  limitly'
     if ($pathNote) { Write-Host '(open a new terminal window first if the command is not found there)' }
 }
 
-Install-CleanUsage
+Install-Limitly
