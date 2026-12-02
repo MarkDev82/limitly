@@ -1,7 +1,6 @@
 package tui
 
 import (
-	"context"
 	"fmt"
 	"math"
 	"strings"
@@ -49,6 +48,25 @@ type historyLoadedMsg struct{ data *historyData }
 
 type histJob struct{ provider, meter string }
 
+// histReader is what the charts read the recorded readings from (*history.Store; the demo has its own).
+type histReader interface {
+	Read(provider, meter string, from, to time.Time) ([]history.Sample, error)
+	First(provider string) time.Time
+}
+
+// tokenSource gives hourly token buckets (*tokens.Index; the demo has its own).
+type tokenSource interface {
+	Hours(provider string, from, to time.Time) []tokens.HourBucket
+}
+
+// reader turns a possibly nil store into an interface that is nil when there is no store.
+func reader(s *history.Store) histReader {
+	if s == nil {
+		return nil
+	}
+	return s
+}
+
 const heatWeeks = 8
 
 func (m *model) setRange(i int) {
@@ -83,16 +101,20 @@ func (m *model) maybeHistory() tea.Cmd {
 			}
 		}
 	}
-	var ix *tokens.Index
-	if m.cfg.TrackTokens {
+	var ix tokenSource
+	if m.cfg.TrackTokens && m.tix != nil {
 		ix = m.tix
 	}
-	return historyCmd(m.hrange, m.now, jobs, m.hist, ix, m.tokenIDs(), m.location())
+	return historyCmd(m.hrange, m.now, jobs, reader(m.hist), ix, m.tokenIDs(), m.location())
 }
 
-func historyCmd(rng int, now time.Time, jobs []histJob, st *history.Store, ix *tokens.Index, ids map[string]bool, loc *time.Location) tea.Cmd {
-	return func() tea.Msg {
-		_ = context.Background()
+func historyCmd(rng int, now time.Time, jobs []histJob, st histReader, ix tokenSource, ids map[string]bool, loc *time.Location) tea.Cmd {
+	return func() tea.Msg { return historyLoadedMsg{buildHistory(rng, now, jobs, st, ix, ids, loc)} }
+}
+
+// buildHistory is historyCmd's work, without the goroutine.
+func buildHistory(rng int, now time.Time, jobs []histJob, st histReader, ix tokenSource, ids map[string]bool, loc *time.Location) *historyData {
+	{
 		r := histRanges[rng]
 		d := &historyData{rng: rng, to: now, from: now.Add(-r.dur),
 			samples: map[string]map[string][]history.Sample{}, hours: map[string][]tokens.HourBucket{}, first: map[string]time.Time{}}
@@ -124,7 +146,7 @@ func historyCmd(rng int, now time.Time, jobs []histJob, st *history.Store, ix *t
 			}
 			d.heatOK = len(days) >= 3
 		}
-		return historyLoadedMsg{d}
+		return d
 	}
 }
 

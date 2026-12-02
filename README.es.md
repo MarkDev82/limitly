@@ -34,8 +34,10 @@ También: `go install github.com/MarkDev82/limitly/cmd/limitly@latest`, o descar
 
 | | |
 |---|---|
-| `tab` / `shift+tab`, `←` `→` | cambiar entre **Usage** y **Settings** |
-| `↑` `↓` / `j` `k`, `pgup` `pgdn`, `home` `end` | desplazar (Usage) · mover la selección (Settings) |
+| `tab` / `shift+tab`, `←` `→` | pestaña anterior / siguiente: **Usage · Tokens · History · Settings** (en Settings `←` `→` cambian el valor) |
+| `1` `2` `3` `4` | ir directamente a una pestaña |
+| `[` `]` | History: rango de tiempo más corto / más largo |
+| `↑` `↓` / `j` `k`, `pgup` `pgdn`, `home` `end` | desplazar (Usage, Tokens, History) · mover la selección (Settings) |
 | `space` / `enter` | activar o cambiar el ajuste seleccionado (también `←` `→`) |
 | `r` | refrescar todo ahora |
 | `u` | instalar la versión nueva (solo si hay una) |
@@ -44,6 +46,25 @@ También: `go install github.com/MarkDev82/limitly/cmd/limitly@latest`, o descar
 | **ratón** | clic en las pestañas, `⇅ used`, `⟳ refresh` y en cualquier ajuste; la rueda desplaza |
 
 Con el ratón capturado, mantén **Shift** para seleccionar texto con el terminal.
+
+### Tokens y pronóstico
+
+La pestaña **Tokens** mantiene limpia la principal y responde a dos preguntas por herramienta.
+
+![vista de tokens de limitly](docs/tokens.png)
+
+- **¿Cuándo se acaba este límite?** Bajo cada límite, una barra muestra dónde está (`█`) y hacia dónde va al ritmo actual (`▒`), y una línea lo explica: `on track for 74% at reset` o `⚠ limit in ~8h 43m (22:43) · 2d 20h before reset`. La estimación extrapola el porcentaje que informa la propia herramienta (a partir de las lecturas que limitly guarda, ver History), no los tokens: los límites ponderan modelos, caché y horas punta de forma que nadie ve desde fuera, así que solo el porcentaje del proveedor es "lo que se acaba". Dice `collecting data` hasta tener datos suficientes, nunca hace cuenta atrás con una lectura vieja y no cambia de veredicto por ruido de redondeo.
+- **¿Cuántos tokens?** Hoy, últimas 5 horas, 7 y 30 días, una minigráfica de 24 horas, el reparto por modelo y las lecturas de caché aparte. Tokens *nuevos* = entrada fresca + escrituras de caché + salida; las lecturas de caché van aparte porque taparían todo lo demás.
+
+### History
+
+La pestaña **History** dibuja lo que limitly ha registrado, con el mismo estilo monocromo. Elige el rango con `[` `]` o con clic: 24 h, 7 d, 30 d o 90 d.
+
+![vista de historial de limitly](docs/history.png)
+
+Cada herramienta tiene una gráfica de área por límite (con su pico y cuántas veces llegó al 100 %), los tokens por hora o por día y un eje de tiempo común. Un `·` marca un tramo en el que no se leyó nada (limitly cerrado, la herramienta sin responder): nunca se dibuja como cero. En 30 d y 90 d una tarjeta **All tools** muestra *cuándo trabajas*: tokens por día de la semana y hora en las últimas 8 semanas, en tu hora local.
+
+### Ajustes
 
 ![ajustes de limitly](docs/settings.png)
 
@@ -73,7 +94,11 @@ No hace scraping ni toca tus tokens: le pregunta a la propia CLI de cada herrami
 - **Grok**: `grok usage --json`.
 - **GitHub Copilot**: su CLI no tiene un comando para el plan (`-p "/usage"` se manda al modelo y ACP solo informa de la sesión), así que `limitly` lanza Copilot CLI en un terminal oculto con un `COPILOT_HOME` privado (tus sesiones, historial y logs de Copilot no se tocan), teclea `/usage` y lee la pantalla. Solo se copian los nombres de usuario, nunca una credencial. La cifra es de toda la cuenta, así que incluye Visual Studio Code. Por ahora solo en Windows y como mucho cada 10 minutos.
 
-Solo guarda los números resultantes en `%LOCALAPPDATA%\limitly`. No envía telemetría. Las únicas peticiones de red propias van a GitHub: comprobar si hay una release nueva como mucho cada 12 horas (una petición HEAD, que muestra a GitHub tu IP y la versión de limitly) y, si las actualizaciones son automáticas o las pides, descargar esa release; se desactivan en Settings → Updates o con `LIMITLY_NO_UPDATE_CHECK=1`. Los procesos hijos van ocultos, con prioridad baja, con timeout y se matan en árbol si se cuelgan. Si una CLI cambia su salida, el panel mantiene el último dato bueno con un aviso. `limitly doctor` enseña qué devolvió cada fuente.
+### Tokens e historial: qué se lee y qué se guarda
+
+Los tokens salen de los registros que cada herramienta ya guarda en tu ordenador: `~/.claude/projects` (Claude Code), `~/.codex/sessions` (Codex), `~/.copilot/session-state` (Copilot), `~/.grok/agent-host/sessions` (Grok) y `~/.gemini/antigravity-cli/brain` (Antigravity). limitly lee **solo contadores, el nombre del modelo y la hora** de cada petición: nunca un prompt, una respuesta, un nombre de archivo ni una ruta de proyecto. Esos campos ni se copian, así que no hay nada de eso que pueda filtrarse. Lo que guarda, en `%LOCALAPPDATA%\limitly\data`: el porcentaje y la hora de reset de cada lectura (`history\`) y totales de tokens por hora y modelo (`tokens\`). No se envía a ningún sitio. Sigue funcionando aunque una herramienta borre después sus registros, porque los totales se conservan; la retención que elijas en Settings → Data vale para ambos. Se apaga con *Record usage history* y *Count tokens from local logs*, o se borra con *Forget recorded data*. Los registros comprimidos de Codex (`.zst`) no se leen.
+
+Para los números de uso: solo guarda los resultantes en `%LOCALAPPDATA%\limitly`. No envía telemetría. Las únicas peticiones de red propias van a GitHub: comprobar si hay una release nueva como mucho cada 12 horas (una petición HEAD, que muestra a GitHub tu IP y la versión de limitly) y, si las actualizaciones son automáticas o las pides, descargar esa release; se desactivan en Settings → Updates o con `LIMITLY_NO_UPDATE_CHECK=1`. Los procesos hijos van ocultos, con prioridad baja, con timeout y se matan en árbol si se cuelgan. Si una CLI cambia su salida, el panel mantiene el último dato bueno con un aviso. `limitly doctor` enseña qué devolvió cada fuente.
 
 ## Comandos
 
@@ -83,7 +108,8 @@ limitly --json           datos frescos en JSON (con --cached: solo la caché)
 limitly --once           resumen de texto de una sola vez
 limitly update           instala la release más nueva (--check: solo mirar; --version vX.Y.Z: una concreta)
 limitly doctor           qué se detectó, de dónde y cuánto tarda cada fuente
-limitly render --demo    dibuja un fotograma con datos de ejemplo
+limitly doctor           qué se detectó, de dónde, qué hay guardado y cuánto tardó cada fuente
+limitly render --demo    dibuja un fotograma con datos de ejemplo (añade: 100x30, usage|tokens|history|settings, 24h|7d|30d|90d, --color)
 ```
 
 ## Licencia

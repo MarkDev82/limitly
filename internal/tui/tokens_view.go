@@ -67,8 +67,13 @@ func clamp100(v float64) float64 { return min(100, max(0, v)) }
 
 // forecastCmd reads the recorded readings of every job and estimates each meter. It runs off
 // the UI goroutine: the model never reads the disk while drawing.
-func forecastCmd(gen int, jobs []forecastJob, st *history.Store, now time.Time, known map[string]time.Time) tea.Cmd {
-	return func() tea.Msg {
+func forecastCmd(gen int, jobs []forecastJob, st histReader, now time.Time, known map[string]time.Time) tea.Cmd {
+	return func() tea.Msg { return estimateAll(gen, jobs, st, now, known) }
+}
+
+// estimateAll is forecastCmd's work, without the goroutine (the demo calls it with made-up readings).
+func estimateAll(gen int, jobs []forecastJob, st histReader, now time.Time, known map[string]time.Time) forecastLoadedMsg {
+	{
 		out := forecastLoadedMsg{gen: gen, res: map[string]map[string]forecast.Result{}, first: map[string]time.Time{}}
 		for _, j := range jobs {
 			span := time.Duration(max(2*j.windowMins, 48*60)) * time.Minute
@@ -117,7 +122,7 @@ func (m *model) maybeForecast() tea.Cmd {
 	m.fcDirty, m.fcInflight = false, true
 	m.fcGen++
 	m.fcAt = m.now
-	return forecastCmd(m.fcGen, m.forecastJobs(), m.hist, m.now, m.firstSeen)
+	return forecastCmd(m.fcGen, m.forecastJobs(), reader(m.hist), m.now, m.firstSeen)
 }
 
 func (m *model) onForecast(msg forecastLoadedMsg) {

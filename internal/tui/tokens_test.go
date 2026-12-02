@@ -149,9 +149,9 @@ func TestLiveReadingOlderThanTheStoredOneChangesNothing(t *testing.T) {
 	m := tokensFixture(t)
 	seed(t, m, "claude", "five_hour", 300, fixedNow.Add(3*time.Hour), 5, 19, 2*time.Hour, 15*time.Minute)
 	job := forecastJob{provider: "claude", meter: "five_hour", windowMins: 300, resetsAt: fixedNow.Add(3 * time.Hour)}
-	without := forecastCmd(1, []forecastJob{job}, m.hist, fixedNow, nil)().(forecastLoadedMsg)
+	without := forecastCmd(1, []forecastJob{job}, reader(m.hist), fixedNow, nil)().(forecastLoadedMsg)
 	job.live = history.Sample{T: fixedNow.Add(-3 * time.Hour), Provider: "claude", Meter: "five_hour", Pct: 1, ResetsAt: job.resetsAt}
-	with := forecastCmd(1, []forecastJob{job}, m.hist, fixedNow, nil)().(forecastLoadedMsg)
+	with := forecastCmd(1, []forecastJob{job}, reader(m.hist), fixedNow, nil)().(forecastLoadedMsg)
 	if without.res["claude"]["five_hour"] != with.res["claude"]["five_hour"] {
 		t.Fatalf("an older live point changed the answer:\n%+v\n%+v", without.res, with.res)
 	}

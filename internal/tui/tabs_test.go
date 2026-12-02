@@ -166,7 +166,7 @@ func TestPerTabScrollIsIndependent(t *testing.T) {
 
 func TestPlaceholderTabsRenderAtDemoSize(t *testing.T) {
 	for _, name := range []string{"usage", "tokens", "history", "settings"} {
-		out := RenderDemo("test", 100, 30, name, false)
+		out := RenderDemo("test", 100, 30, name, "", false)
 		if strings.TrimSpace(out) == "" {
 			t.Errorf("%s rendered nothing", name)
 		}

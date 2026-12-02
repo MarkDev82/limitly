@@ -44,8 +44,10 @@ Other ways:
 
 | | |
 |---|---|
-| `tab` / `shift+tab`, `←` `→` | switch between **Usage** and **Settings** |
-| `↑` `↓` / `j` `k`, `pgup` `pgdn`, `home` `end` | scroll (Usage) · move the selection (Settings) |
+| `tab` / `shift+tab`, `←` `→` | previous / next tab: **Usage · Tokens · History · Settings** (in Settings `←` `→` change the value) |
+| `1` `2` `3` `4` | jump to a tab |
+| `[` `]` | History: shorter / longer time range |
+| `↑` `↓` / `j` `k`, `pgup` `pgdn`, `home` `end` | scroll (Usage, Tokens, History) · move the selection (Settings) |
 | `space` / `enter` | toggle or cycle the selected setting (`←` `→` also work) |
 | `r` | refresh everything now |
 | `u` | install the new version (only when one is available) |
@@ -55,14 +57,33 @@ Other ways:
 
 While the mouse is captured, hold **Shift** to select text with your terminal.
 
-![limitly settings view](docs/settings.png)
+### Tokens and forecast
+
+The **Tokens** tab keeps the main tab clean and answers two questions per tool.
+
+![limitly tokens view](docs/tokens.png)
+
+- **When will this limit run out?** Under every limit, a bar shows where it is (`█`) and where it is headed at the current pace (`▒`), and one line says what that means: `on track for 74% at reset`, or `⚠ limit in ~8h 43m (22:43) · 2d 20h before reset`. The estimate extrapolates the percentage the tool itself reports (from the readings limitly records, see History), not tokens: the limits weigh models, caching and peak hours in ways nobody can see from outside, so only the provider's own percentage is "what runs out". It says `collecting data` until it has seen enough, never counts down from a stale reading, and does not flip between verdicts on rounding noise.
+- **How many tokens?** Today, the last 5 hours, 7 and 30 days, a 24-hour sparkline, the share of each model and the cache reads on their own. *New* tokens are fresh input + cache writes + output; cache reads are listed separately because they would drown everything else.
+
+### History
+
+The **History** tab draws what limitly has recorded, in the same monochrome style. Pick a range with `[` `]` or by clicking: 24 h, 7 d, 30 d or 90 d.
+
+![limitly history view](docs/history.png)
+
+Each tool gets an area chart per limit (with its peak and how many times it hit 100 %), the tokens per hour or per day, and one shared time axis. A `·` marks a stretch when nothing was read (limitly closed, the tool not answering) — it is never drawn as zero. On 30 d and 90 d an **All tools** card shows *when you work*: tokens by weekday and hour over the last 8 weeks, in your local time.
 
 ### Settings
+
+![limitly settings view](docs/settings.png)
 
 Every change is saved the moment you make it (you will see `✓ saved`) to `%APPDATA%\limitly\config.json`, so closing the terminal never loses anything. It is also safe to keep several panels open: each change is merged with what the other panels saved, and open panels pick up each other's changes within a couple of seconds. If the file ever becomes unreadable it is kept as `config.json.bad`, defaults are used, and you are told.
 
 - **General**: refresh interval (1–15 min or manual) · show values as *used* / *left* · reset time *relative* / *absolute* / *both* · "updated" caption · show tools that aren't installed.
-- **Per tool**: show on the dashboard · plan badge · reset timers · and one switch for every limit it reports (for example *Weekly · Opus*).
+- **Updates**: automatic · notify only · off (see below).
+- **Data**: record usage history · how long to keep it (30 days, 90 days, 1 year, forever) · count tokens from local logs · rebuild token statistics · forget recorded data (asks you to press twice).
+- **Per tool**: show on the dashboard · plan badge · reset timers · count tokens · and one switch for every limit it reports (for example *Weekly · Opus*).
 
 ## Updating
 
@@ -92,6 +113,10 @@ limitly looks for a new release at most every 12 hours. **Settings → Updates �
 
 What it stores: only the resulting numbers, in `%LOCALAPPDATA%\limitly` (so a new window opens with data on screen, and several open panels share one set of calls). `claude auth status` also prints your account e-mail; it is read in memory for the plan name and discarded.
 
+### Tokens and history: what is read and what is kept
+
+Token counts come from the logs each tool already keeps on your computer: `~/.claude/projects` (Claude Code), `~/.codex/sessions` (Codex), `~/.copilot/session-state` (Copilot), `~/.grok/agent-host/sessions` (Grok) and `~/.gemini/antigravity-cli/brain` (Antigravity). limitly reads **only counters, the model name and the time** of each request: never a prompt, an answer, a file name or a project path. Those fields are never copied, so there is nothing of the sort to leak. What it keeps, in `%LOCALAPPDATA%\limitly\data`: the percentage and reset time of every reading (`history\`) and token totals per hour and model (`tokens\`). Nothing is sent anywhere. It keeps working when a tool later deletes its logs, because the totals are kept; the retention you choose in Settings → Data applies to both. Turn it all off with *Record usage history* and *Count tokens from local logs*, or erase it with *Forget recorded data*. Compressed Codex logs (`.zst`) are not read.
+
 This section is about the usage numbers; the update check above is the only other thing limitly asks the network for. Child processes run hidden, at low priority, with a hard timeout, and are killed as a tree if they hang. If a CLI changes its output or a call fails, the panel keeps showing the last good data with a warning and backs off before trying again.
 
 Tested with Claude Code 2.1.333, Codex CLI 0.172.0, Antigravity CLI 1.5.21, Grok 2.0.6 and GitHub Copilot CLI 1.0.118 on Windows 11. These are the vendors' own commands rather than a published API, so a future CLI update could change them — `limitly doctor` shows exactly what each source returned.
@@ -106,7 +131,7 @@ limitly --once           print a one-shot text summary
 limitly update           install the newest release (--check: only look; --version vX.Y.Z: a given one)
 limitly doctor           show what was detected, from where, and how long each source took
 limitly config           print the path of the settings file
-limitly render --demo    draw one frame with sample data (add: 100x30, settings, --color)
+limitly render --demo    draw one frame with sample data (add: 100x30, usage|tokens|history|settings, 24h|7d|30d|90d, --color)
 ```
 
 Override a CLI location with `LIMITLY_CLAUDE`, `LIMITLY_CODEX`, `LIMITLY_AGY`, `LIMITLY_GROK` or `LIMITLY_COPILOT`; relocate settings and cache with `LIMITLY_HOME`.
@@ -124,8 +149,6 @@ Needs Go 1.26+. The TUI is built with [Bubble Tea](https://github.com/charmbrace
 
 - Copilot on macOS / Linux (needs a pseudo-terminal runner there)
 - macOS / Linux installer script and Homebrew / Scoop / winget packages
-- optional local token statistics per day and per model
-- burn-rate hints ("at this pace you'll hit the limit in…")
 
 ## License
 
