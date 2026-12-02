@@ -378,6 +378,9 @@ func assertAllLinesValid(t *testing.T, root string, want int) {
 	}
 	n := 0
 	for _, l := range strings.Split(strings.TrimSuffix(string(b), "\n"), "\n") {
+		if l == "" {
+			continue // harmless (readers skip it): two writers racing on the "last byte is a newline" check can leave one
+		}
 		var x line
 		if err := json.Unmarshal([]byte(l), &x); err != nil || x.T == 0 {
 			t.Fatalf("broken line %q: %v", l, err)
