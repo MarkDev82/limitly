@@ -1,6 +1,6 @@
 # cleanusage
 
-**One terminal panel for the usage limits of your AI coding CLIs** — Claude Code, Codex and Antigravity — with live percentages and reset timers, detected automatically from your machine.
+**One terminal panel for the usage limits of your AI coding CLIs** — Claude Code, Codex, Antigravity, Grok and GitHub Copilot — with live percentages and reset timers, detected automatically from your machine.
 
 [Español](README.es.md)
 
@@ -8,7 +8,7 @@
 
 If you keep several agents open at once, each with its own 5-hour window, weekly cap and reset time, `cleanusage` puts all of them on one screen. It looks and behaves like the AI CLIs you already use: a full-window panel that fits your terminal, keyboard **and** mouse control, and a settings page to choose what you see.
 
-- **Automatic.** Finds `claude`, `codex` and `agy` on your PATH. Nothing to configure.
+- **Automatic.** Finds `claude`, `codex`, `agy`, `grok` and `copilot` on your machine. Nothing to configure.
 - **Fast.** A single ~5 MB binary; the panel opens instantly from cache and refreshes in the background.
 - **Private.** It never reads your credentials, makes no network calls of its own and has no telemetry (details [below](#how-the-numbers-are-obtained)).
 - **Responsive.** Cards flow into columns on wide windows and stack on narrow ones; it keeps working down to 36×8.
@@ -70,12 +70,16 @@ Every change is saved the moment you make it (you will see `✓ saved`) to `%APP
 | **Claude Code** | `claude -p "/usage"` — a local command: no model call, no tokens spent, no session saved — plus `claude auth status` once for the plan name | ~2 s |
 | **Codex** | `codex app-server` (JSON-RPC `account/rateLimits/read`); if that fails, the newest rate-limit snapshot Codex itself wrote in `~/.codex/sessions` | ~2 s |
 | **Antigravity** | `agy -p /usage --output-format json` | ~2 s |
+| **Grok** | `grok usage --json` | ~3 s |
+| **GitHub Copilot** | see below: it has no command for the plan, so the CLI is driven in a hidden terminal | ~3 s, at most every 10 min |
+
+**Copilot** is the odd one out: `copilot -p "/usage"` is sent to the model (and costs a call) and ACP only reports the current session, so the plan usage is only on the interactive `/usage` screen. `cleanusage` therefore runs Copilot CLI in a hidden pseudo-terminal with a private `COPILOT_HOME` (your own Copilot sessions, history and logs are never touched), confirms the folder-trust question for that run only, types `/usage` and reads the screen. Only the account **login names** are copied into the private home, never a credential: the token stays in the Windows credential store. The figure is account-wide, so it includes Visual Studio Code and every other Copilot client. This needs Windows for now and is refreshed at most every 10 minutes.
 
 What it stores: only the resulting numbers, in `%LOCALAPPDATA%\cleanusage` (so a new window opens with data on screen, and several open panels share one set of calls). `claude auth status` also prints your account e-mail; it is read in memory for the plan name and discarded.
 
 Child processes run hidden, at low priority, with a hard timeout, and are killed as a tree if they hang. If a CLI changes its output or a call fails, the panel keeps showing the last good data with a warning and backs off before trying again.
 
-Tested with Claude Code 2.1.333, Codex CLI 0.172.0 and Antigravity CLI 1.5.21 on Windows 11. These are the vendors' own commands rather than a published API, so a future CLI update could change them — `cleanusage doctor` shows exactly what each source returned.
+Tested with Claude Code 2.1.333, Codex CLI 0.172.0, Antigravity CLI 1.5.21, Grok 2.0.6 and GitHub Copilot CLI 1.0.118 on Windows 11. These are the vendors' own commands rather than a published API, so a future CLI update could change them — `cleanusage doctor` shows exactly what each source returned.
 
 ## Commands
 
@@ -89,7 +93,7 @@ cleanusage config           print the path of the settings file
 cleanusage render --demo    draw one frame with sample data (add: 100x30, settings, --color)
 ```
 
-Override a CLI location with `CLEANUSAGE_CLAUDE`, `CLEANUSAGE_CODEX` or `CLEANUSAGE_AGY`; relocate settings and cache with `CLEANUSAGE_HOME`.
+Override a CLI location with `CLEANUSAGE_CLAUDE`, `CLEANUSAGE_CODEX`, `CLEANUSAGE_AGY`, `CLEANUSAGE_GROK` or `CLEANUSAGE_COPILOT`; relocate settings and cache with `CLEANUSAGE_HOME`.
 
 ## Build and test
 
@@ -102,10 +106,12 @@ Needs Go 1.26+. The TUI is built with [Bubble Tea](https://github.com/charmbrace
 
 ## Roadmap
 
+- Cursor CLI: not supported because it has no local command for plan usage (the numbers are only on its web dashboard, behind a session token, which `cleanusage` will not read)
+- Copilot on macOS / Linux (needs a pseudo-terminal runner there)
 - macOS / Linux installer script and Homebrew / Scoop / winget packages
 - optional local token statistics per day and per model
 - burn-rate hints ("at this pace you'll hit the limit in…")
 
 ## License
 
-[MIT](LICENSE)
+**Free to use, not to sell.** `cleanusage` is released under the [PolyForm Noncommercial License 1.0.0](LICENSE): you may use, copy, modify and share it for any noncommercial purpose (personal use, study, hobby projects, charities, schools, research, public institutions), but you may not use it to make a profit. This is a source-available licence, not an OSI "open source" one. Versions 0.1.0 and 0.2.0 were published earlier under the MIT licence and remain available under it.

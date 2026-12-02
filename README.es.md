@@ -1,6 +1,6 @@
 # cleanusage
 
-**Un solo panel de terminal con los límites de uso de tus CLIs de IA** — Claude Code, Codex y Antigravity — con porcentajes y tiempos de reset en vivo, detectados automáticamente en tu equipo.
+**Un solo panel de terminal con los límites de uso de tus CLIs de IA** — Claude Code, Codex, Antigravity, Grok y GitHub Copilot — con porcentajes y tiempos de reset en vivo, detectados automáticamente en tu equipo.
 
 [English](README.md)
 
@@ -55,6 +55,8 @@ No hace scraping ni toca tus tokens: le pregunta a la propia CLI de cada herrami
 - **Claude Code**: `claude -p "/usage"` (comando local: sin llamada al modelo, sin gastar tokens, sin guardar sesión) y `claude auth status` una vez para el nombre del plan.
 - **Codex**: `codex app-server` (JSON-RPC `account/rateLimits/read`); si falla, la última lectura de límites que Codex dejó en `~/.codex/sessions`.
 - **Antigravity**: `agy -p /usage --output-format json`.
+- **Grok**: `grok usage --json`.
+- **GitHub Copilot**: su CLI no tiene un comando para el plan (`-p "/usage"` se manda al modelo y ACP solo informa de la sesión), así que `cleanusage` lanza Copilot CLI en un terminal oculto con un `COPILOT_HOME` privado (tus sesiones, historial y logs de Copilot no se tocan), teclea `/usage` y lee la pantalla. Solo se copian los nombres de usuario, nunca una credencial. La cifra es de toda la cuenta, así que incluye Visual Studio Code. Por ahora solo en Windows y como mucho cada 10 minutos.
 
 Solo guarda los números resultantes en `%LOCALAPPDATA%\cleanusage`. No hace llamadas de red propias ni envía telemetría. Los procesos hijos van ocultos, con prioridad baja, con timeout y se matan en árbol si se cuelgan. Si una CLI cambia su salida, el panel mantiene el último dato bueno con un aviso. `cleanusage doctor` enseña qué devolvió cada fuente.
 
@@ -70,4 +72,4 @@ cleanusage render --demo    dibuja un fotograma con datos de ejemplo
 
 ## Licencia
 
-[MIT](LICENSE)
+**Uso libre, no para lucrarse.** `cleanusage` se publica bajo la [PolyForm Noncommercial License 1.0.0](LICENSE): puedes usarlo, copiarlo, modificarlo y compartirlo para cualquier fin no comercial (uso personal, estudio, proyectos por afición, entidades sin ánimo de lucro, centros educativos, investigación, instituciones públicas), pero no para sacar beneficio de él. Es una licencia de código disponible, no "open source" en el sentido de la OSI. Las versiones 0.1.0 y 0.2.0 se publicaron antes con licencia MIT y siguen disponibles con ella.
