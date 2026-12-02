@@ -1,0 +1,249 @@
+{
+  "font": "JetBrains Mono",
+  "unitsPerEm": 1000,
+  "advance": 600,
+  "covered": "·“”…‹›←↑→↓─│╭╮╯╰▁▂▃▄▅▆▇█▉▊▋▌▍▎▏░▸⚠✓",
+  "uncovered": "↵↻⇅◐⟳",
+  "detail": {
+    "·": {
+      "codepoint": "U+00B7",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "“": {
+      "codepoint": "U+201C",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "”": {
+      "codepoint": "U+201D",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "…": {
+      "codepoint": "U+2026",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "‹": {
+      "codepoint": "U+2039",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "›": {
+      "codepoint": "U+203A",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "←": {
+      "codepoint": "U+2190",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "↑": {
+      "codepoint": "U+2191",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "→": {
+      "codepoint": "U+2192",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "↓": {
+      "codepoint": "U+2193",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "↵": {
+      "codepoint": "U+21B5",
+      "regular": false,
+      "bold": false,
+      "advance": null
+    },
+    "↻": {
+      "codepoint": "U+21BB",
+      "regular": false,
+      "bold": false,
+      "advance": null
+    },
+    "⇅": {
+      "codepoint": "U+21C5",
+      "regular": false,
+      "bold": false,
+      "advance": null
+    },
+    "─": {
+      "codepoint": "U+2500",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "│": {
+      "codepoint": "U+2502",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "╭": {
+      "codepoint": "U+256D",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "╮": {
+      "codepoint": "U+256E",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "╯": {
+      "codepoint": "U+256F",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "╰": {
+      "codepoint": "U+2570",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▁": {
+      "codepoint": "U+2581",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▂": {
+      "codepoint": "U+2582",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▃": {
+      "codepoint": "U+2583",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▄": {
+      "codepoint": "U+2584",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▅": {
+      "codepoint": "U+2585",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▆": {
+      "codepoint": "U+2586",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▇": {
+      "codepoint": "U+2587",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "█": {
+      "codepoint": "U+2588",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▉": {
+      "codepoint": "U+2589",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▊": {
+      "codepoint": "U+258A",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▋": {
+      "codepoint": "U+258B",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▌": {
+      "codepoint": "U+258C",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▍": {
+      "codepoint": "U+258D",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▎": {
+      "codepoint": "U+258E",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▏": {
+      "codepoint": "U+258F",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "░": {
+      "codepoint": "U+2591",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "▸": {
+      "codepoint": "U+25B8",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "◐": {
+      "codepoint": "U+25D0",
+      "regular": false,
+      "bold": false,
+      "advance": null
+    },
+    "⚠": {
+      "codepoint": "U+26A0",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "✓": {
+      "codepoint": "U+2713",
+      "regular": true,
+      "bold": true,
+      "advance": 600
+    },
+    "⟳": {
+      "codepoint": "U+27F3",
+      "regular": false,
+      "bold": false,
+      "advance": null
+    }
+  }
+}
