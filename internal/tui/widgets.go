@@ -140,10 +140,13 @@ func pctText(p float64) string {
 	}
 }
 
-// absTime formats a moment in local time, as short as possible.
-func absTime(t, now time.Time) string {
-	t = t.Local()
-	n := now.Local()
+// absTime formats a moment in the given zone (nil: the computer's own), as short as possible.
+func absTime(t, now time.Time, loc *time.Location) string {
+	if loc == nil {
+		loc = time.Local
+	}
+	t = t.In(loc)
+	n := now.In(loc)
 	switch {
 	case t.YearDay() == n.YearDay() && t.Year() == n.Year():
 		return t.Format("15:04")
@@ -155,7 +158,7 @@ func absTime(t, now time.Time) string {
 }
 
 // resetText is the right-hand text of a meter row.
-func resetText(m usage.Meter, now time.Time, format string) (text string, muted bool) {
+func resetText(m usage.Meter, now time.Time, format string, loc *time.Location) (text string, muted bool) {
 	if _, rolled := m.Effective(now); rolled {
 		return "window reset", true
 	}
@@ -168,9 +171,9 @@ func resetText(m usage.Meter, now time.Time, format string) (text string, muted 
 	}
 	switch format {
 	case config.TimeAbsolute:
-		return "↻ " + absTime(*m.ResetsAt, now), false
+		return "↻ " + absTime(*m.ResetsAt, now, loc), false
 	case config.TimeBoth:
-		return "↻ " + usage.Countdown(d) + " · " + absTime(*m.ResetsAt, now), false
+		return "↻ " + usage.Countdown(d) + " · " + absTime(*m.ResetsAt, now, loc), false
 	default:
 		return "↻ " + usage.Countdown(d), false
 	}

@@ -253,7 +253,7 @@ func (m *model) meterRows(id string, snap usage.Snapshot, pc config.ProviderCfg,
 	rw := 0
 	if pc.ShowReset {
 		for i, mt := range vis {
-			resets[i], muted[i] = resetText(mt, m.now, m.cfg.TimeFormat)
+			resets[i], muted[i] = resetText(mt, m.now, m.cfg.TimeFormat, m.location())
 			rw = max(rw, width(resets[i]))
 		}
 	}
