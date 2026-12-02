@@ -13,6 +13,7 @@ If you keep several agents open at once, each with its own 5-hour window, weekly
 - **Private.** It never reads your credentials, makes no network calls of its own and has no telemetry (details [below](#how-the-numbers-are-obtained)).
 - **Responsive.** Cards flow into columns on wide windows and stack on narrow ones; it keeps working down to 36×8.
 - **Configurable.** Show or hide each tool, each limit, plan badges, reset timers; choose *used* or *left*, relative or absolute reset times, and the refresh interval.
+- **Calm.** The interface is monochrome — your terminal's own text colour, greys, bold and highlighted text. The only colour is each provider's: its frame and name. A limit that is close to running out gets heavier (bold from 60 %, highlighted from 85 %) instead of turning red.
 
 ## Install
 
@@ -55,7 +56,7 @@ While the mouse is captured, hold **Shift** to select text with your terminal.
 
 ### Settings
 
-Saved automatically to `%APPDATA%\cleanusage\config.json`.
+Every change is saved the moment you make it (you will see `✓ saved`) to `%APPDATA%\cleanusage\config.json`, so closing the terminal never loses anything. It is also safe to keep several panels open: each change is merged with what the other panels saved, and open panels pick up each other's changes within a couple of seconds. If the file ever becomes unreadable it is kept as `config.json.bad`, defaults are used, and you are told.
 
 - **General**: refresh interval (1–15 min or manual) · show values as *used* / *left* · reset time *relative* / *absolute* / *both* · "updated" caption · show tools that aren't installed.
 - **Per tool**: show on the dashboard · plan badge · reset timers · and one switch for every limit it reports (for example *Weekly · Opus*).

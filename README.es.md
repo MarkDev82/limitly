@@ -44,7 +44,9 @@ Con el ratón capturado, mantén **Shift** para seleccionar texto con el termina
 
 ![ajustes de cleanusage](docs/settings.png)
 
-Los ajustes se guardan solos en `%APPDATA%\cleanusage\config.json`: intervalo de refresco, usado/restante, formato de la hora de reset (relativa/absoluta/ambas) y, por herramienta, si se muestra, la etiqueta del plan, los temporizadores y cada límite por separado.
+Los ajustes se guardan en el mismo instante en que los cambias (verás `✓ saved`) en `%APPDATA%\cleanusage\config.json`, así que cerrar el terminal nunca pierde nada: intervalo de refresco, usado/restante, formato de la hora de reset (relativa/absoluta/ambas) y, por herramienta, si se muestra, la etiqueta del plan, los temporizadores y cada límite por separado. También puedes tener varios paneles abiertos: cada cambio se fusiona con lo que guardaron los demás y los paneles abiertos recogen los cambios de los otros en un par de segundos.
+
+La interfaz es monocroma (el color de texto de tu terminal, grises, negrita y texto resaltado): el único color es el de cada proveedor, en su recuadro y su nombre. Un límite que se acaba pasa a negrita desde el 60 % y a resaltado desde el 85 %, en vez de ponerse rojo.
 
 ## Cómo obtiene los datos
 
