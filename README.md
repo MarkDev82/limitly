@@ -108,7 +108,6 @@ Needs Go 1.26+. The TUI is built with [Bubble Tea](https://github.com/charmbrace
 
 ## Roadmap
 
-- Cursor CLI: not supported because it has no local command for plan usage (the numbers are only on its web dashboard, behind a session token, which `limitly` will not read)
 - Copilot on macOS / Linux (needs a pseudo-terminal runner there)
 - macOS / Linux installer script and Homebrew / Scoop / winget packages
 - optional local token statistics per day and per model
