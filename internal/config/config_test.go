@@ -270,3 +270,49 @@ func TestUpdateReportsAFailedSaveButKeepsTheChangeInMemory(t *testing.T) {
 		t.Fatal("the UI must keep showing what the user asked for")
 	}
 }
+
+func TestUpdateModeDefaultsAndNormalises(t *testing.T) {
+	isolate(t)
+	if c, _ := Load(); c.UpdateMode != UpdateAuto {
+		t.Fatalf("default %q", c.UpdateMode)
+	}
+	for in, want := range map[string]string{`"bogus"`: UpdateAuto, `"off"`: UpdateOff, `"notify"`: UpdateNotify} {
+		c, err := readFileBytes([]byte(`{"update":` + in + `}`))
+		if err != nil || c.UpdateMode != want {
+			t.Errorf("%s -> %q (%v)", in, c.UpdateMode, err)
+		}
+	}
+}
+
+func TestUnknownKeysSurviveSave(t *testing.T) {
+	isolate(t)
+	if err := os.MkdirAll(Dir(), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	src := `{"future":{"a":1},"refreshSeconds":120,"providers":{"claude":{"enabled":true,"tokens":false,"zzz":[1,2]}}}`
+	if err := os.WriteFile(Path(), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Update(func(c *Config) {
+		p := c.Provider("claude")
+		p.ShowPlan = false
+		c.SetProvider("claude", p)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(Path())
+	got := string(b)
+	for _, want := range []string{`"future"`, `"tokens": false`, `"zzz"`, `"showPlan": false`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("saved file lost %s:\n%s", want, got)
+		}
+	}
+	c.Reset()
+	if c.extra == nil {
+		t.Error("Reset must keep unknown top-level keys")
+	}
+}

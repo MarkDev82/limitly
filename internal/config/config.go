@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -26,6 +27,13 @@ const (
 	TimeRelative = "relative"
 	TimeAbsolute = "absolute"
 	TimeBoth     = "both"
+
+	// Update modes: whether limitly looks for, and installs, new releases.
+	UpdateAuto   = "auto"
+	UpdateNotify = "notify"
+	UpdateOff    = "off"
+	// DefaultUpdateMode is what a fresh install gets.
+	DefaultUpdateMode = UpdateAuto
 )
 
 // RefreshChoices are the selectable auto-refresh intervals in seconds
@@ -44,6 +52,10 @@ type ProviderCfg struct {
 	ShowPlan     bool     `json:"showPlan"`
 	ShowReset    bool     `json:"showReset"`
 	HiddenMeters []string `json:"hiddenMeters,omitempty"`
+
+	// Extra keeps keys this version does not know (written by a newer limitly), so
+	// saving never erases them.
+	Extra map[string]json.RawMessage `json:"-"`
 }
 
 // UnmarshalJSON starts from the defaults, so a hand-written entry such as
@@ -55,7 +67,57 @@ func (p *ProviderCfg) UnmarshalJSON(b []byte) error {
 		return err
 	}
 	*p = ProviderCfg(d)
+	p.Extra = nil
+	var raw map[string]json.RawMessage
+	if json.Unmarshal(b, &raw) == nil {
+		for _, k := range jsonKeys(plain(DefaultProvider())) {
+			delete(raw, k)
+		}
+		if len(raw) > 0 {
+			p.Extra = raw
+		}
+	}
 	return nil
+}
+
+// MarshalJSON has a value receiver (values of a map are not addressable) and
+// writes the unknown keys back.
+func (p ProviderCfg) MarshalJSON() ([]byte, error) {
+	type plain ProviderCfg
+	b, err := json.Marshal(plain(p))
+	if err != nil || len(p.Extra) == 0 {
+		return b, err
+	}
+	return mergeExtra(b, p.Extra)
+}
+
+// jsonKeys lists the JSON keys a struct value serialises to.
+func jsonKeys(v any) []string {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return nil
+	}
+	var m map[string]json.RawMessage
+	_ = json.Unmarshal(b, &m)
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	return keys
+}
+
+// mergeExtra adds the unknown keys to an object without overriding known ones.
+func mergeExtra(b []byte, extra map[string]json.RawMessage) ([]byte, error) {
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(b, &m); err != nil {
+		return nil, err
+	}
+	for k, v := range extra {
+		if _, ok := m[k]; !ok {
+			m[k] = v
+		}
+	}
+	return json.Marshal(m)
 }
 
 // Config is the whole settings document.
@@ -67,8 +129,11 @@ type Config struct {
 	ShowUpdated bool                   `json:"showUpdated"`
 	ShowMissing bool                   `json:"showMissing"`
 	Providers   map[string]ProviderCfg `json:"providers"`
+	// UpdateMode is "auto", "notify" or "off". (Not called Update: that is a method.)
+	UpdateMode string `json:"update"`
 
-	path string
+	path  string
+	extra map[string]json.RawMessage // top-level keys written by other versions
 }
 
 // DefaultProvider is what a provider gets before the user touches anything.
@@ -86,6 +151,7 @@ func Default() *Config {
 		ShowUpdated: true,
 		ShowMissing: false,
 		Providers:   map[string]ProviderCfg{},
+		UpdateMode:  DefaultUpdateMode,
 	}
 }
 
@@ -149,6 +215,15 @@ func readFileBytes(b []byte) (*Config, error) {
 		return nil, fmt.Errorf("%w: %v", errBadJSON, err)
 	}
 	c.normalise()
+	var raw map[string]json.RawMessage
+	if json.Unmarshal(bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")), &raw) == nil {
+		for _, k := range jsonKeys(Default()) {
+			delete(raw, k)
+		}
+		if len(raw) > 0 {
+			c.extra = raw
+		}
+	}
 	return c, nil
 }
 
@@ -243,13 +318,20 @@ func (c *Config) normalise() {
 	if !slices.Contains(RefreshChoices, c.RefreshSecs) {
 		c.RefreshSecs = 180
 	}
+	switch c.UpdateMode {
+	case UpdateAuto, UpdateNotify, UpdateOff:
+	default:
+		c.UpdateMode = DefaultUpdateMode
+	}
 }
 
 func (c *Config) clone() *Config {
 	d := *c
+	d.extra = maps.Clone(c.extra)
 	d.Providers = make(map[string]ProviderCfg, len(c.Providers))
 	for k, v := range c.Providers {
 		v.HiddenMeters = slices.Clone(v.HiddenMeters)
+		v.Extra = maps.Clone(v.Extra)
 		d.Providers[k] = v
 	}
 	return &d
@@ -260,10 +342,20 @@ func (c *Config) Save() error {
 	if c.path == "" {
 		c.path = Path()
 	}
-	b, err := json.MarshalIndent(c, "", "  ")
+	b, err := json.Marshal(c)
 	if err != nil {
 		return err
 	}
+	if len(c.extra) > 0 {
+		if b, err = mergeExtra(b, c.extra); err != nil {
+			return err
+		}
+	}
+	var buf bytes.Buffer
+	if err := json.Indent(&buf, b, "", "  "); err != nil {
+		return err
+	}
+	b = buf.Bytes()
 	return atomicfile.Write(c.path, append(b, '\n'), 0o644)
 }
 
@@ -361,7 +453,8 @@ func (c *Config) Interval() int { return c.RefreshSecs }
 // Reset restores every setting to its default.
 func (c *Config) Reset() {
 	d := Default()
-	p := c.path
+	p, extra := c.path, c.extra
 	*c = *d
 	c.path = p
+	c.extra = extra
 }
