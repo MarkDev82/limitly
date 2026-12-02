@@ -93,6 +93,9 @@ func runDoctor() int {
 	fmt.Println("limitly", version)
 	fmt.Println("  config:", config.Path(), configStatus())
 	fmt.Println("  cache :", config.CacheDir())
+	if cfg, err := config.Load(); err == nil || cfg != nil {
+		doctorUpdate(cfg)
+	}
 	fmt.Println()
 	ctx, cancel := fetchContext()
 	defer cancel()

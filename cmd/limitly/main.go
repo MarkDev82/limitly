@@ -14,6 +14,7 @@ import (
 
 	"github.com/MarkDev82/limitly/internal/config"
 	"github.com/MarkDev82/limitly/internal/engine"
+	"github.com/MarkDev82/limitly/internal/update"
 	"github.com/MarkDev82/limitly/internal/usage"
 )
 
@@ -38,6 +39,7 @@ Usage:
   limitly --json          fetch fresh data and print it as JSON
   limitly --json --cached print the cached data as JSON (instant)
   limitly --once          print a one-shot text summary
+  limitly update          install the newest release (--check: only look; --version vX.Y.Z: a given one)
   limitly doctor          show what was detected and how long each source takes
   limitly config          print the path of the settings file
   limitly render --demo   draw one frame with sample data (add: 100x30, settings, --color)
@@ -51,6 +53,7 @@ Keys inside the panel:
 
 func main() {
 	version = resolveVersion()
+	update.Cleanup(update.ExePath())
 	os.Exit(run(os.Args[1:]))
 }
 
@@ -73,6 +76,11 @@ func run(args []string) int {
 			}
 		}
 		return false
+	}
+
+	// `update` parses its own flags (it has a --version of its own), so it goes first.
+	if cmd == "update" {
+		return runUpdate(args[indexOf(args, "update")+1:])
 	}
 
 	switch {
@@ -99,6 +107,15 @@ func run(args []string) int {
 		fmt.Fprintf(os.Stderr, "limitly: unknown command %q\n\n%s", cmd, helpText)
 		return 2
 	}
+}
+
+func indexOf(args []string, s string) int {
+	for i, a := range args {
+		if a == s {
+			return i
+		}
+	}
+	return -1
 }
 
 func fetchContext() (context.Context, context.CancelFunc) {
