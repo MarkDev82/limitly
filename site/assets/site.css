@@ -73,7 +73,7 @@ p { margin: 0 0 1em; }
 .top { position: sticky; top: 0; z-index: 10; background: rgb(22 22 22 / 0.86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .top__in { padding-top: 3px; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; text-decoration: none; letter-spacing: -0.01em; }
-.brand svg { display: block; }
+.brand svg { display: block; height: 30px; width: auto; }
 .nav { display: flex; align-items: center; gap: clamp(14px, 3vw, 28px); font-size: 14px; }
 .nav a { color: var(--soft); text-decoration: none; padding: 4px 0; }
 .nav a:hover { color: var(--text); }

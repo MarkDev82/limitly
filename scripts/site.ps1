@@ -1,14 +1,15 @@
 <#
 .SYNOPSIS
-  Makes the images of the website: the share images (og.png, og-es.png) and the iOS icon.
+  Makes the share images of the website (og.png, og-es.png).
 
 .DESCRIPTION
   .\scripts\site.ps1
 
   Asks sitegen for the small HTML pages of the images, photographs them with headless
-  Microsoft Edge and writes site\og.png, site\og-es.png and site\apple-touch-icon.png.
+  Microsoft Edge and writes site\og.png and site\og-es.png. (The icons come from the brand
+  kit in docs\logo\web.)
   Needs Go and Edge. Run it when the look of the page or its headline changes, then commit
-  the three files. (The pages and the frames themselves: go run ./scripts/sitegen.)
+  the two files. (The pages and the frames themselves: go run ./scripts/sitegen.)
 #>
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -24,8 +25,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'sitegen failed' }
     $shots = @(
         @{ Page = 'og.html'; Png = 'site\og.png'; W = 1200; H = 630 },
-        @{ Page = 'og-es.html'; Png = 'site\og-es.png'; W = 1200; H = 630 },
-        @{ Page = 'icon.html'; Png = 'site\apple-touch-icon.png'; W = 180; H = 180 }
+        @{ Page = 'og-es.html'; Png = 'site\og-es.png'; W = 1200; H = 630 }
     )
     foreach ($s in $shots) {
         $png = Join-Path $root $s.Png

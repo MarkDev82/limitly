@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 852 256" width="852" height="256" role="img" aria-labelledby="title">
+  <title id="title">limitly horizontal logo (white)</title>
+  <g id="symbol" fill="#FFFFFF">
+    <path d="M 24 24 H 82 V 179 H 177 L 124 232 H 24 Z"/>
+    <path d="M 207 179 H 232 V 232 H 154 Z"/>
+  </g>
+  <g id="wordmark" fill="#FFFFFF" transform="translate(264,-6) scale(1)">
+    <path d="M 0 44 H 26 V 204 H 0 Z" transform="translate(0,0)"/>
+    <path d="M 0 44 H 26 V 70 H 0 Z M 0 92 H 26 V 204 H 0 Z" transform="translate(48,0)"/>
+    <path d="M 0 92 H 26 V 95.74 A 47 45 0 0 1 81 104.93 A 47 45 0 0 1 162 136 V 204 H 136 V 136 A 21 21 0 0 0 94 136 V 204 H 68 V 136 A 21 21 0 0 0 26 136 V 204 H 0 Z" transform="translate(98,0)"/>
+    <path d="M 0 44 H 26 V 70 H 0 Z M 0 92 H 26 V 204 H 0 Z" transform="translate(284,0)"/>
+    <path d="M 18 68 L 44 42 V 92 H 70 V 114 H 44 V 175 A 8 8 0 0 0 52 183 H 70 V 205 H 50 A 32 32 0 0 1 18 173 V 114 H 0 V 92 H 18 Z" transform="translate(330,0)"/>
+    <path d="M 0 44 H 26 V 204 H 0 Z" transform="translate(418,0)"/>
+    <path d="M 0 92 H 28 L 52 157.78 L 76 92 H 104 L 50 240 H 22 L 38 196.15 Z" transform="translate(460,0)"/>
+  </g>
+</svg>

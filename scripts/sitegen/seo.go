@@ -12,6 +12,11 @@ import (
 //go:embed notfound.gohtml
 var notFoundSource string
 
+// logoSVG is the horizontal logo (the brand kit in docs/logo, as inline SVG without ids).
+//
+//go:embed logo.svg
+var logoSVG string
+
 // jsonLD is the structured data of the page: what the software is, for search engines.
 func jsonLD(d pageData, description string) (string, error) {
 	doc := map[string]any{
@@ -64,6 +69,7 @@ func buildNotFound() ([]byte, error) {
 		cps[lg.Code] = c
 	}
 	funcs := template.FuncMap{
+		"logo": func() template.HTML { return template.HTML(strings.TrimSpace(logoSVG)) },
 		"tl": func(lang, k string) (string, error) {
 			v, ok := cps[lang][k]
 			if !ok {

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">limitly circular avatar (dark)</title>
+  <circle cx="128" cy="128" r="128" fill="#191919"/>
+  <g id="symbol" transform="translate(51.2,49.2) scale(0.6)">
+    <path fill="#EAECF0" d="M 24 24 H 84 V 177 H 179 L 124 232 H 24 Z"/>
+    <path fill="#D97757" d="M 207 177 H 232 V 188.5 H 195.5 Z"/>
+    <path fill="#10A37F" d="M 196 188 H 232 V 199.5 H 184.5 Z"/>
+    <path fill="#60A5FA" d="M 185 199 H 232 V 210.5 H 173.5 Z"/>
+    <path fill="#FACC15" d="M 174 210 H 232 V 221.5 H 162.5 Z"/>
+    <path fill="#F0489E" d="M 163 221 H 232 V 232 H 152 Z"/>
+  </g>
+</svg>

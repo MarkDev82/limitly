@@ -265,7 +265,8 @@ func buildPages(siteURL string, frames map[string][]byte) (map[string][]byte, er
 				}
 				return template.HTML(strings.TrimRight(string(b), "\n")), nil
 			},
-			"bar": textBar,
+			"bar":  textBar,
+			"logo": func() template.HTML { return template.HTML(strings.TrimSpace(logoSVG)) },
 			"num": func(id string) (string, error) {
 				for i, s := range sections {
 					if s == id {

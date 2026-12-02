@@ -27,8 +27,10 @@
 <meta name="twitter:description" content="{{txt "meta.description"}}">
 <meta name="twitter:image" content="{{.OGImage}}">
 <script type="application/ld+json">{{.JSONLD}}</script>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <script defer src="/assets/site.js"></script>
@@ -38,7 +40,7 @@
 <header class="top">
   {{template "strip"}}
   <div class="wrap top__in">
-    <a class="brand" href="{{.Path}}" aria-label="limitly">{{template "logo"}}<span>limitly</span></a>
+    <a class="brand" href="{{.Path}}" aria-label="limitly">{{logo}}</a>
     <nav class="nav" aria-label="{{txt "nav.label"}}">
       {{- range .Nav}}
       <a class="nav__sec" href="#{{.ID}}">{{.Label}}</a>
@@ -316,4 +318,3 @@
 </body>
 </html>
 {{define "strip"}}<div class="strip" aria-hidden="true"><i class="s-claude"></i><i class="s-codex"></i><i class="s-agy"></i><i class="s-grok"></i><i class="s-copilot"></i></div>{{end}}
-{{define "logo"}}<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>{{end}}

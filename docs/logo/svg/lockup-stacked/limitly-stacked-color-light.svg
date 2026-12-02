@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 344" width="384" height="344" role="img" aria-labelledby="title">
+  <title id="title">limitly stacked logo (color-light)</title>
+  <g id="symbol" transform="translate(96,12) scale(0.75)">
+    <path fill="#161616" d="M 24 24 H 84 V 177 H 179 L 124 232 H 24 Z"/>
+    <path fill="#D97757" d="M 207 177 H 232 V 188.5 H 195.5 Z"/>
+    <path fill="#10A37F" d="M 196 188 H 232 V 199.5 H 184.5 Z"/>
+    <path fill="#60A5FA" d="M 185 199 H 232 V 210.5 H 173.5 Z"/>
+    <path fill="#FACC15" d="M 174 210 H 232 V 221.5 H 162.5 Z"/>
+    <path fill="#F0489E" d="M 163 221 H 232 V 232 H 152 Z"/>
+  </g>
+  <g id="wordmark" fill="#161616" transform="translate(28.4,186) scale(0.58)">
+    <path d="M 0 44 H 26 V 204 H 0 Z" transform="translate(0,0)"/>
+    <path d="M 0 44 H 26 V 70 H 0 Z M 0 92 H 26 V 204 H 0 Z" transform="translate(48,0)"/>
+    <path d="M 0 92 H 26 V 95.74 A 47 45 0 0 1 81 104.93 A 47 45 0 0 1 162 136 V 204 H 136 V 136 A 21 21 0 0 0 94 136 V 204 H 68 V 136 A 21 21 0 0 0 26 136 V 204 H 0 Z" transform="translate(98,0)"/>
+    <path d="M 0 44 H 26 V 70 H 0 Z M 0 92 H 26 V 204 H 0 Z" transform="translate(284,0)"/>
+    <path d="M 18 68 L 44 42 V 92 H 70 V 114 H 44 V 175 A 8 8 0 0 0 52 183 H 70 V 205 H 50 A 32 32 0 0 1 18 173 V 114 H 0 V 92 H 18 Z" transform="translate(330,0)"/>
+    <path d="M 0 44 H 26 V 204 H 0 Z" transform="translate(418,0)"/>
+    <path d="M 0 92 H 28 L 52 157.78 L 76 92 H 104 L 50 240 H 22 L 38 196.15 Z" transform="translate(460,0)"/>
+  </g>
+</svg>
