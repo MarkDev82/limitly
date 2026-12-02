@@ -19,8 +19,9 @@ import (
 // command that returns structured JSON and does not call the model.
 type Agy struct{}
 
-func (*Agy) ID() string   { return "agy" }
-func (*Agy) Name() string { return "Antigravity" }
+func (*Agy) ID() string     { return "agy" }
+func (*Agy) Name() string   { return "Antigravity" }
+func (*Agy) Accent() string { return "#60A5FA" }
 
 func (*Agy) Detect() (string, bool) {
 	h := homeDir()

@@ -10,16 +10,20 @@ import (
 	"github.com/MarkDev82/clean_usage/internal/tui"
 )
 
-func loadConfig() *config.Config {
+// loadConfig reads the settings. The second result is a message for the user
+// when something was wrong (the settings file was unreadable): defaults are used
+// and the bad file is kept as config.json.bad.
+func loadConfig() (*config.Config, string) {
 	cfg, err := config.Load()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "cleanusage: ignoring unreadable settings (%v); using defaults\n", err)
+		return cfg, err.Error()
 	}
-	return cfg
+	return cfg, ""
 }
 
 func runTUI() int {
-	if err := tui.Run(version, loadConfig()); err != nil {
+	cfg, note := loadConfig()
+	if err := tui.Run(version, cfg, note); err != nil {
 		fmt.Fprintln(os.Stderr, "cleanusage:", err)
 		return 1
 	}
@@ -52,6 +56,10 @@ func runRender(args []string) int {
 		fmt.Println(tui.RenderDemo(version, w, h, settings, color))
 		return 0
 	}
-	fmt.Println(tui.Render(version, loadConfig(), w, h, settings, color))
+	cfg, note := loadConfig()
+	if note != "" {
+		fmt.Fprintln(os.Stderr, "cleanusage:", note)
+	}
+	fmt.Println(tui.Render(version, cfg, w, h, settings, color))
 	return 0
 }

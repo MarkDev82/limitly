@@ -12,12 +12,11 @@ func (m *model) setTab(t tab) {
 }
 
 func (m *model) toggleDisplay() {
+	target := config.DisplayRemaining
 	if m.cfg.Display == config.DisplayRemaining {
-		m.cfg.Display = config.DisplayUsed
-	} else {
-		m.cfg.Display = config.DisplayRemaining
+		target = config.DisplayUsed
 	}
-	m.save()
+	m.change(func(c *config.Config) { c.Display = target })
 }
 
 // clamp keeps every scroll offset and the selection inside their ranges.
@@ -72,6 +71,7 @@ func (m *model) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	s := k.String()
 	switch s {
 	case "ctrl+c", "q":
+		m.flush()
 		return m, tea.Quit
 	case "tab":
 		m.setTab((m.tab + 1) % 2)

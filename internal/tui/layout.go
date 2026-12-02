@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/MarkDev82/clean_usage/internal/config"
 )
 
 type hitKind int
@@ -70,7 +72,7 @@ func tooSmall(w, h int) []string {
 	msg := fmt.Sprintf("cleanusage needs at least %d×%d (now %d×%d)", minW, minH, w, h)
 	var out []string
 	for _, l := range wrap(msg, max(w, 4)) {
-		out = append(out, paint(l, cWarn))
+		out = append(out, bold(l))
 	}
 	return out
 }
@@ -83,9 +85,9 @@ type chip struct {
 
 func (m *model) header(w int) (string, []hit) {
 	var hits []hit
-	brand := boldc("◐", cBrand) + " " + boldc("cleanusage", cBrand)
+	brand := bold("◐") + " " + bold("cleanusage")
 	if w < 46 {
-		brand = boldc("◐", cBrand)
+		brand = bold("◐")
 	}
 	line := " " + brand + "   "
 	x := 1 + width(brand) + 3
@@ -93,7 +95,7 @@ func (m *model) header(w int) (string, []hit) {
 		label := " " + name + " "
 		s := soft(label)
 		if int(m.tab) == i {
-			s = pill(label, cBrand)
+			s = reverse(label) // the active tab is highlighted text, no colour
 		}
 		hits = append(hits, hit{x0: x, x1: x + width(label), y: 0, kind: hitKind(i)})
 		line += s + " "
@@ -107,11 +109,11 @@ func (m *model) header(w int) (string, []hit) {
 	display := chip{soft("⇅ " + mode), hitDisplay, true}
 	refresh := chip{soft("⟳ refresh"), hitRefresh, true}
 	if m.anyInflight() {
-		refresh = chip{paint(spinner(m.spin)+" refreshing", cBrand), hitRefresh, true}
+		refresh = chip{bold(spinner(m.spin) + " refreshing"), hitRefresh, true}
 	}
 	refreshShort := chip{soft("⟳"), hitRefresh, true}
 	if m.anyInflight() {
-		refreshShort = chip{paint(spinner(m.spin), cBrand), hitRefresh, true}
+		refreshShort = chip{bold(spinner(m.spin)), hitRefresh, true}
 	}
 	version := chip{dim(m.version), 0, false}
 
@@ -169,8 +171,24 @@ func (m *model) footer(w int) string {
 		hs = []hint{{"r", "refresh"}, {"tab", "settings"}, {"↑↓", "scroll"}, {"v", "used/left"}, {"q", "quit"}}
 	}
 	right := ""
-	if m.toast != "" {
-		right = paint(m.toast, cBrand)
+	switch {
+	case m.toast != "":
+		right = bold(m.toast)
+	case m.tab == tabSettings:
+		// where the settings file lives (the "saved automatically" note is in the General title)
+		right = dim("saved in " + shortPath(config.Path()))
+	}
+	// the hints win the room; the right-hand path only appears if it fits beside all of them
+	all := ""
+	for i, h := range hs {
+		seg := soft(h.key) + " " + dim(h.desc)
+		if i > 0 {
+			seg = dim("  ·  ") + seg
+		}
+		all += seg
+	}
+	if m.toast == "" && width(all)+width(right)+4 > w-2 {
+		right = ""
 	}
 	room := w - 2 - width(right)
 	if right != "" {

@@ -12,6 +12,20 @@ import (
 	"github.com/MarkDev82/clean_usage/internal/usage"
 )
 
+// configStatus says whether the settings file exists and can be read.
+func configStatus() string {
+	fi, err := os.Stat(config.Path())
+	switch {
+	case err != nil:
+		return "(not created yet: defaults in use)"
+	default:
+		if cerr := config.Check(); cerr != nil {
+			return "(UNREADABLE: " + cerr.Error() + ")"
+		}
+		return fmt.Sprintf("(ok, %d bytes, saved %s)", fi.Size(), usage.Ago(time.Since(fi.ModTime())))
+	}
+}
+
 func providerTitle(d engine.Detected, s usage.Snapshot) string {
 	t := d.Provider.Name()
 	if s.Plan != "" {
@@ -77,7 +91,7 @@ func runOnce() int {
 
 func runDoctor() int {
 	fmt.Println("cleanusage", version)
-	fmt.Println("  config:", config.Path())
+	fmt.Println("  config:", config.Path(), configStatus())
 	fmt.Println("  cache :", config.CacheDir())
 	fmt.Println()
 	ctx, cancel := fetchContext()

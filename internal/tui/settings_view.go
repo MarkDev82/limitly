@@ -32,19 +32,12 @@ type row struct {
 	value  string // choice: current value
 	on     bool   // toggle state
 	accent color.Color
-	indent int
 	// act runs the row. dir is 0 for enter/space/click and -1/+1 for ←/→.
 	act func(dir int) tea.Cmd
 }
 
 func (r row) selectable() bool {
 	return r.kind == rowToggle || r.kind == rowChoice || r.kind == rowAction
-}
-
-func (m *model) save() {
-	if err := m.cfg.Save(); err != nil {
-		m.setToast("couldn't save settings: " + shortErr(err))
-	}
 }
 
 func shortErr(err error) string {
@@ -66,6 +59,13 @@ func refreshLabel(secs int) string {
 	}
 }
 
+func displayLabel(d string) string {
+	if d == config.DisplayRemaining {
+		return "left"
+	}
+	return "used"
+}
+
 // cycle moves through a list of choices. dir 0 behaves like +1.
 func cycle[T comparable](list []T, cur T, dir int) T {
 	i := slices.Index(list, cur)
@@ -78,17 +78,22 @@ func cycle[T comparable](list []T, cur T, dir int) T {
 	return list[((i+dir)%len(list)+len(list))%len(list)]
 }
 
-func (m *model) toggle(label string, indent int, get func() bool, set func(bool)) row {
-	return row{kind: rowToggle, label: label, indent: indent, on: get(), act: func(dir int) tea.Cmd {
+// toggleRow builds a switch. `on` is what the user is looking at, so the new
+// value is assigned explicitly rather than flipped on top of whatever another
+// window may have saved in the meantime.
+func (m *model) toggleRow(label string, on bool, set func(c *config.Config, v bool), after func(v bool)) row {
+	return row{kind: rowToggle, label: label, on: on, act: func(dir int) tea.Cmd {
+		v := !on
 		switch {
 		case dir < 0:
-			set(false)
+			v = false
 		case dir > 0:
-			set(true)
-		default:
-			set(!get())
+			v = true
 		}
-		m.save()
+		m.change(func(c *config.Config) { set(c, v) })
+		if after != nil {
+			after(v)
+		}
 		return nil
 	}}
 }
@@ -101,12 +106,15 @@ func shortPath(p string) string {
 }
 
 func (m *model) settingsRows() []row {
+	cfg := m.cfg
 	var rows []row
-	rows = append(rows, row{kind: rowSection, label: "General", accent: cBrand})
+	// the reassurance the user asked for lives in the title, so it shows at any width
+	rows = append(rows, row{kind: rowSection, label: "General", detail: "changes are saved automatically"})
 
-	rows = append(rows, row{kind: rowChoice, label: "Refresh every", value: refreshLabel(m.cfg.RefreshSecs), act: func(dir int) tea.Cmd {
-		m.cfg.RefreshSecs = cycle(config.RefreshChoices, m.cfg.RefreshSecs, dir)
-		m.save()
+	curRefresh, curDisplay, curTime := cfg.RefreshSecs, cfg.Display, cfg.TimeFormat
+	rows = append(rows, row{kind: rowChoice, label: "Refresh every", value: refreshLabel(curRefresh), act: func(dir int) tea.Cmd {
+		target := cycle(config.RefreshChoices, curRefresh, dir)
+		m.change(func(c *config.Config) { c.RefreshSecs = target })
 		for id, s := range m.snaps {
 			if iv := m.interval(); iv > 0 {
 				m.nextDue[id] = s.FetchedAt.Add(iv)
@@ -116,20 +124,19 @@ func (m *model) settingsRows() []row {
 		}
 		return m.startDue(false)
 	}})
-	rows = append(rows, row{kind: rowChoice, label: "Show values as", value: map[string]string{
-		config.DisplayUsed: "used", config.DisplayRemaining: "left"}[m.cfg.Display], act: func(dir int) tea.Cmd {
-		m.cfg.Display = cycle([]string{config.DisplayUsed, config.DisplayRemaining}, m.cfg.Display, dir)
-		m.save()
+	rows = append(rows, row{kind: rowChoice, label: "Show values as", value: displayLabel(curDisplay), act: func(dir int) tea.Cmd {
+		target := cycle([]string{config.DisplayUsed, config.DisplayRemaining}, curDisplay, dir)
+		m.change(func(c *config.Config) { c.Display = target })
 		return nil
 	}})
-	rows = append(rows, row{kind: rowChoice, label: "Reset time", value: m.cfg.TimeFormat, act: func(dir int) tea.Cmd {
-		m.cfg.TimeFormat = cycle([]string{config.TimeRelative, config.TimeAbsolute, config.TimeBoth}, m.cfg.TimeFormat, dir)
-		m.save()
+	rows = append(rows, row{kind: rowChoice, label: "Reset time", value: curTime, act: func(dir int) tea.Cmd {
+		target := cycle([]string{config.TimeRelative, config.TimeAbsolute, config.TimeBoth}, curTime, dir)
+		m.change(func(c *config.Config) { c.TimeFormat = target })
 		return nil
 	}})
 	rows = append(rows,
-		m.toggle("Show the “updated” caption", 0, func() bool { return m.cfg.ShowUpdated }, func(v bool) { m.cfg.ShowUpdated = v }),
-		m.toggle("Show tools that aren't installed", 0, func() bool { return m.cfg.ShowMissing }, func(v bool) { m.cfg.ShowMissing = v }),
+		m.toggleRow("Show the “updated” caption", cfg.ShowUpdated, func(c *config.Config, v bool) { c.ShowUpdated = v }, nil),
+		m.toggleRow("Show tools that aren't installed", cfg.ShowMissing, func(c *config.Config, v bool) { c.ShowMissing = v }, nil),
 	)
 
 	for _, d := range m.dets {
@@ -138,53 +145,42 @@ func (m *model) settingsRows() []row {
 		if d.Found {
 			detail = shortPath(d.Bin)
 		}
-		rows = append(rows, row{kind: rowSpacer}, row{kind: rowSection, label: d.Provider.Name(), detail: detail, accent: accent(id)})
+		rows = append(rows, row{kind: rowSpacer}, row{kind: rowSection, label: d.Provider.Name(), detail: detail, accent: accentOf(d.Provider)})
+		pc := cfg.Provider(id)
 		rows = append(rows,
-			m.toggle("Show on the dashboard", 0,
-				func() bool { return m.cfg.Provider(id).Enabled },
+			m.toggleRow("Show on the dashboard", pc.Enabled,
+				func(c *config.Config, v bool) { p := c.Provider(id); p.Enabled = v; c.SetProvider(id, p) },
 				func(v bool) {
-					pc := m.cfg.Provider(id)
-					pc.Enabled = v
-					m.cfg.SetProvider(id, pc)
 					if v {
-						delete(m.nextDue, id)
+						delete(m.nextDue, id) // fetch right away
 					}
 				}),
-			m.toggle("Plan badge", 0,
-				func() bool { return m.cfg.Provider(id).ShowPlan },
-				func(v bool) { pc := m.cfg.Provider(id); pc.ShowPlan = v; m.cfg.SetProvider(id, pc) }),
-			m.toggle("Reset timers", 0,
-				func() bool { return m.cfg.Provider(id).ShowReset },
-				func(v bool) { pc := m.cfg.Provider(id); pc.ShowReset = v; m.cfg.SetProvider(id, pc) }),
+			m.toggleRow("Plan badge", pc.ShowPlan,
+				func(c *config.Config, v bool) { p := c.Provider(id); p.ShowPlan = v; c.SetProvider(id, p) }, nil),
+			m.toggleRow("Reset timers", pc.ShowReset,
+				func(c *config.Config, v bool) { p := c.Provider(id); p.ShowReset = v; c.SetProvider(id, p) }, nil),
 		)
 		if s, ok := m.snaps[id]; ok && s.HasData() {
 			for _, mt := range s.Meters {
 				mid := mt.ID
-				rows = append(rows, m.toggle("Meter: "+mt.Label, 0,
-					func() bool { return !m.cfg.MeterHidden(id, mid) },
-					func(v bool) {
-						if v == m.cfg.MeterHidden(id, mid) {
-							m.cfg.ToggleMeter(id, mid)
-						}
-					}))
+				rows = append(rows, m.toggleRow("Meter: "+mt.Label, !cfg.MeterHidden(id, mid),
+					func(c *config.Config, v bool) { c.SetMeterHidden(id, mid, !v) }, nil))
 			}
 		} else if d.Found {
 			rows = append(rows, row{kind: rowNote, label: "meters show up here after the first refresh"})
 		}
 	}
 
-	rows = append(rows, row{kind: rowSpacer}, row{kind: rowSection, label: "Actions", accent: cBrand})
+	rows = append(rows, row{kind: rowSpacer}, row{kind: rowSection, label: "Actions"})
 	rows = append(rows,
 		row{kind: rowAction, label: "Refresh everything now", act: func(int) tea.Cmd { return m.refreshAll() }},
 		row{kind: rowAction, label: "Restore default settings", act: func(int) tea.Cmd {
-			m.cfg.Reset()
-			m.save()
+			m.change(func(c *config.Config) { c.Reset() })
 			m.nextDue = map[string]time.Time{}
 			m.setToast("Settings restored")
 			return m.startDue(false)
 		}},
 	)
-	// toggles get their default activation for the very first selectable row
 	return rows
 }
 
@@ -232,7 +228,11 @@ func (m *model) renderRow(r row, selected bool, w int) string {
 	case rowSpacer:
 		return ""
 	case rowSection:
-		head := boldc(r.label, r.accent)
+		name := bold(r.label) // General / Actions: no colour
+		if r.accent != nil {
+			name = boldc(r.label, r.accent) // a provider keeps its identity colour here too
+		}
+		head := name
 		if r.detail != "" {
 			head += "  " + dim(r.detail)
 		}
@@ -245,33 +245,39 @@ func (m *model) renderRow(r row, selected bool, w int) string {
 		return strings.Repeat(" ", 4) + dim(clip(r.label, w-4))
 	}
 
+	// Text on the selected row sets its own greys (bright on a dark bar), so it
+	// reads whatever the terminal's theme is.
+	txt, strong := normal, bold
+	if selected {
+		txt = func(s string) string { return paint(s, cSelFg) }
+		strong = func(s string) string { return boldc(s, cSelFg) }
+	}
+
 	marker := " "
 	if selected {
-		marker = boldc("▸", cBrand)
+		marker = strong("▸")
 	}
-	label := r.label
 	var right string
 	switch r.kind {
 	case rowToggle:
 		if r.on {
-			right = paint("[✓]", cGood)
+			right = strong("[✓]")
 		} else {
 			right = dim("[ ]")
 		}
 	case rowChoice:
-		right = dim("‹ ") + boldc(r.value, cBrand) + dim(" ›")
+		right = dim("‹ ") + strong(r.value) + dim(" ›")
 	case rowAction:
-		label = paint(r.label, cBrand)
 		right = dim("↵")
 	}
-	left := marker + " " + strings.Repeat(" ", r.indent+1)
+	label := txt(r.label)
+	if selected || r.kind == rowAction {
+		label = strong(r.label)
+	}
+	left := marker + "  "
 	room := w - width(left) - width(right) - 2
 	label = clip(label, room)
-	if selected && r.kind != rowAction {
-		label = lipgloss.NewStyle().Bold(true).Render(label)
-	}
-	line := spread(left+label, right, w)
-	line = fit(line, w)
+	line := fit(spread(left+label, right, w), w)
 	if selected {
 		return withBg(line, cSelBg)
 	}

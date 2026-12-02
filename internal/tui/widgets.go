@@ -86,9 +86,16 @@ func wrap(s string, w int) []string {
 var partial = []string{"", "▏", "▎", "▍", "▌", "▋", "▊", "▉"}
 
 // bar draws a w-cell progress bar filled to fillPct with 1/8-cell precision.
+// A nil colour uses the terminal's own foreground colour.
 func bar(w int, fillPct float64, c color.Color) string {
 	if w < 1 {
 		return ""
+	}
+	ink := func(s string) string {
+		if c == nil {
+			return s
+		}
+		return paint(s, c)
 	}
 	if fillPct < 0 {
 		fillPct = 0
@@ -110,10 +117,10 @@ func bar(w int, fillPct float64, c color.Color) string {
 		full = w
 	}
 	var b strings.Builder
-	b.WriteString(paint(strings.Repeat("█", full), c))
+	b.WriteString(ink(strings.Repeat("█", full)))
 	used := full
 	if idx > 0 && full < w {
-		b.WriteString(paint(partial[idx], c))
+		b.WriteString(ink(partial[idx]))
 		used++
 	}
 	if w-used > 0 {

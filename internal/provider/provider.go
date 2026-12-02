@@ -23,6 +23,9 @@ type Provider interface {
 	ID() string
 	// Name is the display name.
 	Name() string
+	// Accent is the provider's identity colour as "#RRGGBB". It is the only
+	// colour the panel uses: the frame and the name of the provider's card.
+	Accent() string
 	// Detect locates the CLI on this machine.
 	Detect() (bin string, ok bool)
 	// Fetch asks the CLI for fresh numbers. A returned Snapshot with a

@@ -5,6 +5,7 @@ package atomicfile
 import (
 	"os"
 	"path/filepath"
+	"time"
 )
 
 // Write creates dir if needed, writes data to a temp file in the same
@@ -33,9 +34,31 @@ func Write(path string, data []byte, perm os.FileMode) error {
 		cleanup()
 		return err
 	}
-	if err := os.Rename(name, path); err != nil {
+	if err := rename(name, path); err != nil {
 		cleanup()
 		return err
 	}
 	return nil
+}
+
+// retryFor bounds how long a rename keeps retrying.
+const retryFor = 2 * time.Second
+
+// rename moves from over to. On Windows the destination can be held open for a
+// moment by another process (an antivirus scan, another cleanusage reading the
+// file), which makes the rename fail with "Access is denied" or a sharing
+// violation; those errors are retried with a short back-off.
+func rename(from, to string) error {
+	deadline := time.Now().Add(retryFor)
+	delay := 5 * time.Millisecond
+	for {
+		err := os.Rename(from, to)
+		if err == nil || !transient(err) || time.Now().After(deadline) {
+			return err
+		}
+		time.Sleep(delay)
+		if delay < 100*time.Millisecond {
+			delay *= 2
+		}
+	}
 }

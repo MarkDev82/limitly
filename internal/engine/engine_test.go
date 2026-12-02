@@ -20,6 +20,7 @@ type fake struct {
 
 func (f *fake) ID() string             { return f.id }
 func (f *fake) Name() string           { return strings.ToUpper(f.id) }
+func (f *fake) Accent() string         { return "#808080" }
 func (f *fake) Detect() (string, bool) { return "/bin/" + f.id, true }
 func (f *fake) Fetch(context.Context, string) (usage.Snapshot, error) {
 	f.calls++

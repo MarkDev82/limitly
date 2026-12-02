@@ -27,8 +27,9 @@ type Claude struct {
 	planAt time.Time
 }
 
-func (*Claude) ID() string   { return "claude" }
-func (*Claude) Name() string { return "Claude Code" }
+func (*Claude) ID() string     { return "claude" }
+func (*Claude) Name() string   { return "Claude Code" }
+func (*Claude) Accent() string { return "#D97757" }
 
 func (*Claude) Detect() (string, bool) {
 	h := homeDir()

@@ -10,9 +10,18 @@ import (
 	"github.com/MarkDev82/clean_usage/internal/config"
 )
 
-// Run opens the interactive panel and blocks until the user quits.
-func Run(version string, cfg *config.Config) error {
-	_, err := tea.NewProgram(New(version, cfg)).Run()
+// Run opens the interactive panel and blocks until the user quits. note, when
+// not empty, is shown for a few seconds at startup (for example "your settings
+// file was unreadable").
+func Run(version string, cfg *config.Config, note string) error {
+	m := New(version, cfg).(*model)
+	if note != "" {
+		m.setToastFor(note, 9*time.Second)
+	}
+	final, err := tea.NewProgram(m).Run()
+	if fm, ok := final.(*model); ok {
+		fm.flush() // a last try at any setting that could not be saved earlier
+	}
 	return err
 }
 

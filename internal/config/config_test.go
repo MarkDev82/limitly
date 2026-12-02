@@ -1,8 +1,10 @@
 package config
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -25,18 +27,20 @@ func TestMissingFileGivesDefaults(t *testing.T) {
 	}
 }
 
-func TestSaveLoadRoundTrip(t *testing.T) {
+func TestUpdateSavesAndLoadsBack(t *testing.T) {
 	isolate(t)
 	c, _ := Load()
-	c.RefreshSecs = 600
-	c.Display = DisplayRemaining
-	c.TimeFormat = TimeBoth
-	c.ShowMissing = true
-	p := c.Provider("codex")
-	p.Enabled = false
-	c.SetProvider("codex", p)
-	c.ToggleMeter("claude", "seven_day")
-	if err := c.Save(); err != nil {
+	err := c.Update(func(c *Config) {
+		c.RefreshSecs = 600
+		c.Display = DisplayRemaining
+		c.TimeFormat = TimeBoth
+		c.ShowMissing = true
+		p := c.Provider("codex")
+		p.Enabled = false
+		c.SetProvider("codex", p)
+		c.SetMeterHidden("claude", "seven_day", true)
+	})
+	if err != nil {
 		t.Fatal(err)
 	}
 	d, err := Load()
@@ -49,13 +53,67 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 	if d.Provider("codex").Enabled || !d.MeterHidden("claude", "seven_day") || d.MeterHidden("claude", "five_hour") {
 		t.Fatalf("provider/meter state lost: %+v", d)
 	}
-	d.ToggleMeter("claude", "seven_day")
+	d.Update(func(c *Config) {
+		c.SetMeterHidden("claude", "seven_day", false)
+		c.SetMeterHidden("claude", "seven_day", false)
+	})
 	if d.MeterHidden("claude", "seven_day") {
-		t.Fatal("second toggle should un-hide")
+		t.Fatal("SetMeterHidden(false) should un-hide, and be idempotent")
 	}
 }
 
-func TestCorruptFileFallsBackToDefaults(t *testing.T) {
+// The bug the user could hit: two panels open, each holding the settings it
+// loaded at startup. The second save used to overwrite the first window's change.
+func TestTwoWindowsDoNotOverwriteEachOther(t *testing.T) {
+	isolate(t)
+	w1, _ := Load()
+	w2, _ := Load() // both opened with the same (default) settings
+
+	if err := w1.Update(func(c *Config) { p := c.Provider("claude"); p.ShowPlan = false; c.SetProvider("claude", p) }); err != nil {
+		t.Fatal(err)
+	}
+	if err := w2.Update(func(c *Config) { p := c.Provider("codex"); p.ShowReset = false; c.SetProvider("codex", p) }); err != nil {
+		t.Fatal(err)
+	}
+
+	final, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if final.Provider("claude").ShowPlan {
+		t.Error("window 1's change was overwritten by window 2's stale copy")
+	}
+	if final.Provider("codex").ShowReset {
+		t.Error("window 2's change is missing")
+	}
+	// and window 2's in-memory view now includes window 1's change too
+	if w2.Provider("claude").ShowPlan {
+		t.Error("window 2 should have merged window 1's change into its own state")
+	}
+	// window 1 learns about window 2's change on its next Reload
+	changed, err := w1.Reload()
+	if err != nil || !changed || w1.Provider("codex").ShowReset {
+		t.Errorf("Reload: changed=%v err=%v codex.ShowReset=%v", changed, err, w1.Provider("codex").ShowReset)
+	}
+	if changed, _ := w1.Reload(); changed {
+		t.Error("a second Reload with nothing new must report no change")
+	}
+}
+
+func TestSettersAssignExplicitValues(t *testing.T) {
+	isolate(t)
+	w1, _ := Load()
+	w2, _ := Load()
+	// both windows show "plan badge: on" and both users click it off
+	off := func(c *Config) { p := c.Provider("claude"); p.ShowPlan = false; c.SetProvider("claude", p) }
+	w1.Update(off)
+	w2.Update(off)
+	if f, _ := Load(); f.Provider("claude").ShowPlan {
+		t.Fatal("two 'turn it off' clicks must end with it off, not flip back on")
+	}
+}
+
+func TestCorruptFileIsKeptAndDefaultsUsed(t *testing.T) {
 	isolate(t)
 	if err := os.MkdirAll(Dir(), 0o755); err != nil {
 		t.Fatal(err)
@@ -64,17 +122,40 @@ func TestCorruptFileFallsBackToDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, err := Load()
-	if err == nil {
-		t.Fatal("corrupt file should report an error")
+	if !errors.Is(err, ErrCorrupt) {
+		t.Fatalf("err = %v, want ErrCorrupt", err)
+	}
+	if !strings.Contains(err.Error(), "config.json.bad") {
+		t.Errorf("the message should say where the old file went: %v", err)
 	}
 	if c.RefreshSecs != 180 {
 		t.Fatal("corrupt file should still give usable defaults")
 	}
-	if err := c.Save(); err != nil { // and the user can overwrite it
+	if b, rerr := os.ReadFile(Path() + ".bad"); rerr != nil || string(b) != "{ not json" {
+		t.Fatalf("the unreadable file was not kept: %q %v", b, rerr)
+	}
+	if err := c.Update(func(c *Config) { c.RefreshSecs = 60 }); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Load(); err != nil {
-		t.Fatalf("file not repaired: %v", err)
+	if d, err := Load(); err != nil || d.RefreshSecs != 60 {
+		t.Fatalf("file not repaired: %+v %v", d, err)
+	}
+}
+
+func TestFileDamagedWhileRunningFallsBackToMemory(t *testing.T) {
+	isolate(t)
+	c, _ := Load()
+	c.Update(func(c *Config) { c.RefreshSecs = 300 })
+	os.WriteFile(Path(), []byte("garbage"), 0o644) // someone breaks it behind our back
+	if err := c.Update(func(c *Config) { c.ShowMissing = true }); err != nil {
+		t.Fatal(err)
+	}
+	d, err := Load()
+	if err != nil || d.RefreshSecs != 300 || !d.ShowMissing {
+		t.Fatalf("this window's state should have been written back: %+v %v", d, err)
+	}
+	if _, err := os.Stat(Path() + ".bad"); err != nil {
+		t.Error("the damaged file should have been kept")
 	}
 }
 
@@ -91,18 +172,59 @@ func TestInvalidValuesAreNormalised(t *testing.T) {
 	}
 }
 
+func TestPartialProviderEntryKeepsOtherDefaults(t *testing.T) {
+	isolate(t)
+	os.MkdirAll(Dir(), 0o755)
+	os.WriteFile(Path(), []byte(`{"providers":{"claude":{"enabled":false}}}`), 0o644)
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := c.Provider("claude")
+	if p.Enabled || !p.ShowPlan || !p.ShowReset {
+		t.Fatalf("hand-written partial entry should only change what it names: %+v", p)
+	}
+}
+
+func TestByteOrderMarkIsTolerated(t *testing.T) {
+	isolate(t)
+	os.MkdirAll(Dir(), 0o755)
+	os.WriteFile(Path(), append([]byte("\xef\xbb\xbf"), []byte(`{"refreshSeconds":600}`)...), 0o644)
+	c, err := Load()
+	if err != nil || c.RefreshSecs != 600 {
+		t.Fatalf("BOM broke loading: %+v %v", c, err)
+	}
+}
+
 func TestResetKeepsPath(t *testing.T) {
 	isolate(t)
 	c, _ := Load()
-	c.RefreshSecs = 60
-	c.Reset()
+	c.Update(func(c *Config) { c.RefreshSecs = 60 })
+	if err := c.Update(func(c *Config) { c.Reset() }); err != nil {
+		t.Fatal(err)
+	}
 	if c.RefreshSecs != 180 {
 		t.Fatal("Reset did not restore defaults")
 	}
-	if err := c.Save(); err != nil {
-		t.Fatal(err)
-	}
 	if _, err := os.Stat(filepath.Join(Dir(), "config.json")); err != nil {
 		t.Fatal("Reset lost the target path")
+	}
+	if d, _ := Load(); d.RefreshSecs != 180 {
+		t.Fatal("the reset was not written")
+	}
+}
+
+func TestUpdateReportsAFailedSaveButKeepsTheChangeInMemory(t *testing.T) {
+	isolate(t)
+	c, _ := Load()
+	blocker := filepath.Join(t.TempDir(), "file")
+	os.WriteFile(blocker, []byte("x"), 0o644)
+	c.path = filepath.Join(blocker, "config.json") // a path that can never be written
+	err := c.Update(func(c *Config) { c.RefreshSecs = 600 })
+	if err == nil {
+		t.Fatal("expected the save to fail")
+	}
+	if c.RefreshSecs != 600 {
+		t.Fatal("the UI must keep showing what the user asked for")
 	}
 }

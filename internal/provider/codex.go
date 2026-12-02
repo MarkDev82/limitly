@@ -23,8 +23,9 @@ import (
 // rate-limit snapshot Codex wrote into its own session logs.
 type Codex struct{}
 
-func (*Codex) ID() string   { return "codex" }
-func (*Codex) Name() string { return "Codex" }
+func (*Codex) ID() string     { return "codex" }
+func (*Codex) Name() string   { return "Codex" }
+func (*Codex) Accent() string { return "#10A37F" }
 
 func (*Codex) Detect() (string, bool) {
 	h := homeDir()

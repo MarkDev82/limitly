@@ -4,33 +4,40 @@ import (
 	"image/color"
 
 	"charm.land/lipgloss/v2"
+
+	"github.com/MarkDev82/clean_usage/internal/provider"
 )
 
-// Palette: mid-tones that stay readable on both dark and light terminals.
+// The panel is monochrome: the terminal's own foreground colour for primary
+// text, neutral greys (r = g = b) for everything secondary, bold and reverse
+// video for emphasis. Colour is reserved for providers (the frame and the name
+// of their card), so each provider added later has an identity colour that
+// nothing else in the interface competes with.
 var (
-	cBrand = lipgloss.Color("#B794F6")
-	cDim   = lipgloss.Color("#6B7280")
-	cSoft  = lipgloss.Color("#9CA3AF")
-	cFrame = lipgloss.Color("#4B5563")
-	cTrack = lipgloss.Color("#3B4252")
-	cGood  = lipgloss.Color("#5BD08F")
-	cWarn  = lipgloss.Color("#E9B949")
-	cBad   = lipgloss.Color("#EF6461")
-	cSelBg = lipgloss.Color("#2A2F3A")
-	cInk   = lipgloss.Color("#111827")
+	cSoft          = lipgloss.Color("#A3A3A3") // secondary text
+	cDim           = lipgloss.Color("#737373") // tertiary text, key hints
+	cFrame         = lipgloss.Color("#525252") // neutral borders and rules
+	cTrack         = lipgloss.Color("#404040") // the empty part of a bar
+	cSelBg         = lipgloss.Color("#2B2B2B") // the selected settings row...
+	cSelFg         = lipgloss.Color("#F5F5F5") // ...and its text (explicit, so it reads on any terminal theme)
+	cNeutralAccent = lipgloss.Color("#A3A3A3") // identity colour for a provider that declares none
 )
 
-var accents = map[string]color.Color{
-	"claude": lipgloss.Color("#D97757"),
-	"codex":  lipgloss.Color("#10A37F"),
-	"agy":    lipgloss.Color("#60A5FA"),
-}
-
-func accent(id string) color.Color {
-	if c, ok := accents[id]; ok {
-		return c
+// accentOf returns a provider's identity colour, falling back to a neutral grey.
+func accentOf(p provider.Provider) color.Color {
+	h := p.Accent()
+	if len(h) == 7 && h[0] == '#' {
+		ok := true
+		for _, r := range h[1:] {
+			if !(r >= '0' && r <= '9' || r >= 'a' && r <= 'f' || r >= 'A' && r <= 'F') {
+				ok = false
+			}
+		}
+		if ok {
+			return lipgloss.Color(h)
+		}
 	}
-	return cBrand
+	return cNeutralAccent
 }
 
 func fg(c color.Color) lipgloss.Style { return lipgloss.NewStyle().Foreground(c) }
@@ -49,22 +56,35 @@ func boldc(s string, c color.Color) string {
 	return fg(c).Bold(true).Render(s)
 }
 
-func dim(s string) string  { return paint(s, cDim) }
-func soft(s string) string { return paint(s, cSoft) }
-
-// pill renders text on a coloured background (used for the active tab).
-func pill(s string, bg color.Color) string {
-	return lipgloss.NewStyle().Background(bg).Foreground(cInk).Bold(true).Render(s)
+func bold(s string) string {
+	if s == "" {
+		return ""
+	}
+	return lipgloss.NewStyle().Bold(true).Render(s)
 }
 
-// levelColor maps "% used" to a traffic-light colour.
-func levelColor(usedPct float64) color.Color {
+// reverse is highlighted text: the terminal's colours swapped, so it reads on
+// dark and light themes alike.
+func reverse(s string) string {
+	if s == "" {
+		return ""
+	}
+	return lipgloss.NewStyle().Reverse(true).Bold(true).Render(s)
+}
+
+func normal(s string) string { return s } // the terminal's own foreground colour
+func dim(s string) string    { return paint(s, cDim) }
+func soft(s string) string   { return paint(s, cSoft) }
+
+// emphasize turns up the visual weight of a percentage as the limit gets close:
+// plain, then bold from 60 % used, then highlighted from 85 % used.
+func emphasize(s string, usedPct float64) string {
 	switch {
 	case usedPct >= 85:
-		return cBad
+		return reverse(s)
 	case usedPct >= 60:
-		return cWarn
+		return bold(s)
 	default:
-		return cGood
+		return s
 	}
 }

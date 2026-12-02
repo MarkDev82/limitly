@@ -3,6 +3,7 @@ package tui
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -56,6 +57,14 @@ type model struct {
 	ticks    int
 	toast    string
 	toastEnd time.Time
+
+	// pending are settings changes whose save failed; they are retried until
+	// they land (and once more on the way out).
+	pending []func(*config.Config)
+	// cfgSeen is the settings file's timestamp last looked at (zero: compare
+	// content on the next tick). Another window's change is detected by
+	// inequality, never "newer than", and Reload compares content anyway.
+	cfgSeen time.Time
 }
 
 // New builds the panel model. Cached snapshots are loaded immediately so the
@@ -187,9 +196,54 @@ func (m *model) refreshAll() tea.Cmd {
 	return m.startDue(true)
 }
 
-func (m *model) setToast(s string) {
+func (m *model) setToast(s string) { m.setToastFor(s, 2500*time.Millisecond) }
+
+func (m *model) setToastFor(s string, d time.Duration) {
 	m.toast = s
-	m.toastEnd = time.Now().Add(2500 * time.Millisecond)
+	m.toastEnd = time.Now().Add(d)
+}
+
+// change applies a settings change. It goes through config.Update, which
+// re-reads the file first, so another open window's changes are merged rather
+// than overwritten. If the save fails the change is kept and retried.
+func (m *model) change(fn func(*config.Config)) {
+	todo := append(slices.Clone(m.pending), fn)
+	err := m.cfg.Update(func(c *config.Config) {
+		for _, f := range todo {
+			f(c)
+		}
+	})
+	m.cfgSeen = time.Time{} // look at the file again on the next tick
+	if err != nil {
+		m.pending = todo
+		m.setToastFor("couldn't save settings: "+shortErr(err)+" (retrying)", 6*time.Second)
+		return
+	}
+	m.pending = nil
+	m.setToast("✓ saved")
+}
+
+// syncConfig adopts settings another window changed, so every open panel agrees.
+func (m *model) syncConfig() {
+	if len(m.pending) > 0 {
+		return // our own unsaved change goes first
+	}
+	mt := config.ModTime()
+	if !m.cfgSeen.IsZero() && mt.Equal(m.cfgSeen) {
+		return
+	}
+	m.cfgSeen = mt
+	if changed, err := m.cfg.Reload(); err == nil && changed {
+		m.clamp()
+		m.setToast("settings updated from another window")
+	}
+}
+
+// flush makes one last attempt to save changes that failed earlier.
+func (m *model) flush() {
+	if len(m.pending) > 0 {
+		m.change(func(*config.Config) {})
+	}
 }
 
 // backoff decides when to ask again after a fetch.
@@ -255,6 +309,12 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.ticks++
 		if m.ticks%3 == 0 {
 			m.syncCache()
+		}
+		if m.ticks%2 == 0 {
+			m.syncConfig()
+		}
+		if len(m.pending) > 0 && m.ticks%5 == 0 {
+			m.change(func(*config.Config) {}) // retry the failed save
 		}
 		if m.toast != "" && time.Now().After(m.toastEnd) {
 			m.toast = ""

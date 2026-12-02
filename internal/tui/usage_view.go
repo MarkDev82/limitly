@@ -112,28 +112,6 @@ func (m *model) emptyState(w int) []string {
 	return out
 }
 
-// health dot colour for a provider card.
-func (m *model) health(d engine.Detected, s usage.Snapshot, have bool) (string, color.Color) {
-	switch {
-	case !d.Found:
-		return "○", cDim
-	case m.inflight[d.Provider.ID()]:
-		return spinner(m.spin), accent(d.Provider.ID())
-	case !have:
-		return "○", cDim
-	case s.Status == usage.StatusError:
-		return "●", cBad
-	case s.Status == usage.StatusLoggedOut:
-		return "●", cWarn
-	case s.Status == usage.StatusNoLimits:
-		return "○", cSoft
-	}
-	if s.Warning != "" || m.stale(s) {
-		return "●", cWarn
-	}
-	return "●", cGood
-}
-
 func (m *model) stale(s usage.Snapshot) bool {
 	iv := m.interval()
 	if iv == 0 {
@@ -142,11 +120,14 @@ func (m *model) stale(s usage.Snapshot) bool {
 	return ageOf(s.FetchedAt, m.now) > 2*iv+45*time.Second
 }
 
+// card draws one provider. Its frame and name carry the provider's identity
+// colour; everything inside is monochrome, and problems are told in words and
+// weight (bold, ⚠), never in another colour.
 func (m *model) card(d engine.Detected, w int) []string {
 	id := d.Provider.ID()
 	pc := m.cfg.Provider(id)
 	snap, have := m.snaps[id]
-	acc := accent(id)
+	acc := accentOf(d.Provider)
 	inner := w - 4
 
 	var body []string
@@ -160,12 +141,11 @@ func (m *model) card(d engine.Detected, w int) []string {
 	case snap.HasData():
 		body = m.meterRows(id, snap, pc, inner)
 	case snap.Status == usage.StatusLoggedOut:
-		body = wrapStyled(snap.Message, inner, cWarn)
+		body = wrapWith(snap.Message, inner, normal)
 	case snap.Status == usage.StatusNoLimits:
-		body = wrapStyled(snap.Message, inner, cSoft)
+		body = wrapWith(snap.Message, inner, soft)
 	case snap.Status == usage.StatusError:
-		body = wrapStyled(snap.Message, inner, cBad)
-		body = append(body, dim("press r to retry"))
+		body = append(wrapWith(snap.Message, inner, bold), dim("press r to retry"))
 	default:
 		body = []string{dim("No limits reported.")}
 	}
@@ -174,35 +154,47 @@ func (m *model) card(d engine.Detected, w int) []string {
 			if i >= 2 {
 				break
 			}
-			body = append(body, paint(l, cWarn))
+			body = append(body, l)
 		}
 	}
 
-	dot, dotCol := m.health(d, snap, have)
-	title := paint(dot, dotCol) + " " + boldc(d.Provider.Name(), acc)
 	right := ""
 	if pc.ShowPlan && have && snap.Plan != "" && snap.HasData() {
 		right = soft(snap.Plan)
 	}
-	bottom := ""
-	if m.cfg.ShowUpdated && have && snap.HasData() && !snap.FetchedAt.IsZero() {
-		bottom = "updated " + usage.Ago(m.now.Sub(snap.FetchedAt))
-		if strings.Contains(snap.Source, "log") {
-			bottom += " · local log"
-		}
-		bottom = dim(bottom)
-	}
 	frame := cFrame
-	if have && snap.HasData() {
+	if d.Found {
 		frame = acc
 	}
-	return box(title, right, body, bottom, w, frame)
+	return box(boldc(d.Provider.Name(), acc), right, body, m.caption(id, snap, have), w, frame)
 }
 
-func wrapStyled(s string, w int, c color.Color) []string {
+// caption is the text in the card's bottom border: how fresh the numbers are.
+func (m *model) caption(id string, snap usage.Snapshot, have bool) string {
+	if !have || !snap.HasData() {
+		return ""
+	}
+	if m.inflight[id] {
+		return bold(spinner(m.spin) + " refreshing…")
+	}
+	stale := m.stale(snap) || snap.Warning != ""
+	if (!m.cfg.ShowUpdated && !stale) || snap.FetchedAt.IsZero() {
+		return ""
+	}
+	txt := "updated " + usage.Ago(m.now.Sub(snap.FetchedAt))
+	if strings.Contains(snap.Source, "log") {
+		txt += " · local log"
+	}
+	if stale {
+		return bold("⚠ " + txt)
+	}
+	return dim(txt)
+}
+
+func wrapWith(s string, w int, style func(string) string) []string {
 	var out []string
 	for _, l := range wrap(s, w) {
-		out = append(out, paint(l, c))
+		out = append(out, style(l))
 	}
 	return out
 }
@@ -254,16 +246,14 @@ func (m *model) meterRows(id string, snap usage.Snapshot, pc config.ProviderCfg,
 		if i > 0 && mt.Group != vis[i-1].Group {
 			rows = append(rows, "") // breathing room between groups
 		}
-		used, rolled := mt.Effective(m.now)
-		shown, col := used, levelColor(used)
-		if rolled {
-			col = cGood
-		}
+		used, _ := mt.Effective(m.now)
+		shown := used
 		if m.cfg.Display == config.DisplayRemaining {
 			shown = 100 - used
 		}
-		pct := padLeft(pctText(shown), pctW)
-		line := fit(mt.Label, lw) + " " + bar(bw, shown, col) + " " + boldc(pct, col)
+		// weight follows how close the limit is (by used %, whichever way it is shown)
+		pct := padLeft(emphasize(pctText(shown), used), pctW)
+		line := fit(mt.Label, lw) + " " + bar(bw, shown, nil) + " " + pct
 		if rw > 0 && !stacked {
 			line += "  " + resetStyled(resets[i], muted[i], rw)
 		}

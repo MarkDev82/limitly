@@ -16,8 +16,12 @@ import (
 
 type fakeProv struct{ id, name string }
 
+// testAccents are the identity colours of the fake providers.
+var testAccents = map[string]string{"claude": "#D97757", "codex": "#10A37F", "agy": "#60A5FA"}
+
 func (f fakeProv) ID() string             { return f.id }
 func (f fakeProv) Name() string           { return f.name }
+func (f fakeProv) Accent() string         { return testAccents[f.id] }
 func (f fakeProv) Detect() (string, bool) { return "/fake/" + f.id, true }
 func (f fakeProv) Fetch(context.Context, string) (usage.Snapshot, error) {
 	return usage.Snapshot{}, nil
@@ -27,31 +31,43 @@ var fixedNow = time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
 
 func at(d time.Duration) *time.Time { t := fixedNow.Add(d); return &t }
 
-func fixture(t *testing.T) *model {
-	t.Helper()
-	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
-	dets := []engine.Detected{
+func fixtureDets() []engine.Detected {
+	return []engine.Detected{
 		{Provider: fakeProv{"claude", "Claude Code"}, Bin: "/fake/claude", Found: true},
 		{Provider: fakeProv{"codex", "Codex"}, Bin: "/fake/codex", Found: true},
 		{Provider: fakeProv{"agy", "Antigravity"}, Bin: "/fake/agy", Found: true},
 	}
-	m := newModel("test", config.Default(), dets)
+}
+
+// fixtureSnaps builds fresh snapshots on every call (tests mutate them).
+func fixtureSnaps() map[string]usage.Snapshot {
+	return map[string]usage.Snapshot{
+		"claude": {Provider: "claude", Plan: "Pro", Status: usage.StatusOK, FetchedAt: fixedNow.Add(-time.Minute),
+			Meters: []usage.Meter{
+				{ID: "five_hour", Label: "Session (5h)", UsedPct: 19, ResetsAt: at(3 * time.Hour), WindowMins: 300},
+				{ID: "seven_day", Label: "Weekly", UsedPct: 92, ResetsAt: at(60 * time.Hour), WindowMins: 10080},
+			}},
+		"codex": {Provider: "codex", Plan: "Go", Status: usage.StatusOK, FetchedAt: fixedNow.Add(-2 * time.Minute),
+			Meters:  []usage.Meter{{ID: "codex:primary", Label: "Monthly", UsedPct: 35, ResetsAt: at(700 * time.Hour), WindowMins: 43200}},
+			Details: []usage.Detail{{Label: "Reset credits", Value: "3 available"}}},
+		"agy": {Provider: "agy", Status: usage.StatusOK, FetchedAt: fixedNow.Add(-3 * time.Minute),
+			Meters: []usage.Meter{
+				{ID: "g5", Label: "Gemini · 5h", Group: "Gemini", UsedPct: 20, ResetsAt: at(2 * time.Hour)},
+				{ID: "gw", Label: "Gemini · Weekly", Group: "Gemini", UsedPct: 5, ResetsAt: at(150 * time.Hour)},
+				{ID: "t5", Label: "Claude & GPT · 5h", Group: "Claude & GPT", UsedPct: 0},
+				{ID: "tw", Label: "Claude & GPT · Weekly", Group: "Claude & GPT", UsedPct: 0},
+			}},
+	}
+}
+
+func fixture(t *testing.T) *model {
+	t.Helper()
+	t.Setenv("CLEANUSAGE_HOME", t.TempDir())
+	m := newModel("test", config.Default(), fixtureDets())
 	m.now = fixedNow
-	m.snaps["claude"] = usage.Snapshot{Provider: "claude", Plan: "Pro", Status: usage.StatusOK, FetchedAt: fixedNow.Add(-time.Minute),
-		Meters: []usage.Meter{
-			{ID: "five_hour", Label: "Session (5h)", UsedPct: 19, ResetsAt: at(3 * time.Hour), WindowMins: 300},
-			{ID: "seven_day", Label: "Weekly", UsedPct: 92, ResetsAt: at(60 * time.Hour), WindowMins: 10080},
-		}}
-	m.snaps["codex"] = usage.Snapshot{Provider: "codex", Plan: "Go", Status: usage.StatusOK, FetchedAt: fixedNow.Add(-2 * time.Minute),
-		Meters:  []usage.Meter{{ID: "codex:primary", Label: "Monthly", UsedPct: 35, ResetsAt: at(700 * time.Hour), WindowMins: 43200}},
-		Details: []usage.Detail{{Label: "Reset credits", Value: "3 available"}}}
-	m.snaps["agy"] = usage.Snapshot{Provider: "agy", Status: usage.StatusOK, FetchedAt: fixedNow.Add(-3 * time.Minute),
-		Meters: []usage.Meter{
-			{ID: "g5", Label: "Gemini · 5h", Group: "Gemini", UsedPct: 20, ResetsAt: at(2 * time.Hour)},
-			{ID: "gw", Label: "Gemini · Weekly", Group: "Gemini", UsedPct: 5, ResetsAt: at(150 * time.Hour)},
-			{ID: "t5", Label: "Claude & GPT · 5h", Group: "Claude & GPT", UsedPct: 0},
-			{ID: "tw", Label: "Claude & GPT · Weekly", Group: "Claude & GPT", UsedPct: 0},
-		}}
+	for id, s := range fixtureSnaps() {
+		m.snaps[id] = s
+	}
 	m.w, m.h = 100, 30
 	m.clamp()
 	return m
@@ -396,7 +412,7 @@ func TestBarPrecision(t *testing.T) {
 		{6.25, 8, "▌░░░░░░░"},
 	}
 	for _, c := range cases {
-		if got := ansi.Strip(bar(c.w, c.pct, cGood)); got != c.want {
+		if got := ansi.Strip(bar(c.w, c.pct, nil)); got != c.want {
 			t.Errorf("bar(%d, %v) = %q want %q", c.w, c.pct, got, c.want)
 		}
 	}
