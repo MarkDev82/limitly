@@ -42,33 +42,13 @@ var languages = []language{
 }
 
 // sections lists the sections after the hero, in order: the navigation and the numbers come from here.
-var sections = []string{"providers", "features", "tour", "privacy", "install", "keys", "faq"}
+var sections = []string{"providers", "features", "privacy", "install", "keys", "faq"}
 
 // navSkip are sections that are not in the header (there are too many links for a phone as it is).
 var navSkip = map[string]bool{"keys": true}
 
 var features = []string{"find", "limits", "forecast", "tokens", "history", "fit", "input", "colour"}
 var faqCount = []int{1, 2, 3, 4, 5, 6}
-
-// tourTab is one tab of the tour: which view of the app it shows and its three bullets. The Usage
-// tab shows the very frames of the hero, so the page does not carry them twice (a script copies them).
-type tourTab struct {
-	ID, View, TabKey string
-	Bullets          []string
-	Clone            bool
-}
-
-var tourTabs = []tourTab{
-	{"usage", "usage", "tab.usage", []string{"tour.usage.1", "tour.usage.2", "tour.usage.3"}, true},
-	{"tokens", "tokens", "tab.tokens", []string{"tour.tokens.1", "tour.tokens.2", "tour.tokens.3"}, false},
-	{"history", "history-7d", "tab.history", []string{"tour.history.1", "tour.history.2", "tour.history.3"}, false},
-	{"settings", "settings", "tab.settings", []string{"tour.settings.1", "tour.settings.2", "tour.settings.3"}, false},
-}
-
-type tourPanel struct {
-	tourTab
-	Frames template.HTML
-}
 
 type keyRow struct {
 	Keys template.HTML
@@ -131,7 +111,6 @@ type pageData struct {
 	JSONLD                          template.JS
 	HeroFrames                      template.HTML
 	Features                        []string
-	Tour                            []tourPanel
 	Keys                            []keyRow
 	Cmds                            []cmdRow
 	FAQ                             []int
@@ -292,16 +271,6 @@ func buildPages(siteURL string, frames map[string][]byte) (map[string][]byte, er
 			Features: features, Keys: keyRows, Cmds: cmdRows, FAQ: faqCount}
 		if d.HeroFrames, err = framesHTML(frames, "usage"); err != nil {
 			return nil, err
-		}
-		for _, t := range tourTabs {
-			p := tourPanel{tourTab: t}
-			if p.Frames, err = framesHTML(frames, t.View); err != nil {
-				return nil, err
-			}
-			if t.Clone { // the hero already has these frames
-				p.Frames = ""
-			}
-			d.Tour = append(d.Tour, p)
 		}
 		for _, s := range sections {
 			l, ok := cp["nav."+s]

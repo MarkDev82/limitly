@@ -293,13 +293,6 @@
     }
   }
 
-  // the Usage tab of the tour shows the hero's own frames
-  const clone = $('[data-clone-hero] [data-tour-frames]');
-  const heroFrames = term && $('[data-frames]', term);
-  if (clone && heroFrames) {
-    clone.innerHTML = $$('pre.frame', heroFrames).map((p) => p.outerHTML).join('');
-  }
-
   // ---- sections appear softly, once; the header link of the section in view is marked ----
   if ('IntersectionObserver' in window) {
     const seen = new IntersectionObserver((entries) => {

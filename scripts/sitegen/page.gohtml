@@ -141,34 +141,6 @@
     </div>
   </section>
 
-  <section class="sec" id="tour" aria-labelledby="tour-h">
-    <div class="wrap">
-      <header class="sec__head reveal">
-        <p class="sec__label">{{num "tour"}} / {{txt "nav.tour"}}</p>
-        <h2 id="tour-h">{{t "tour.title"}}</h2>
-        <p class="sec__lead">{{t "tour.lead"}}</p>
-      </header>
-      <div class="tabs tabs--tour" data-tabs data-label="{{txt "tour.tabs"}}">
-        {{- range .Tour}}
-        <div class="tabs__panel tour__panel" id="tour-{{.ID}}" data-tab-label="{{txt .TabKey}}"{{if .Clone}} data-clone-hero{{end}}>
-          <h3 class="tabs__h">{{t .TabKey}}</h3>
-          <div class="tour__grid">
-            <ul class="tour__list">
-              {{- range .Bullets}}
-              <li>{{t .}}</li>
-              {{- end}}
-            </ul>
-            <div class="term term--tour">
-              <div class="term__bar" aria-hidden="true"><span class="term__dots"><i></i><i></i><i></i></span><span class="term__title">{{txt "term.title"}}</span></div>
-              <div class="term__body"><div class="term__in"><p class="term__prompt" aria-hidden="true"><span class="k-soft">PS C:\Users\you&gt;</span> limitly</p><div class="term__frames" aria-hidden="true" data-tour-frames>{{.Frames}}</div></div></div>
-            </div>
-          </div>
-        </div>
-        {{- end}}
-      </div>
-    </div>
-  </section>
-
   <section class="sec" id="privacy" aria-labelledby="privacy-h">
     <div class="wrap">
       <header class="sec__head reveal">
