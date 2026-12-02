@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">limitly favicon</title>
+  <rect x="0" y="0" width="256" height="256" rx="52" fill="#191919"/>
+  <g id="symbol" transform="translate(35.8,35.8) scale(0.72)">
+    <path fill="#EAECF0" d="M 16 16 H 80 V 160 H 176 L 96 240 H 16 Z"/>
+    <path fill="#D97757" d="M 208 160 H 240 V 176.5 H 191.5 Z"/>
+    <path fill="#10A37F" d="M 192 176 H 240 V 192.5 H 175.5 Z"/>
+    <path fill="#60A5FA" d="M 176 192 H 240 V 208.5 H 159.5 Z"/>
+    <path fill="#FACC15" d="M 160 208 H 240 V 224.5 H 143.5 Z"/>
+    <path fill="#F0489E" d="M 144 224 H 240 V 240 H 128 Z"/>
+  </g>
+</svg>

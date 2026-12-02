@@ -19,6 +19,25 @@ const (
 	hitUpdate
 )
 
+// String names a kind for the demo frames of the website.
+func (k hitKind) String() string {
+	switch k {
+	case hitTab:
+		return "tab"
+	case hitRefresh:
+		return "refresh"
+	case hitRange:
+		return "range"
+	case hitDisplay:
+		return "display"
+	case hitRow:
+		return "row"
+	case hitUpdate:
+		return "update"
+	}
+	return "unknown"
+}
+
 // hit is a clickable single-row region. x1 is exclusive.
 type hit struct {
 	x0, x1, y int
@@ -33,6 +52,15 @@ func hitAt(hs []hit, x, y int) (hit, bool) {
 		}
 	}
 	return hit{}, false
+}
+
+// settingsPathLabel is where the footer of Settings says the settings live. The demo fixes it,
+// so a frame does not depend on the computer that drew it.
+func (m *model) settingsPathLabel() string {
+	if m.cfgLabel != "" {
+		return m.cfgLabel
+	}
+	return shortPath(config.Path())
 }
 
 // screen renders the whole frame (exactly m.h lines, none wider than m.w) and
@@ -274,7 +302,7 @@ func (m *model) footer(w int) string {
 		right = bold("↻ restart to use " + m.upd.installed)
 	case m.tab == tabSettings:
 		// where the settings file lives (the "saved automatically" note is in the General title)
-		right = dim("saved in " + shortPath(config.Path()))
+		right = dim("saved in " + m.settingsPathLabel())
 	}
 	// the hints win the room; the right-hand path only appears if it fits beside all of them
 	all := ""

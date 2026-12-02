@@ -206,7 +206,7 @@ func (m *model) forecastRows(id string, snap usage.Snapshot, pc config.ProviderC
 
 func (m *model) forecastMeterRows(id string, vis []usage.Meter, lw, bw, inner int) []string {
 	const pctW = 5
-	clock := func(t time.Time) string { return absTime(t, m.now) }
+	clock := func(t time.Time) string { return absTime(t, m.now, m.location()) }
 
 	var rows []string
 	for i, mt := range vis {

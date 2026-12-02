@@ -23,6 +23,14 @@ func (demoProvider) Fetch(context.Context, string) (usage.Snapshot, error) {
 // demoModel builds a model filled with made-up numbers: used for screenshots
 // and `limitly render --demo`, so no real account data ends up in public.
 func demoModel(version string, cfg *config.Config) *model {
+	m := demoModelAt(version, cfg, time.Now())
+	m.fillDemo(m.now)
+	return m
+}
+
+// demoModelAt is demoModel with the clock given and without the recorded data (fillDemo), so a
+// caller can set the time zone and the history range first.
+func demoModelAt(version string, cfg *config.Config, now time.Time) *model {
 	paths := map[string]string{
 		"claude":  `~\.local\bin\claude.exe`,
 		"codex":   `~\AppData\Local\Programs\OpenAI\Codex\bin\codex.exe`,
@@ -35,7 +43,6 @@ func demoModel(version string, cfg *config.Config) *model {
 		dets = append(dets, engine.Detected{Provider: demoProvider{p}, Bin: paths[p.ID()], Found: true})
 	}
 	m := newModel(version, cfg, dets)
-	now := time.Now()
 	m.now = now
 	in := func(d time.Duration) *time.Time { t := now.Add(d); return &t }
 
@@ -71,25 +78,67 @@ func demoModel(version string, cfg *config.Config) *model {
 
 // RenderDemo draws one frame of the panel with synthetic data.
 func RenderDemo(version string, w, h int, tabName, rangeLabel string, color bool) string {
-	cfg := config.Default()
-	m := demoModel(version, cfg)
-	for i, r := range histRanges {
-		if r.label == rangeLabel {
-			m.hrange = i
-		}
-	}
-	m.fillDemo(m.now)
-	m.w, m.h = w, h
-	if t, ok := tabByName(tabName); ok {
-		m.tab = t
-	}
-	m.clamp()
-	lines, _ := m.screen()
+	lines, _ := DemoFrame(DemoOptions{Version: version, W: w, H: h, Tab: tabName, Range: rangeLabel})
 	out := joinLines(lines)
 	if !color {
 		out = ansi.Strip(out)
 	}
 	return strings.TrimRight(out, "\n")
+}
+
+// DemoOptions describes one frame of the demo panel (made-up data, never real accounts).
+type DemoOptions struct {
+	Version    string         // shown in the header; empty shows nothing
+	W, H       int            // the size of the window in cells
+	Tab        string         // usage, tokens, history or settings
+	Range      string         // History range: 24h, 7d, 30d or 90d (default 7d)
+	Now        time.Time      // the clock of the frame; zero means the current time
+	Remaining  bool           // show what is left instead of what is used
+	Loc        *time.Location // the zone of every clock time; nil means the computer's own
+	ConfigPath string         // the settings path the Settings footer shows; empty means the real one
+}
+
+// DemoRegion is a clickable region of a demo frame, in cells: row Y, columns X0 up to X1
+// (exclusive). Kind is tab, range, display, refresh, row or update; Arg is the tab or range index.
+type DemoRegion struct {
+	X0, X1, Y int
+	Kind      string
+	Arg       int
+}
+
+// DemoFrame draws one frame of the demo panel as ANSI lines (exactly H lines) and says where
+// the clickable regions are. With the same options it gives the same frame, which is what lets
+// the website keep its frames in the repository and test that they are up to date.
+func DemoFrame(o DemoOptions) ([]string, []DemoRegion) {
+	cfg := config.Default()
+	if o.Remaining {
+		cfg.Display = config.DisplayRemaining
+	}
+	now := o.Now
+	if now.IsZero() {
+		now = time.Now()
+	}
+	m := demoModelAt(o.Version, cfg, now)
+	m.loc = o.Loc
+	m.cfgLabel = o.ConfigPath
+	m.updNote = "up to date"
+	for i, r := range histRanges {
+		if r.label == o.Range {
+			m.hrange = i
+		}
+	}
+	m.fillDemo(now)
+	m.w, m.h = o.W, o.H
+	if t, ok := tabByName(o.Tab); ok {
+		m.tab = t
+	}
+	m.clamp()
+	lines, hits := m.screen()
+	regions := make([]DemoRegion, 0, len(hits))
+	for _, h := range hits {
+		regions = append(regions, DemoRegion{X0: h.x0, X1: h.x1, Y: h.y, Kind: h.kind.String(), Arg: h.arg})
+	}
+	return lines, regions
 }
 
 // fillDemo gives the Tokens and History tabs made-up recorded data, built the same way the

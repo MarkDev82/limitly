@@ -1,0 +1,32 @@
+<pre class="frame frame-lg" data-cols="90" data-rows="32" data-regions="[{&#34;x0&#34;:13,&#34;x1&#34;:20,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:21,&#34;x1&#34;:29,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:30,&#34;x1&#34;:39,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:40,&#34;x1&#34;:50,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:70,&#34;x1&#34;:76,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:78,&#34;x1&#34;:87,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:3,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:4,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:5,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:6,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:4},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:7,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:5},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:10,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:8},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:12,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:10},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:15,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:13},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:16,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:14},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:17,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:15},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:18,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:16},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:20,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:18},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:23,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:21},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:24,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:22},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:25,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:23},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:26,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:24},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:27,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:25},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:28,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:26},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:29,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:27}]"> <span class="b"><span class="g">◐</span></span> <span class="b">limitly</span>   <span class="k-soft"> Usage </span> <span class="k-soft"> Tokens </span> <span class="k-soft"> History </span> <span class="b rv"> Settings </span>                    <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span> refresh</span>
+<span class="k-dim">──────────────────────────────────────────────────────────────────────────────────────────</span>
+ <span class="b">General</span>  <span class="k-dim">changes are saved automatically</span> <span class="k-line">─────────────────────────</span>
+ <span class="b k-hi bg-sel">▸</span><span class="bg-sel">  </span><span class="b k-hi bg-sel">Refresh every</span><span class="bg-sel">                                         </span><span class="k-dim bg-sel">‹ </span><span class="b k-hi bg-sel">3 min</span><span class="k-dim bg-sel"> ›</span>
+    Show values as                                         <span class="k-dim">‹ </span><span class="b">used</span><span class="k-dim"> ›</span>
+    Reset time                                         <span class="k-dim">‹ </span><span class="b">relative</span><span class="k-dim"> ›</span>
+    Show the “updated” caption                                  <span class="b">[✓]</span>
+    Show tools that aren&#39;t installed                            <span class="k-dim">[ ]</span>
+
+ <span class="b">Updates</span>  <span class="k-dim">limitly </span> <span class="k-line">────────────────────────────────────────────────</span>
+    Install updates                                   <span class="k-dim">‹ </span><span class="b">automatic</span><span class="k-dim"> ›</span>
+     <span class="k-dim">up to date</span>
+    <span class="b">Check for updates now</span>                                         <span class="k-dim"><span class="g">↵</span></span>
+
+ <span class="b">Data</span>  <span class="k-dim">kept on this computer</span> <span class="k-line">──────────────────────────────────────</span>
+    Record usage history                                        <span class="b">[✓]</span>
+    Count tokens from local logs                                <span class="b">[✓]</span>
+    Keep history for                                     <span class="k-dim">‹ </span><span class="b">1 year</span><span class="k-dim"> ›</span>
+    <span class="b">Rebuild token statistics</span>                                      <span class="k-dim"><span class="g">↵</span></span>
+     <span class="k-dim">recounts from the logs that still exist; hours whose logs are…</span>
+    <span class="b">Forget recorded data</span>                                          <span class="k-dim"><span class="g">↵</span></span>
+
+ <span class="b a-claude">Claude Code</span>  <span class="k-dim">~\.local\bin\claude.exe</span> <span class="k-line">─────────────────────────────</span>
+    Show on the dashboard                                       <span class="b">[✓]</span>
+    Plan badge                                                  <span class="b">[✓]</span>
+    Reset timers                                                <span class="b">[✓]</span>
+    Count tokens                                                <span class="b">[✓]</span>
+    Meter: Session (5h)                                         <span class="b">[✓]</span>
+    Meter: Weekly                                               <span class="b">[✓]</span>
+    Meter: Weekly · Opus                                        <span class="b">[✓]</span>
+
+ <span class="k-soft">↑↓</span> <span class="k-dim">select  ·  </span><span class="k-soft">space</span> <span class="k-dim">toggle  ·  </span><span class="k-soft">←→</span> <span class="k-dim">change  ·  </span><span class="k-soft">tab</span> <span class="k-dim">tabs  ·  </span><span class="k-soft">r</span> <span class="k-dim">refresh  ·  </span><span class="k-soft">q</span> <span class="k-dim">quit</span></pre>

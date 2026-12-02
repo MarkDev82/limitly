@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{txt "meta.title"}}</title>
+<meta name="description" content="{{txt "meta.description"}}">
+<meta name="theme-color" content="#161616">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="{{.URL}}">
+{{- range .Alternates}}
+<link rel="alternate" hreflang="{{.Lang}}" href="{{.URL}}">
+{{- end}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="limitly">
+<meta property="og:title" content="{{txt "meta.title"}}">
+<meta property="og:description" content="{{txt "meta.description"}}">
+<meta property="og:url" content="{{.URL}}">
+<meta property="og:image" content="{{.OGImage}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{txt "og.alt"}}">
+<meta property="og:locale" content="{{.Locale}}">
+<meta property="og:locale:alternate" content="{{.AltLocale}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{txt "meta.title"}}">
+<meta name="twitter:description" content="{{txt "meta.description"}}">
+<meta name="twitter:image" content="{{.OGImage}}">
+<script type="application/ld+json">{{.JSONLD}}</script>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">{{txt "skip"}}</a>
+<header class="top">
+  {{template "strip"}}
+  <div class="wrap top__in">
+    <a class="brand" href="{{.Path}}" aria-label="limitly">{{logo}}</a>
+    <nav class="nav" aria-label="{{txt "nav.label"}}">
+      {{- range .Nav}}
+      <a class="nav__sec" href="#{{.ID}}">{{.Label}}</a>
+      {{- end}}
+      <a class="nav__lang" href="{{.Other.Path}}" hreflang="{{.Other.Code}}" lang="{{.Other.Code}}" aria-label="{{txt "lang.label"}}">{{txt "lang.short"}}</a>
+      <a class="nav__gh" href="https://github.com/MarkDev82/limitly">{{txt "nav.github"}}</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" aria-labelledby="top-h1">
+    <p class="eyebrow"><span class="dots5" aria-hidden="true"><i class="s-claude"></i><i class="s-codex"></i><i class="s-agy"></i><i class="s-grok"></i><i class="s-copilot"></i></span>{{t "hero.eyebrow"}}</p>
+    <h1 id="top-h1"><span class="h1__big">{{t "hero.h1"}}<span class="caret" aria-hidden="true"></span></span><span class="h1__sub">{{t "hero.h1sub"}}</span></h1>
+    <p class="lead">{{t "hero.lead"}}</p>
+
+    <div class="install">
+      <p class="install__label">{{t "hero.install.label"}}</p>
+      <div class="install__box">
+        <code class="install__cmd" id="cmd-hero">{{.InstallCmd}}</code>
+        <button type="button" class="btn btn--copy" data-copy="#cmd-hero" data-done="{{txt "copied"}}" hidden>{{t "copy"}}</button>
+      </div>
+      <p class="install__note">{{t "hero.install.note"}} · <a href="#install">{{t "hero.install.other"}}</a></p>
+    </div>
+
+    <p class="cta">
+      <a class="btn btn--primary" href="https://github.com/MarkDev82/limitly/releases/latest">{{t "hero.cta.download"}}</a>
+      <a class="btn" href="https://github.com/MarkDev82/limitly">{{t "hero.cta.github"}}</a>
+    </p>
+    <ul class="trust">
+      <li>{{t "hero.trust.size"}}</li>
+      <li>{{t "hero.trust.telemetry"}}</li>
+      <li>{{t "hero.trust.credentials"}}</li>
+    </ul>
+
+    <div class="hero__term">
+      <div class="term" data-term role="group" aria-label="{{txt "term.label"}}"
+           data-l-tabs="{{txt "term.tabs"}}" data-l-ranges="{{txt "term.ranges"}}" data-l-display="{{txt "term.display"}}"
+           data-d-usage="{{txt "term.desc.usage"}}" data-d-tokens="{{txt "term.desc.tokens"}}" data-d-history="{{txt "term.desc.history"}}" data-d-settings="{{txt "term.desc.settings"}}">
+        <div class="term__bar">
+          <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term__title" aria-hidden="true">{{txt "term.title"}}</span>
+          <button type="button" class="term__pause" data-pause="{{txt "term.pause"}}" data-play="{{txt "term.play"}}" aria-pressed="false" hidden>{{txt "term.pause"}}</button>
+        </div>
+        <div class="term__body">
+          <div class="term__in">
+            <p class="term__prompt" aria-hidden="true"><span class="k-soft">PS C:\Users\you&gt;</span> <span data-typed>limitly</span></p>
+            <div class="term__frames" data-frames aria-hidden="true">{{.HeroFrames}}</div>
+            <div class="term__layer" data-layer></div>
+          </div>
+        </div>
+        <p class="sr-only" data-desc aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="providers" aria-labelledby="providers-h">
+    <div class="wrap">
+      <header class="sec__head reveal">
+        <p class="sec__label">{{num "providers"}} / {{txt "nav.providers"}}</p>
+        <h2 id="providers-h">{{t "providers.title"}}</h2>
+        <p class="sec__lead">{{t "providers.lead"}}</p>
+      </header>
+      <div class="grid grid--tools">
+        {{- range .Providers}}
+        <article class="fcard fcard--{{.ID}} reveal">
+          <h3 class="fcard__title">{{.Name}}</h3>
+          <span class="fcard__tag">{{.Tag}}</span>
+          <p class="meter">
+            <span class="meter__label">{{.Meter}}</span>
+            <span class="meter__bar" aria-hidden="true">{{bar .Pct 22}}</span>
+            <span class="meter__pct">{{.Pct}}%</span>
+          </p>
+          <p class="reads">{{txt "providers.reads"}}</p>
+          <code class="reads__cmd"><span class="a-{{.ID}}">{{.ReadsHead}}</span>{{.ReadsTail}}</code>
+          <p class="fcard__note">{{t .NoteKey}}</p>
+        </article>
+        {{- end}}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <header class="sec__head reveal">
+        <p class="sec__label">{{num "features"}} / {{txt "nav.features"}}</p>
+        <h2 id="features-h">{{t "features.title"}}</h2>
+        <p class="sec__lead">{{t "features.lead"}}</p>
+      </header>
+      <div class="grid grid--feat">
+        {{- range .Features}}
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">{{t (printf "feat.%s.title" .)}}</h3>
+          <div class="fcard__body"><p>{{t (printf "feat.%s.body" .)}}</p></div>
+        </article>
+        {{- end}}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="privacy" aria-labelledby="privacy-h">
+    <div class="wrap">
+      <header class="sec__head reveal">
+        <p class="sec__label">{{num "privacy"}} / {{txt "nav.privacy"}}</p>
+        <h2 id="privacy-h">{{t "privacy.title"}}</h2>
+        <p class="sec__lead">{{t "privacy.lead"}}</p>
+      </header>
+      <div class="grid grid--three">
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">{{txt "privacy.reads.title"}}</h3><div class="fcard__body"><p>{{t "privacy.reads.body"}}</p></div></article>
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">{{txt "privacy.keeps.title"}}</h3><div class="fcard__body"><p>{{t "privacy.keeps.body"}}</p></div></article>
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">{{txt "privacy.sends.title"}}</h3><div class="fcard__body"><p>{{t "privacy.sends.body"}}</p></div></article>
+      </div>
+      <div class="grid grid--two grid--after">
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">{{txt "privacy.updates.title"}}</h3><div class="fcard__body"><p>{{t "privacy.updates.body"}}</p></div></article>
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">{{txt "privacy.site.title"}}</h3><div class="fcard__body"><p>{{t "privacy.site.body"}}</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="install" aria-labelledby="install-h">
+    <div class="wrap">
+      <header class="sec__head reveal">
+        <p class="sec__label">{{num "install"}} / {{txt "nav.install"}}</p>
+        <h2 id="install-h">{{t "install.title"}}</h2>
+        <p class="sec__lead">{{t "install.lead"}}</p>
+      </header>
+
+      <div class="tabs" data-tabs data-label="{{txt "install.tabs"}}">
+        <div class="tabs__panel" id="install-windows" data-tab-label="{{txt "install.tab.windows"}}">
+          <h3 class="tabs__h">{{t "install.tab.windows"}}</h3>
+          <div class="install">
+            <div class="install__box">
+              <code class="install__cmd" id="cmd-windows">{{.InstallCmd}}</code>
+              <button type="button" class="btn btn--copy" data-copy="#cmd-windows" data-done="{{txt "copied"}}" hidden>{{t "copy"}}</button>
+            </div>
+          </div>
+          <p class="panel__note">{{t "install.windows.note"}}</p>
+        </div>
+        <div class="tabs__panel" id="install-go" data-tab-label="{{txt "install.tab.go"}}">
+          <h3 class="tabs__h">{{t "install.tab.go"}}</h3>
+          <div class="install">
+            <div class="install__box">
+              <code class="install__cmd" id="cmd-go">{{.GoCmd}}</code>
+              <button type="button" class="btn btn--copy" data-copy="#cmd-go" data-done="{{txt "copied"}}" hidden>{{t "copy"}}</button>
+            </div>
+          </div>
+          <p class="panel__note">{{t "install.go.note"}}</p>
+        </div>
+        <div class="tabs__panel" id="install-manual" data-tab-label="{{txt "install.tab.manual"}}">
+          <h3 class="tabs__h">{{t "install.tab.manual"}}</h3>
+          <p class="panel__note">{{t "install.manual.note"}}</p>
+        </div>
+      </div>
+      <p class="panel__note">{{t "install.platforms"}}</p>
+
+      <div class="grid grid--two grid--after">
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">{{txt "install.update.title"}}</h3>
+          <div class="fcard__body"><p>{{t "install.update.body"}}</p></div>
+        </article>
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">{{txt "install.uninstall.title"}}</h3>
+          <div class="fcard__body">
+            <p>{{t "install.uninstall.body"}}</p>
+            <div class="install__box">
+              <code class="install__cmd" id="cmd-uninstall">{{.UninstallCmd}}</code>
+              <button type="button" class="btn btn--copy" data-copy="#cmd-uninstall" data-done="{{txt "copied"}}" hidden>{{t "copy"}}</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="keys" aria-labelledby="keys-h">
+    <div class="wrap">
+      <header class="sec__head reveal">
+        <p class="sec__label">{{num "keys"}} / {{txt "nav.keys"}}</p>
+        <h2 id="keys-h">{{t "keys.title"}}</h2>
+        <p class="sec__lead">{{t "keys.lead"}}</p>
+      </header>
+      <div class="grid grid--two">
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">{{txt "keys.keys"}}</h3>
+          <dl class="kv">
+            {{- range .Keys}}
+            <div><dt>{{.Keys}}</dt><dd>{{t .Key}}</dd></div>
+            {{- end}}
+          </dl>
+        </article>
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">{{txt "keys.cmds"}}</h3>
+          <dl class="kv">
+            {{- range .Cmds}}
+            <div><dt><code>{{.Cmd}}</code></dt><dd>{{t .Key}}</dd></div>
+            {{- end}}
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq" aria-labelledby="faq-h">
+    <div class="wrap wrap--narrow">
+      <header class="sec__head reveal">
+        <p class="sec__label">{{num "faq"}} / {{txt "nav.faq"}}</p>
+        <h2 id="faq-h">{{t "faq.title"}}</h2>
+      </header>
+      <div class="faq">
+        {{- range .FAQ}}
+        <details class="reveal">
+          <summary>{{t (printf "faq.q%d" .)}}</summary>
+          <p>{{t (printf "faq.a%d" .)}}</p>
+        </details>
+        {{- end}}
+      </div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="cta-h">
+    <div class="wrap">
+      <h2 id="cta-h">{{t "cta.title"}}</h2>
+      <div class="install">
+        <div class="install__box">
+          <code class="install__cmd" id="cmd-cta">{{.InstallCmd}}</code>
+          <button type="button" class="btn btn--copy" data-copy="#cmd-cta" data-done="{{txt "copied"}}" hidden>{{t "copy"}}</button>
+        </div>
+        <p class="install__note">{{t "hero.install.note"}}</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  {{template "strip"}}
+  <div class="wrap foot__in">
+    <p>{{txt "foot.tag"}}</p>
+    <nav aria-label="{{txt "foot.license"}}">
+      <a href="https://github.com/MarkDev82/limitly">{{txt "foot.github"}}</a>
+      <a href="https://github.com/MarkDev82/limitly/releases">{{txt "foot.releases"}}</a>
+      <a href="https://github.com/MarkDev82/limitly/issues">{{txt "foot.issues"}}</a>
+      <a href="https://github.com/MarkDev82/limitly/blob/main/LICENSE">{{txt "foot.license"}}</a>
+    </nav>
+    <p class="foot__lic">{{t "foot.licence.text"}}</p>
+  </div>
+</footer>
+</body>
+</html>
+{{define "strip"}}<div class="strip" aria-hidden="true"><i class="s-claude"></i><i class="s-codex"></i><i class="s-agy"></i><i class="s-grok"></i><i class="s-copilot"></i></div>{{end}}

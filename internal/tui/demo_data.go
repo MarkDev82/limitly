@@ -48,12 +48,13 @@ func (d *demoStore) Read(provider, meter string, from, to time.Time) ([]history.
 }
 
 func (d *demoStore) First(provider string) time.Time {
+	var first time.Time // the earliest over all meters: the answer must not depend on the map order
 	for _, ms := range d.samples[provider] {
-		if len(ms) > 0 {
-			return ms[0].T
+		if len(ms) > 0 && (first.IsZero() || ms[0].T.Before(first)) {
+			first = ms[0].T
 		}
 	}
-	return time.Time{}
+	return first
 }
 
 func (d *demoStore) Hours(provider string, from, to time.Time) []tokens.HourBucket {
@@ -182,8 +183,8 @@ func demoHours(id string, now time.Time, loc *time.Location) []tokens.HourBucket
 			w = 0.3
 		}
 		w *= 0.3 + 1.4*hash01(seed, int(h), 5)
-		if hash01(seed, int(h/24), 6) < 0.12 {
-			w = 0 // a day off
+		if cur-h > 36 && hash01(seed, int(h/24), 6) < 0.12 {
+			w = 0 // a day off (never in the last day and a half, so today always has something to show)
 		}
 		if w == 0 {
 			continue

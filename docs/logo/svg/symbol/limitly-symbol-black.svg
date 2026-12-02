@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">limitly symbol (one-colour black)</title>
+  <g id="symbol" fill="#000000">
+    <path d="M 24 24 H 84 V 177 H 179 L 124 232 H 24 Z"/>
+    <path d="M 207 177 H 232 V 232 H 152 Z"/>
+  </g>
+</svg>
