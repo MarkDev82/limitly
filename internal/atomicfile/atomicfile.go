@@ -84,3 +84,7 @@ func rename(from, to string) error {
 		}
 	}
 }
+
+// Rename is os.Rename that rides out the brief sharing errors Windows reports while an
+// antivirus or another process holds a file.
+func Rename(from, to string) error { return rename(from, to) }

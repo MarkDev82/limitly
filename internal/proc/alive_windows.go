@@ -4,7 +4,8 @@ package proc
 
 import "golang.org/x/sys/windows"
 
-func alive(pid int) bool {
+// Alive reports whether pid is a running process.
+func Alive(pid int) bool {
 	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, uint32(pid))
 	if err != nil {
 		return false // gone

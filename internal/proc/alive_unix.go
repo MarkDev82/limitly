@@ -9,9 +9,9 @@ import (
 	"syscall"
 )
 
-// alive reports whether pid is a running process. A zombie (killed but not yet
+// Alive reports whether pid is a running process. A zombie (killed but not yet
 // reaped by init) counts as dead.
-func alive(pid int) bool {
+func Alive(pid int) bool {
 	if syscall.Kill(pid, 0) != nil {
 		return false
 	}
