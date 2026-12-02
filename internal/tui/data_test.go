@@ -115,3 +115,34 @@ func TestRecordToggleAndNoStoreByDefaultInTests(t *testing.T) {
 		t.Fatal("the toggle did not switch recording off")
 	}
 }
+
+func TestTokenSettingsRows(t *testing.T) {
+	m := fixture(t)
+	rowNamed(t, m, "Count tokens from local logs").act(0)
+	if m.cfg.TrackTokens {
+		t.Fatal("the master switch did not turn counting off")
+	}
+	// one switch per tool, inside its own section
+	n := 0
+	for _, r := range m.settingsRows() {
+		if r.label == "Count tokens" {
+			n++
+		}
+	}
+	if n != len(m.dets) {
+		t.Fatalf("%d per-tool switches for %d tools", n, len(m.dets))
+	}
+	for _, r := range m.settingsRows() {
+		if r.label == "Count tokens" {
+			r.act(-1)
+			break
+		}
+	}
+	if m.cfg.Provider("claude").Tokens {
+		t.Fatal("the tool's switch did not turn counting off")
+	}
+	rowNamed(t, m, "Rebuild token statistics").act(0) // no index in tests: must not crash
+	if !m.tokDirty {
+		t.Fatal("a rebuild must ask for a new pass")
+	}
+}

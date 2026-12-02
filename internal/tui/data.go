@@ -47,6 +47,7 @@ func (m *model) dataRows() []row {
 	cur := m.cfg.HistoryDays
 	rows := []row{
 		m.toggleRow("Record usage history", m.cfg.RecordHistory, func(c *config.Config, v bool) { c.RecordHistory = v }, nil),
+		m.toggleRow("Count tokens from local logs", m.cfg.TrackTokens, func(c *config.Config, v bool) { c.TrackTokens = v }, func(bool) { m.tokDirty = true }),
 		{kind: rowChoice, label: "Keep history for", value: historyLabel(cur), act: func(dir int) tea.Cmd {
 			target := cycle(config.HistoryChoices, cur, dir)
 			m.change(func(c *config.Config) { c.HistoryDays = target })
@@ -57,6 +58,19 @@ func (m *model) dataRows() []row {
 	if m.forgetArmed() {
 		label += " — press again"
 	}
+	rows = append(rows,
+		row{kind: rowAction, label: "Rebuild token statistics", act: func(int) tea.Cmd {
+			if m.tix != nil {
+				for _, d := range m.dets {
+					m.tix.Rebuild(d.Provider.ID())
+				}
+			}
+			m.tokDirty = true
+			m.setToast("Recounting tokens from the logs that still exist")
+			return nil
+		}},
+		row{kind: rowNote, label: "recounts from the logs that still exist; hours whose logs are gone keep their numbers"},
+	)
 	rows = append(rows, row{kind: rowAction, label: label, act: func(int) tea.Cmd {
 		if !m.forgetArmed() {
 			m.forgetAt = m.now

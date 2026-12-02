@@ -97,6 +97,7 @@ func runDoctor() int {
 	if cfg, err := config.Load(); err == nil || cfg != nil {
 		doctorUpdate(cfg)
 		doctorData(cfg)
+		doctorTokens(cfg)
 	}
 	fmt.Println()
 	ctx, cancel := fetchContext()

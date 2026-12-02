@@ -178,6 +178,8 @@ func (m *model) settingsRows() []row {
 				func(c *config.Config, v bool) { p := c.Provider(id); p.ShowPlan = v; c.SetProvider(id, p) }, nil),
 			m.toggleRow("Reset timers", pc.ShowReset,
 				func(c *config.Config, v bool) { p := c.Provider(id); p.ShowReset = v; c.SetProvider(id, p) }, nil),
+			m.toggleRow("Count tokens", pc.Tokens,
+				func(c *config.Config, v bool) { p := c.Provider(id); p.Tokens = v; c.SetProvider(id, p) }, func(bool) { m.tokDirty = true }),
 		)
 		if s, ok := m.snaps[id]; ok && s.HasData() {
 			for _, mt := range s.Meters {

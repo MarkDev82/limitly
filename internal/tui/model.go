@@ -17,6 +17,7 @@ import (
 	"github.com/MarkDev82/limitly/internal/forecast"
 	"github.com/MarkDev82/limitly/internal/history"
 	"github.com/MarkDev82/limitly/internal/provider"
+	"github.com/MarkDev82/limitly/internal/tokens"
 	"github.com/MarkDev82/limitly/internal/update"
 	"github.com/MarkDev82/limitly/internal/usage"
 )
@@ -100,7 +101,9 @@ type model struct {
 	// hist records every reading (nil in tests that must not touch the disk).
 	hist        *history.Store
 	nextCompact time.Time
-	forgetAt    time.Time // when "Forget recorded data" was armed
+	forgetAt    time.Time     // when "Forget recorded data" was armed
+	tix         *tokens.Index // nil in tests that must not read the tools' logs
+	tokDirty    bool
 
 	// forecasts of the Tokens tab: computed off the UI goroutine, kept per provider and meter.
 	forecast   map[string]map[string]forecast.Result
@@ -119,6 +122,7 @@ func New(version string, cfg *config.Config) tea.Model {
 	m.loadCache()
 	m.up = realUpdater{update.New(version)}
 	m.hist = history.Open()
+	m.tix = tokens.Open(tokens.Sources()...)
 	m.nextCompact = time.Now().Add(30 * time.Second)
 	m.upd.nextCheck = time.Now().Add(8 * time.Second)
 	return m
