@@ -144,7 +144,7 @@
     async function load(size, view) {
       const key = size + '/' + view;
       if (cache.has(key)) return cache.get(key);
-      const res = await fetch('/assets/frames/' + key + '.html');
+      const res = await fetch('/assets/frames/' + key + '.frame');
       if (!res.ok) throw new Error(key + ': ' + res.status);
       const html = await res.text();
       cache.set(key, html);

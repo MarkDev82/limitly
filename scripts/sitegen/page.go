@@ -141,7 +141,7 @@ type pageData struct {
 func framesHTML(frames map[string][]byte, view string) (template.HTML, error) {
 	var b strings.Builder
 	for _, sc := range sizeClasses {
-		f, ok := frames["assets/frames/"+sc.name+"/"+view+".html"]
+		f, ok := frames["assets/frames/"+sc.name+"/"+view+".frame"]
 		if !ok {
 			return "", fmt.Errorf("no frame %s/%s", sc.name, view)
 		}
@@ -259,7 +259,7 @@ func buildPages(siteURL string, frames map[string][]byte) (map[string][]byte, er
 				return stripTags(v), nil
 			},
 			"frame": func(view, size string) (template.HTML, error) {
-				b, ok := frames["assets/frames/"+size+"/"+view+".html"]
+				b, ok := frames["assets/frames/"+size+"/"+view+".frame"]
 				if !ok {
 					return "", fmt.Errorf("no frame %s/%s", size, view)
 				}

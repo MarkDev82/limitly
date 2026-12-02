@@ -27,7 +27,7 @@ func writeImagePages(dir, siteDir string, frames map[string][]byte) error {
 		if err != nil {
 			return err
 		}
-		usage, ok := frames["assets/frames/lg/usage.html"]
+		usage, ok := frames["assets/frames/lg/usage.frame"]
 		if !ok {
 			return fmt.Errorf("no frame lg/usage")
 		}

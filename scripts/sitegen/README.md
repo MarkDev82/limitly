@@ -10,7 +10,7 @@ go run ./scripts/sitegen -check   fail if site/ is out of date (the tests do the
 
 ## What is generated
 
-- `site/assets/frames/{lg,md,sm}/<view>.html`: the panel drawn by the real code (`tui.DemoFrame`) with
+- `site/assets/frames/{lg,md,sm}/<view>.frame` (not .html: the host would redirect .html files to a clean URL): the panel drawn by the real code (`tui.DemoFrame`) with
   made-up data, at 90, 64 and 44 columns, as `<pre>` fragments with CSS classes (never `style=""`,
   the site's Content-Security-Policy forbids it) and the clickable regions of the app as `data-regions`.
 

@@ -141,7 +141,7 @@ func renderFrames() (map[string][]byte, error) {
 			if err != nil {
 				return nil, err
 			}
-			files["assets/frames/"+sc.name+"/"+v.name+".html"] = b
+			files["assets/frames/"+sc.name+"/"+v.name+".frame"] = b
 		}
 	}
 	return files, nil
