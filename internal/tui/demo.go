@@ -121,6 +121,7 @@ func DemoFrame(o DemoOptions) ([]string, []DemoRegion) {
 	m := demoModelAt(o.Version, cfg, now)
 	m.loc = o.Loc
 	m.cfgLabel = o.ConfigPath
+	m.updNote = "up to date"
 	for i, r := range histRanges {
 		if r.label == o.Range {
 			m.hrange = i

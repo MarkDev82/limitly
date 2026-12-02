@@ -116,6 +116,7 @@ type model struct {
 	tokFirstAt  time.Time
 	loc         *time.Location // nil: the computer's own zone (tests inject one)
 	cfgLabel    string         // the settings path shown in the Settings footer; empty: the real one (the demo fixes it)
+	updNote     string         // the line under "Install updates" instead of the real one (the demo: a made-up copy is up to date)
 
 	// forecasts of the Tokens tab: computed off the UI goroutine, kept per provider and meter.
 	forecast   map[string]map[string]forecast.Result

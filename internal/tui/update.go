@@ -185,6 +185,8 @@ func (m *model) updateNow() tea.Cmd {
 // updateNote is the line under the "Install updates" setting.
 func (m *model) updateNote() string {
 	switch {
+	case m.updNote != "":
+		return m.updNote
 	case m.upd.installed != "":
 		return "installed " + m.upd.installed + " — restart to use it"
 	case m.upd.installing:
