@@ -27,12 +27,12 @@ func Run(version string, cfg *config.Config, note string) error {
 
 // Render draws one frame of the panel from the cached data, without starting
 // the program: used by `limitly render` for screenshots and by tests.
-func Render(version string, cfg *config.Config, w, h int, settings bool, color bool) string {
+func Render(version string, cfg *config.Config, w, h int, tabName string, color bool) string {
 	m := New(version, cfg).(*model)
 	m.w, m.h = w, h
 	m.now = time.Now()
-	if settings {
-		m.tab = tabSettings
+	if t, ok := tabByName(tabName); ok {
+		m.tab = t
 	}
 	m.clamp()
 	lines, _ := m.screen()

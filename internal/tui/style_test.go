@@ -235,7 +235,7 @@ func TestProviderColoursDoAppear(t *testing.T) {
 		allowed[hexRGB(h)] = true
 	}
 	names := map[string]bool{"Claude Code": true, "Codex": true, "Antigravity": true}
-	for _, tabNow := range []tab{tabUsage, tabSettings} {
+	for _, tabNow := range allTabs {
 		m.tab = tabNow
 		for _, line := range strings.Split(rawFrame(m), "\n") {
 			for _, seg := range accentSegments(line, allowed) {
@@ -260,7 +260,7 @@ func TestRealProvidersAreTheOnlyColours(t *testing.T) {
 	if len(allowed) != 5 {
 		t.Fatalf("expected five distinct provider colours, got %d", len(allowed))
 	}
-	for _, tabNow := range []tab{tabUsage, tabSettings} {
+	for _, tabNow := range allTabs {
 		m.tab = tabNow
 		m.w, m.h = 200, 60
 		m.clamp()
@@ -273,6 +273,9 @@ func TestRealProvidersAreTheOnlyColours(t *testing.T) {
 				t.Errorf("tab %d: colour %v is neither grey nor a provider accent", tabNow, c)
 			}
 		}
+		if tabNow == tabTokens || tabNow == tabHistory {
+			continue // placeholders until B2 and B5 give them provider cards
+		}
 		for id := range allowed {
 			if found[id] == 0 {
 				t.Errorf("tab %d: a provider colour %v never appears", tabNow, id)
@@ -283,7 +286,7 @@ func TestRealProvidersAreTheOnlyColours(t *testing.T) {
 
 func TestNoHealthDotAndNoPurple(t *testing.T) {
 	m := fixture(t)
-	for _, tabNow := range []tab{tabUsage, tabSettings} {
+	for _, tabNow := range allTabs {
 		m.tab = tabNow
 		out := ansi.Strip(rawFrame(m))
 		if strings.ContainsAny(out, "●○") {

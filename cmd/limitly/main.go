@@ -42,7 +42,7 @@ Usage:
   limitly update          install the newest release (--check: only look; --version vX.Y.Z: a given one)
   limitly doctor          show what was detected and how long each source takes
   limitly config          print the path of the settings file
-  limitly render --demo   draw one frame with sample data (add: 100x30, settings, --color)
+  limitly render --demo   draw one frame with sample data (add: 100x30, usage|tokens|history|settings, --color)
   limitly --version       print the version
 
 Keys inside the panel:

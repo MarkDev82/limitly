@@ -75,21 +75,41 @@ func (m *model) usageContent(w int) []string {
 	return out[:len(out)-1] // no trailing blank line: exact fits must not scroll
 }
 
-func (m *model) usageBody(w, bodyH int) []string {
-	content := m.usageContent(w)
+// scrollBody shows bodyH lines of a scrollable tab, with a scrollbar when the content overflows.
+func (m *model) scrollBody(t tab, w, bodyH int, build func(w int) []string) []string {
+	content := build(w)
 	if len(content) <= bodyH {
 		return slice(content, w, bodyH, 0)
 	}
-	content = m.usageContent(w - 1) // reserve a column for the scrollbar
-	off := min(max(m.scroll, 0), max(0, len(content)-bodyH))
+	content = build(w - 1) // reserve a column for the scrollbar
+	off := min(max(m.scrolls[t], 0), max(0, len(content)-bodyH))
 	return withScrollbar(slice(content, w-1, bodyH, off), w, len(content), off)
 }
 
-func (m *model) usageContentHeight() int {
-	if m.w < minW {
+func (m *model) usageBody(w, bodyH int) []string {
+	return m.scrollBody(tabUsage, w, bodyH, m.usageContent)
+}
+
+// contentBuilder returns the line builder of a scrollable tab (nil for Settings).
+func (m *model) contentBuilder(t tab) func(w int) []string {
+	switch t {
+	case tabUsage:
+		return m.usageContent
+	case tabTokens:
+		return m.tokensContent
+	case tabHistory:
+		return m.historyContent
+	}
+	return nil
+}
+
+// contentHeight is the number of lines tab t would draw (what its scroll offset is clamped to).
+func (m *model) contentHeight(t tab) int {
+	build := m.contentBuilder(t)
+	if build == nil || m.w < minW {
 		return 0
 	}
-	return len(m.usageContent(m.w - 1))
+	return len(build(m.w - 1))
 }
 
 func (m *model) emptyState(w int) []string {

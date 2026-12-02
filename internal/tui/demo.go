@@ -69,12 +69,12 @@ func demoModel(version string, cfg *config.Config) *model {
 }
 
 // RenderDemo draws one frame of the panel with synthetic data.
-func RenderDemo(version string, w, h int, settings, color bool) string {
+func RenderDemo(version string, w, h int, tabName string, color bool) string {
 	cfg := config.Default()
 	m := demoModel(version, cfg)
 	m.w, m.h = w, h
-	if settings {
-		m.tab = tabSettings
+	if t, ok := tabByName(tabName); ok {
+		m.tab = t
 	}
 	m.clamp()
 	lines, _ := m.screen()

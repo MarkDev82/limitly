@@ -120,11 +120,8 @@ func click(m *model, x, y int) {
 
 func TestFramesFitEverySize(t *testing.T) {
 	m := fixture(t)
-	for _, settings := range []bool{false, true} {
-		m.tab = tabUsage
-		if settings {
-			m.tab = tabSettings
-		}
+	for _, tb := range allTabs {
+		m.tab = tb
 		for w := 20; w <= 150; w += 7 {
 			for h := 4; h <= 44; h += 5 {
 				m.w, m.h = w, h
@@ -173,17 +170,17 @@ func TestDisplayRemainingAndKey(t *testing.T) {
 func TestTabsByKeyAndMouse(t *testing.T) {
 	m := fixture(t)
 	press(m, "tab")
-	if m.tab != tabSettings {
-		t.Fatal("tab key should open settings")
+	if m.tab != tabTokens {
+		t.Fatal("tab key should open Tokens")
 	}
-	press(m, "tab")
+	press(m, "shift+tab")
 	if m.tab != tabUsage {
-		t.Fatal("tab key should return to usage")
+		t.Fatal("shift+tab should go back to Usage")
 	}
 	_, hits := m.screen()
 	var settingsHit *hit
 	for i := range hits {
-		if hits[i].kind == hitTabSettings {
+		if hits[i].kind == hitTab && hits[i].arg == int(tabSettings) {
 			settingsHit = &hits[i]
 		}
 	}
@@ -196,7 +193,7 @@ func TestTabsByKeyAndMouse(t *testing.T) {
 	}
 	_, hits = m.screen()
 	for _, h := range hits {
-		if h.kind == hitTabUsage {
+		if h.kind == hitTab && h.arg == int(tabUsage) {
 			click(m, h.x0, h.y)
 		}
 	}
@@ -332,7 +329,7 @@ func TestScrollingSmallWindow(t *testing.T) {
 	m.clamp()
 	first := plain(m)
 	press(m, "down", "down", "down", "down")
-	if m.scroll == 0 {
+	if m.scrolls[tabUsage] == 0 {
 		t.Fatal("down should scroll")
 	}
 	if plain(m) == first {
@@ -344,7 +341,7 @@ func TestScrollingSmallWindow(t *testing.T) {
 		t.Errorf("end should reveal the last card:\n%s", last)
 	}
 	m.Update(tea.MouseWheelMsg(tea.Mouse{Button: tea.MouseWheelUp}))
-	if m.scroll >= 1<<19 {
+	if m.scrolls[tabUsage] >= 1<<19 {
 		t.Error("wheel up did not move")
 	}
 }

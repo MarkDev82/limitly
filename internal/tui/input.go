@@ -25,7 +25,9 @@ func (m *model) clamp() {
 		return
 	}
 	bodyH := m.h - 3
-	m.scroll = min(max(m.scroll, 0), max(0, m.usageContentHeight()-bodyH))
+	for _, t := range []tab{tabUsage, tabTokens, tabHistory} {
+		m.scrolls[t] = min(max(m.scrolls[t], 0), max(0, m.contentHeight(t)-bodyH))
+	}
 
 	rows := m.settingsRows()
 	m.sel = min(max(m.sel, 0), len(rows)-1)
@@ -74,10 +76,13 @@ func (m *model) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.flush()
 		return m, tea.Quit
 	case "tab":
-		m.setTab((m.tab + 1) % 2)
+		m.setTab((m.tab + 1) % numTabs)
 		return m, nil
 	case "shift+tab":
-		m.setTab((m.tab + 1) % 2)
+		m.setTab((m.tab + numTabs - 1) % numTabs)
+		return m, nil
+	case "1", "2", "3", "4":
+		m.setTab(tab(s[0] - '1'))
 		return m, nil
 	case "r", "f5":
 		return m, m.refreshAll()
@@ -125,35 +130,36 @@ func (m *model) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			if m.sel >= 0 && m.sel < len(rows) && rows[m.sel].kind != rowAction {
 				return m, m.activate(-1)
 			}
-			m.setTab(tabUsage)
+			m.setTab(tabHistory) // an action row: the arrow moves between tabs instead
 		case "right", "l":
 			// an arrow must never run an action (restore defaults, install...)
 			if rows := m.settingsRows(); m.sel >= 0 && m.sel < len(rows) && rows[m.sel].kind == rowAction {
 				return m, nil
 			}
 			return m, m.activate(+1)
-		case "1":
-			m.setTab(tabUsage)
 		}
 		return m, nil
 	}
 
 	bodyH := max(1, m.h-3)
+	sc := &m.scrolls[m.tab]
 	switch s {
 	case "up", "k":
-		m.scroll--
+		*sc--
 	case "down", "j":
-		m.scroll++
+		*sc++
 	case "pgup":
-		m.scroll -= bodyH - 1
+		*sc -= bodyH - 1
 	case "pgdown", "space", " ":
-		m.scroll += bodyH - 1
+		*sc += bodyH - 1
 	case "home", "g":
-		m.scroll = 0
+		*sc = 0
 	case "end", "G":
-		m.scroll = 1 << 20
-	case "right", "l", "2":
-		m.setTab(tabSettings)
+		*sc = 1 << 20
+	case "right", "l":
+		m.setTab((m.tab + 1) % numTabs)
+	case "left", "h":
+		m.setTab((m.tab + numTabs - 1) % numTabs)
 	}
 	m.clamp()
 	return m, nil
@@ -170,10 +176,8 @@ func (m *model) onClick(msg tea.MouseClickMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	switch h.kind {
-	case hitTabUsage:
-		m.setTab(tabUsage)
-	case hitTabSettings:
-		m.setTab(tabSettings)
+	case hitTab:
+		m.setTab(tab(h.arg))
 	case hitRefresh:
 		return m, m.refreshAll()
 	case hitDisplay:
@@ -200,7 +204,7 @@ func (m *model) onWheel(msg tea.MouseWheelMsg) (tea.Model, tea.Cmd) {
 	if m.tab == tabSettings {
 		m.sscroll += step
 	} else {
-		m.scroll += step
+		m.scrolls[m.tab] += step
 	}
 	m.clamp()
 	return m, nil

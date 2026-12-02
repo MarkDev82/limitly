@@ -11,8 +11,7 @@ import (
 type hitKind int
 
 const (
-	hitTabUsage hitKind = iota // must stay 0 and 1: used as tab index
-	hitTabSettings
+	hitTab hitKind = iota // arg = tab index
 	hitRefresh
 	hitDisplay
 	hitRow
@@ -49,14 +48,19 @@ func (m *model) screen() ([]string, []hit) {
 	head, hits := m.header(w)
 	bodyH := h - 3
 	var body []string
-	if m.tab == tabSettings {
+	switch m.tab {
+	case tabSettings:
 		var rowHits []hit
 		body, rowHits = m.settingsBody(w, bodyH)
 		for _, rh := range rowHits {
 			rh.y += 2
 			hits = append(hits, rh)
 		}
-	} else {
+	case tabTokens:
+		body = m.tokensBody(w, bodyH)
+	case tabHistory:
+		body = m.historyBody(w, bodyH)
+	default:
 		body = m.usageBody(w, bodyH)
 	}
 	lines := make([]string, 0, h)
@@ -86,23 +90,6 @@ type chip struct {
 
 func (m *model) header(w int) (string, []hit) {
 	var hits []hit
-	brand := bold("◐") + " " + bold("limitly")
-	if w < 46 {
-		brand = bold("◐")
-	}
-	line := " " + brand + "   "
-	x := 1 + width(brand) + 3
-	for i, name := range []string{"Usage", "Settings"} {
-		label := " " + name + " "
-		s := soft(label)
-		if int(m.tab) == i {
-			s = reverse(label) // the active tab is highlighted text, no colour
-		}
-		hits = append(hits, hit{x0: x, x1: x + width(label), y: 0, kind: hitKind(i)})
-		line += s + " "
-		x += width(label) + 1
-	}
-
 	mode := "used"
 	if m.cfg.Display == "remaining" {
 		mode = "left"
@@ -118,29 +105,74 @@ func (m *model) header(w int) (string, []hit) {
 	}
 	version := chip{dim(m.version), 0, false}
 
-	avail := w - x - 1
-	options := [][]chip{
-		{display, refresh, version},
-		{display, refresh},
-		{display, refreshShort},
-		{refreshShort},
+	// The header takes the first arrangement that fits. Dropping order: the version, the word
+	// "refresh", the brand's name, the tab names (full, short, numbers), "⇅ used" last of all.
+	// An update notice, when there is one, is tried (long form first) before each row's plain chips.
+	const (
+		labelsFull = iota
+		labelsShort
+		labelsNum
+	)
+	rows := []struct {
+		fullBrand bool
+		labels    int
+		chips     []chip
+		upd       bool // may carry the update notice in place of the version
+	}{
+		{true, labelsFull, []chip{display, refresh, version}, true},
+		{true, labelsFull, []chip{display, refresh}, true},
+		{true, labelsShort, []chip{display, refresh, version}, true},
+		{true, labelsShort, []chip{display, refresh}, true},
+		{true, labelsShort, []chip{display, refreshShort}, true},
+		{false, labelsShort, []chip{display, refreshShort}, true},
+		{false, labelsNum, []chip{display, refreshShort}, true},
+		{false, labelsNum, []chip{refreshShort}, true},
 	}
-	// an update notice goes first, trying its long form before its short ones
-	if forms := m.updateChipForms(); len(forms) > 0 {
-		var withUpd [][]chip
-		for _, shape := range [][]chip{{display, refresh}, {display, refreshShort}, {refreshShort}} {
+	forms := m.updateChipForms()
+	var brand string
+	var labels int
+	var pick []chip
+	for _, r := range rows {
+		b := bold("◐")
+		if r.fullBrand {
+			b = bold("◐") + " " + bold("limitly")
+		}
+		avail := w - (1 + width(b) + 3) - tabsWidth(r.labels) - 1
+		var opts [][]chip
+		if r.upd {
+			plain := r.chips
+			if len(plain) > 0 && plain[len(plain)-1].text == version.text {
+				plain = plain[:len(plain)-1]
+			}
 			for _, f := range forms {
-				withUpd = append(withUpd, append([]chip{f}, shape...))
+				opts = append(opts, append([]chip{f}, plain...))
 			}
 		}
-		options = append(withUpd, options...)
-	}
-	var pick []chip
-	for _, opt := range options {
-		if chipsWidth(opt) <= avail {
-			pick = opt
+		opts = append(opts, r.chips)
+		for _, o := range opts {
+			if chipsWidth(o) <= avail {
+				brand, labels, pick = b, r.labels, o
+				break
+			}
+		}
+		if pick != nil {
 			break
 		}
+	}
+	if pick == nil { // cannot happen at minW; keep something sensible anyway
+		brand, labels, pick = bold("◐"), labelsNum, []chip{refreshShort}
+	}
+	line := " " + brand + "   "
+	x := 1 + width(brand) + 3
+	for t := tab(0); t < numTabs; t++ {
+		label := tabLabel(t, labels)
+		s := soft(label)
+		if m.tab == t {
+			s = reverse(label) // the active tab is highlighted text, no colour
+		}
+		hits = append(hits, hit{x0: x, x1: x + width(label), y: 0, kind: hitTab, arg: int(t)})
+		line += s + " "
+		x += width(label) + 1
 	}
 	if len(pick) > 0 {
 		cx := w - 1 - chipsWidth(pick)
@@ -159,6 +191,26 @@ func (m *model) header(w int) (string, []hit) {
 		}
 	}
 	return line, hits
+}
+
+// tabLabel is the clickable text of tab t: " Usage ", " Use " or " 1 ".
+func tabLabel(t tab, mode int) string {
+	switch mode {
+	case 0:
+		return " " + tabLabels[t].full + " "
+	case 1:
+		return " " + tabLabels[t].short + " "
+	}
+	return " " + string(rune('1'+int(t))) + " "
+}
+
+// tabsWidth is the width of the whole tab strip (each label plus a separating space).
+func tabsWidth(mode int) int {
+	n := 0
+	for t := tab(0); t < numTabs; t++ {
+		n += width(tabLabel(t, mode)) + 1
+	}
+	return n
 }
 
 // updateChipForms are the ways to write the update notice, longest first (none when
@@ -195,10 +247,15 @@ type hint struct{ key, desc string }
 
 func (m *model) footer(w int) string {
 	var hs []hint
-	if m.tab == tabSettings {
-		hs = []hint{{"↑↓", "select"}, {"space", "toggle"}, {"←→", "change"}, {"tab", "usage"}, {"r", "refresh"}, {"q", "quit"}}
-	} else {
-		hs = []hint{{"r", "refresh"}, {"tab", "settings"}, {"↑↓", "scroll"}, {"v", "used/left"}, {"q", "quit"}}
+	switch m.tab {
+	case tabSettings:
+		hs = []hint{{"↑↓", "select"}, {"space", "toggle"}, {"←→", "change"}, {"tab", "tabs"}, {"r", "refresh"}, {"q", "quit"}}
+	case tabTokens:
+		hs = []hint{{"r", "refresh"}, {"tab", "tabs"}, {"↑↓", "scroll"}, {"q", "quit"}}
+	case tabHistory:
+		hs = []hint{{"[ ]", "range"}, {"r", "refresh"}, {"tab", "tabs"}, {"↑↓", "scroll"}, {"q", "quit"}}
+	default:
+		hs = []hint{{"r", "refresh"}, {"tab", "tabs"}, {"↑↓", "scroll"}, {"v", "used/left"}, {"q", "quit"}}
 	}
 	if m.updateAvailable() && m.upd.installed == "" {
 		hs = append(hs[:1], append([]hint{{"u", "update"}}, hs[1:]...)...)

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"slices"
+	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -22,8 +23,29 @@ type tab int
 
 const (
 	tabUsage tab = iota
+	tabTokens
+	tabHistory
 	tabSettings
+	numTabs
 )
+
+// tabLabels are the header labels: the full name, then a three-letter form for narrow windows.
+var tabLabels = [numTabs]struct{ full, short string }{
+	{"Usage", "Use"}, {"Tokens", "Tok"}, {"History", "His"}, {"Settings", "Set"},
+}
+
+// allTabs lists every tab in header order (tests walk it).
+var allTabs = []tab{tabUsage, tabTokens, tabHistory, tabSettings}
+
+// tabByName maps the names `limitly render` accepts to tabs.
+func tabByName(s string) (tab, bool) {
+	for t := tab(0); t < numTabs; t++ {
+		if strings.EqualFold(tabLabels[t].full, s) {
+			return t, true
+		}
+	}
+	return 0, false
+}
 
 const (
 	minW = 36
@@ -53,9 +75,9 @@ type model struct {
 	now      time.Time
 	w, h     int
 	tab      tab
-	scroll   int // usage tab
-	sel      int // settings: selected row index
-	sscroll  int // settings: first visible row
+	scrolls  [numTabs]int // first visible line per tab (Settings uses sscroll)
+	sel      int          // settings: selected row index
+	sscroll  int          // settings: first visible row
 	spinning bool
 	spin     int
 	ticks    int

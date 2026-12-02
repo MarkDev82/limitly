@@ -30,14 +30,14 @@ func runTUI() int {
 	return 0
 }
 
-// runRender prints one frame from cached data: limitly render 100x30 [settings] [--color]
+// runRender prints one frame from cached data: limitly render 100x30 [usage|tokens|history|settings] [--color]
 func runRender(args []string) int {
 	w, h := 100, 30
-	settings, color, demo := false, false, false
+	tabName, color, demo := "", false, false
 	for _, a := range args {
 		switch {
-		case a == "settings":
-			settings = true
+		case a == "usage" || a == "tokens" || a == "history" || a == "settings":
+			tabName = a
 		case a == "--color":
 			color = true
 		case a == "--demo":
@@ -53,13 +53,13 @@ func runRender(args []string) int {
 		}
 	}
 	if demo {
-		fmt.Println(tui.RenderDemo(version, w, h, settings, color))
+		fmt.Println(tui.RenderDemo(version, w, h, tabName, color))
 		return 0
 	}
 	cfg, note := loadConfig()
 	if note != "" {
 		fmt.Fprintln(os.Stderr, "limitly:", note)
 	}
-	fmt.Println(tui.Render(version, cfg, w, h, settings, color))
+	fmt.Println(tui.Render(version, cfg, w, h, tabName, color))
 	return 0
 }
