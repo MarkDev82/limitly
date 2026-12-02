@@ -3,6 +3,8 @@ package tui
 
 import (
 	"context"
+	"errors"
+	"os"
 	"slices"
 	"time"
 
@@ -232,8 +234,15 @@ func (m *model) syncConfig() {
 	if !m.cfgSeen.IsZero() && mt.Equal(m.cfgSeen) {
 		return
 	}
+	changed, err := m.cfg.Reload()
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			m.cfgSeen = mt // nothing saved yet: nothing to adopt
+		}
+		return // unreadable right now: not "seen", look again on the next tick
+	}
 	m.cfgSeen = mt
-	if changed, err := m.cfg.Reload(); err == nil && changed {
+	if changed {
 		m.clamp()
 		m.setToast("settings updated from another window")
 	}

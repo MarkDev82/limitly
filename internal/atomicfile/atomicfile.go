@@ -41,8 +41,30 @@ func Write(path string, data []byte, perm os.FileMode) error {
 	return nil
 }
 
-// retryFor bounds how long a rename keeps retrying.
-const retryFor = 2 * time.Second
+// retryFor bounds how long a rename keeps retrying; readRetryFor does the same
+// for reads.
+const (
+	retryFor     = 2 * time.Second
+	readRetryFor = time.Second
+)
+
+// ReadFile is os.ReadFile that rides out the brief "file in use" errors Windows
+// reports while another process (another panel renaming a new copy into place,
+// an antivirus scan) has the file open.
+func ReadFile(path string) ([]byte, error) {
+	deadline := time.Now().Add(readRetryFor)
+	delay := 5 * time.Millisecond
+	for {
+		b, err := os.ReadFile(path)
+		if err == nil || !transient(err) || time.Now().After(deadline) {
+			return b, err
+		}
+		time.Sleep(delay)
+		if delay < 100*time.Millisecond {
+			delay *= 2
+		}
+	}
+}
 
 // rename moves from over to. On Windows the destination can be held open for a
 // moment by another process (an antivirus scan, another cleanusage reading the

@@ -130,7 +130,7 @@ func ModTime() time.Time {
 }
 
 func readFile(path string) (*Config, error) {
-	b, err := os.ReadFile(path)
+	b, err := atomicfile.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
@@ -236,11 +236,22 @@ func (c *Config) Update(fn func(*Config)) error {
 		c.path = Path()
 	}
 	base, err := readFile(c.path)
-	if err != nil {
-		if errors.Is(err, errBadJSON) {
-			backup(c.path)
-		}
-		base = c.clone() // no usable file: fall back to what this window has
+	switch {
+	case err == nil:
+	case errors.Is(err, os.ErrNotExist):
+		base = c.clone() // nothing on disk yet: this window's state is the truth
+	case errors.Is(err, errBadJSON):
+		backup(c.path)
+		base = c.clone()
+	default:
+		// The file exists but cannot be read right now (another process holds
+		// it, a permission hiccup). Never write this window's possibly stale
+		// copy over it: that is the very overwrite Update exists to prevent.
+		// Apply the change in memory only and report it, so the caller keeps
+		// it pending and retries.
+		fn(c)
+		c.normalise()
+		return fmt.Errorf("settings file busy, not saved yet: %w", err)
 	}
 	base.path = c.path
 	fn(base)
