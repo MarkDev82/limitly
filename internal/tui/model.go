@@ -14,6 +14,7 @@ import (
 	"github.com/MarkDev82/limitly/internal/config"
 	"github.com/MarkDev82/limitly/internal/engine"
 	"github.com/MarkDev82/limitly/internal/provider"
+	"github.com/MarkDev82/limitly/internal/update"
 	"github.com/MarkDev82/limitly/internal/usage"
 )
 
@@ -68,6 +69,9 @@ type model struct {
 	// content on the next tick). Another window's change is detected by
 	// inequality, never "newer than", and Reload compares content anyway.
 	cfgSeen time.Time
+
+	up  updater // nil in tests that do not care about updates
+	upd updState
 }
 
 // New builds the panel model. Cached snapshots are loaded immediately so the
@@ -75,6 +79,8 @@ type model struct {
 func New(version string, cfg *config.Config) tea.Model {
 	m := newModel(version, cfg, engine.DetectAll())
 	m.loadCache()
+	m.up = realUpdater{update.New(version)}
+	m.upd.nextCheck = time.Now().Add(8 * time.Second)
 	return m
 }
 
@@ -347,7 +353,14 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.toast != "" && time.Now().After(m.toastEnd) {
 			m.toast = ""
 		}
-		return m, tea.Batch(tickCmd(), m.startDue(false))
+		return m, tea.Batch(tickCmd(), m.startDue(false), m.maybeCheckUpdate())
+
+	case updateCheckedMsg:
+		return m, m.onUpdateChecked(msg)
+
+	case updateInstalledMsg:
+		m.onUpdateInstalled(msg)
+		return m, nil
 
 	case spinMsg:
 		m.spin++

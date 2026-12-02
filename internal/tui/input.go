@@ -84,6 +84,8 @@ func (m *model) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "v":
 		m.toggleDisplay()
 		return m, nil
+	case "u":
+		return m, m.updateNow()
 	}
 
 	if m.tab == tabSettings {
@@ -125,6 +127,10 @@ func (m *model) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			}
 			m.setTab(tabUsage)
 		case "right", "l":
+			// an arrow must never run an action (restore defaults, install...)
+			if rows := m.settingsRows(); m.sel >= 0 && m.sel < len(rows) && rows[m.sel].kind == rowAction {
+				return m, nil
+			}
 			return m, m.activate(+1)
 		case "1":
 			m.setTab(tabUsage)
@@ -175,6 +181,8 @@ func (m *model) onClick(msg tea.MouseClickMsg) (tea.Model, tea.Cmd) {
 	case hitRow:
 		m.sel = h.arg
 		return m, m.activate(0)
+	case hitUpdate:
+		return m, m.updateNow()
 	}
 	return m, nil
 }

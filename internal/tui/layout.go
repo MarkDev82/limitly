@@ -16,6 +16,7 @@ const (
 	hitRefresh
 	hitDisplay
 	hitRow
+	hitUpdate
 )
 
 // hit is a clickable single-row region. x1 is exclusive.
@@ -124,6 +125,16 @@ func (m *model) header(w int) (string, []hit) {
 		{display, refreshShort},
 		{refreshShort},
 	}
+	// an update notice goes first, trying its long form before its short ones
+	if forms := m.updateChipForms(); len(forms) > 0 {
+		var withUpd [][]chip
+		for _, shape := range [][]chip{{display, refresh}, {display, refreshShort}, {refreshShort}} {
+			for _, f := range forms {
+				withUpd = append(withUpd, append([]chip{f}, shape...))
+			}
+		}
+		options = append(withUpd, options...)
+	}
 	var pick []chip
 	for _, opt := range options {
 		if chipsWidth(opt) <= avail {
@@ -150,6 +161,25 @@ func (m *model) header(w int) (string, []hit) {
 	return line, hits
 }
 
+// updateChipForms are the ways to write the update notice, longest first (none when
+// there is nothing to say).
+func (m *model) updateChipForms() []chip {
+	mk := func(ss ...string) []chip {
+		var out []chip
+		for _, s := range ss {
+			out = append(out, chip{bold(s), hitUpdate, true})
+		}
+		return out
+	}
+	switch {
+	case m.upd.installed != "":
+		return mk("↻ restart · "+m.upd.installed, "↻ "+m.upd.installed, "↻")
+	case m.updateAvailable():
+		return mk("↑ "+m.upd.latest, "↑")
+	}
+	return nil
+}
+
 func chipsWidth(cs []chip) int {
 	n := 0
 	for i, c := range cs {
@@ -170,10 +200,15 @@ func (m *model) footer(w int) string {
 	} else {
 		hs = []hint{{"r", "refresh"}, {"tab", "settings"}, {"↑↓", "scroll"}, {"v", "used/left"}, {"q", "quit"}}
 	}
+	if m.updateAvailable() && m.upd.installed == "" {
+		hs = append(hs[:1], append([]hint{{"u", "update"}}, hs[1:]...)...)
+	}
 	right := ""
 	switch {
 	case m.toast != "":
 		right = bold(m.toast)
+	case m.upd.installed != "":
+		right = bold("↻ restart to use " + m.upd.installed)
 	case m.tab == tabSettings:
 		// where the settings file lives (the "saved automatically" note is in the General title)
 		right = dim("saved in " + shortPath(config.Path()))

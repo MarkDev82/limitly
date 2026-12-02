@@ -130,6 +130,8 @@ func TestColourOnlyForProviders(t *testing.T) {
 		{"remaining mode", func(m *model) { m.cfg.Display = config.DisplayRemaining }},
 		{"absolute times", func(m *model) { m.cfg.TimeFormat = config.TimeBoth }},
 		{"toast", func(m *model) { m.setToast("✓ saved") }},
+		{"update available", func(m *model) { m.version, m.upd.latest = "v0.4.0", "v0.5.0" }},
+		{"update installed", func(m *model) { m.version, m.upd.latest, m.upd.installed = "v0.4.0", "v0.5.0", "v0.5.0" }},
 		{"all meters hidden", func(m *model) {
 			for _, mt := range m.snaps["claude"].Meters {
 				m.cfg.SetMeterHidden("claude", mt.ID, true)

@@ -139,6 +139,22 @@ func (m *model) settingsRows() []row {
 		m.toggleRow("Show tools that aren't installed", cfg.ShowMissing, func(c *config.Config, v bool) { c.ShowMissing = v }, nil),
 	)
 
+	curMode := cfg.UpdateMode
+	rows = append(rows, row{kind: rowSpacer}, row{kind: rowSection, label: "Updates", detail: "limitly " + m.version})
+	rows = append(rows,
+		row{kind: rowChoice, label: "Install updates", value: updateModeLabel(curMode), act: func(dir int) tea.Cmd {
+			target := cycle([]string{config.UpdateOff, config.UpdateNotify, config.UpdateAuto}, curMode, dir)
+			m.change(func(c *config.Config) { c.UpdateMode = target })
+			m.upd.nextCheck = time.Time{} // look at the next tick
+			return nil
+		}},
+		row{kind: rowNote, label: m.updateNote()},
+		row{kind: rowAction, label: "Check for updates now", act: func(int) tea.Cmd { return m.checkUpdateCmd(true) }},
+	)
+	if m.updateAvailable() && m.upd.installed == "" {
+		rows = append(rows, row{kind: rowAction, label: "Install " + m.upd.latest + " now", act: func(int) tea.Cmd { return m.updateNow() }})
+	}
+
 	for _, d := range m.dets {
 		id := d.Provider.ID()
 		detail := "not detected"
