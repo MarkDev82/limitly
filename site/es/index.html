@@ -56,7 +56,7 @@
   <section class="hero wrap" aria-labelledby="top-h1">
     <p class="eyebrow"><span class="dots5" aria-hidden="true"><i class="s-claude"></i><i class="s-codex"></i><i class="s-agy"></i><i class="s-grok"></i><i class="s-copilot"></i></span>Uso libre no comercial · código disponible</p>
     <h1 id="top-h1"><span class="h1__big">conoce tus límites.<span class="caret" aria-hidden="true"></span></span><span class="h1__sub">limitly: los límites de uso de tus CLIs de IA, en un solo panel de terminal.</span></h1>
-    <p class="lead">Porcentajes, tiempos de reset y tokens de <span class="a-claude">Claude Code</span>, <span class="a-codex">Codex</span>, <span class="a-agy">Antigravity</span>, <span class="a-grok">Grok</span> y <span class="a-copilot">GitHub Copilot</span>, uno junto a otro. Le pregunta a la CLI de cada herramienta, así que no hay nada que configurar.</p>
+    <p class="lead">Porcentajes, tiempos de reset y tokens de <span class="a-claude">Claude Code</span>, <span class="a-codex">Codex</span>, <span class="a-agy">Antigravity</span>, <span class="a-grok">Grok</span> y <span class="a-copilot">GitHub Copilot</span>, lado a lado. Le pregunta a la CLI de cada herramienta, así que no hay nada que configurar.</p>
 
     <div class="install">
       <p class="install__label">Instalar en Windows</p>
@@ -78,9 +78,9 @@
     </ul>
 
     <div class="hero__term">
-      <div class="term" data-term role="group" aria-label="limitly en una terminal. Usa las pestañas, o las teclas 1 a 4, para recorrerlo."
-           data-l-tabs="Pestañas del panel" data-l-ranges="Rango de la pestaña History" data-l-display="Mostrar lo usado o lo que queda"
-           data-d-usage="La pestaña Usage: una tarjeta con marco por herramienta, con sus límites, barras y tiempos de reset." data-d-tokens="La pestaña Tokens: bajo cada límite, los tokens gastados en su ventana y una previsión de cuándo se agota." data-d-history="La pestaña History: un gráfico de columnas con los tokens que usó cada herramienta." data-d-settings="La pestaña Settings: qué mostrar, cómo mostrarlo y cada cuánto refrescar.">
+      <div class="term" data-term role="group" aria-label="limitly en un terminal. Usa las pestañas, o las teclas 1 a 4, para recorrerlo."
+           data-l-tabs="Pestañas del panel" data-l-ranges="Rango de la pestaña History" data-l-display="Mostrar usado o restante"
+           data-d-usage="La pestaña Usage: una tarjeta con marco por herramienta, con sus límites, barras y tiempos de reset." data-d-tokens="La pestaña Tokens: bajo cada límite, los tokens gastados en su ventana y un pronóstico de cuándo se agota." data-d-history="La pestaña History: un gráfico de columnas con los tokens que usó cada herramienta." data-d-settings="La pestaña Settings: qué mostrar, cómo mostrarlo y cada cuánto refrescar.">
         <div class="term__bar">
           <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="term__title" aria-hidden="true">PowerShell</span>
@@ -253,7 +253,7 @@
           </p>
           <p class="reads">Lee de</p>
           <code class="reads__cmd"><span class="a-grok">grok</span> usage --json</code>
-          <p class="fcard__note">Se pregunta como mucho cada 10 minutos, porque arranca el servicio en segundo plano de Grok.</p>
+          <p class="fcard__note">Se consulta como mucho cada 10 minutos, porque arranca el servicio en segundo plano de Grok.</p>
         </article>
         <article class="fcard fcard--copilot reveal">
           <h3 class="fcard__title">GitHub Copilot</h3>
@@ -265,7 +265,7 @@
           </p>
           <p class="reads">Lee de</p>
           <code class="reads__cmd"><span class="a-copilot">copilot</span>  (hidden terminal, /usage)</code>
-          <p class="fcard__note">Copilot no tiene un comando para su plan, así que limitly teclea <code>/usage</code> en un terminal oculto con un directorio propio. Solo Windows, como mucho cada 10 minutos.</p>
+          <p class="fcard__note">Copilot no tiene un comando para su plan, así que limitly teclea <code>/usage</code> en un terminal oculto con un directorio home privado. Solo Windows, como mucho cada 10 minutos.</p>
         </article>
       </div>
     </div>
@@ -288,16 +288,16 @@
           <div class="fcard__body"><p>Porcentaje usado o restante, y cuándo se reinicia cada ventana: en 2h 13m, o a las 20:49. Pulsa <kbd>v</kbd> para alternar entre usado y restante.</p></div>
         </article>
         <article class="fcard fcard--plain reveal">
-          <h3 class="fcard__title">Una previsión</h3>
+          <h3 class="fcard__title">Un pronóstico</h3>
           <div class="fcard__body"><p>Bajo cada límite: <code>on track for 78% at reset</code>, o cuándo se agotará. Extrapola el porcentaje que informa la propia herramienta y dice <code>collecting data</code> hasta tener datos suficientes.</p></div>
         </article>
         <article class="fcard fcard--plain reveal">
           <h3 class="fcard__title">Tokens por ventana</h3>
-          <div class="fcard__body"><p>Los tokens gastados desde que empezó cada ventana, repartidos entre lo que enviaste y lo que volvió, y además hoy, las últimas 5 horas, 7 y 30 días.</p></div>
+          <div class="fcard__body"><p>Los tokens gastados desde que empezó cada ventana, repartidos entre lo que enviaste y lo que volvió, y también hoy, las últimas 5 horas y los últimos 7 y 30 días.</p></div>
         </article>
         <article class="fcard fcard--plain reveal">
           <h3 class="fcard__title">Historial</h3>
-          <div class="fcard__body"><p>Un gráfico de columnas con los tokens que usó cada herramienta: 24 columnas por hora, 7 días, tramos de 3 días o 13 semanas.</p></div>
+          <div class="fcard__body"><p>Un gráfico de columnas con los tokens que usó cada herramienta: 24 columnas de una hora, 7 días, tramos de 3 días o 13 semanas.</p></div>
         </article>
         <article class="fcard fcard--plain reveal">
           <h3 class="fcard__title">Se ajusta a tu ventana</h3>
@@ -320,7 +320,7 @@
       <header class="sec__head reveal">
         <p class="sec__label">03 / Recorrido</p>
         <h2 id="tour-h">Cuatro pestañas, a una tecla de distancia.</h2>
-        <p class="sec__lead">Este es el panel de verdad, dibujado por el mismo código con números de ejemplo (sus textos están en inglés). Haz clic en una pestaña, o pulsa <kbd>1</kbd> a <kbd>4</kbd>.</p>
+        <p class="sec__lead">Este es el panel de verdad, dibujado por el mismo código con números de ejemplo (su interfaz está en inglés). Haz clic en una pestaña, o pulsa <kbd>1</kbd> a <kbd>4</kbd>.</p>
       </header>
       <div class="tabs tabs--tour" data-tabs data-label="Pestañas del recorrido">
         <div class="tabs__panel tour__panel" id="tour-usage" data-tab-label="Usage" data-clone-hero>
@@ -342,7 +342,7 @@
           <div class="tour__grid">
             <ul class="tour__list">
               <li>Bajo cada límite, los tokens gastados desde que empezó su ventana, repartidos entre lo que enviaste y lo que volvió.</li>
-              <li>Una previsión con palabras: on track for 78% at reset, o cuándo se agotará el límite.</li>
+              <li>Un pronóstico en palabras: on track for 78% at reset, o cuándo se agotará el límite.</li>
               <li>Hoy, las últimas 5 horas, 7 y 30 días, los modelos usados y las lecturas de caché, de cada herramienta.</li>
             </ul>
             <div class="term term--tour">
@@ -456,7 +456,7 @@
           <h3 class="tabs__h">History</h3>
           <div class="tour__grid">
             <ul class="tour__list">
-              <li>Un gráfico por herramienta: 24 columnas por hora, 7 días, tramos de 3 días o 13 semanas.</li>
+              <li>Un gráfico por herramienta: 24 columnas de una hora, 7 días, tramos de 3 días o 13 semanas.</li>
               <li>Elige el rango con <kbd>[</kbd> <kbd>]</kbd> o con un clic.</li>
               <li>Los datos salen de los registros que tus herramientas ya guardan, y se conservan aunque una herramienta los borre.</li>
             </ul>
@@ -573,7 +573,7 @@
             <ul class="tour__list">
               <li>Elige qué herramientas y qué límites ves, las etiquetas de plan, los temporizadores y el intervalo de refresco.</li>
               <li>Cada cambio se guarda en el mismo instante en que lo haces, en un archivo de tu equipo.</li>
-              <li>Puedes abrir varios paneles a la vez: se fusionan los cambios de los otros en un par de segundos.</li>
+              <li>Puedes abrir varios paneles a la vez: los paneles fusionan los cambios de los demás en un par de segundos.</li>
             </ul>
             <div class="term term--tour">
               <div class="term__bar" aria-hidden="true"><span class="term__dots"><i></i><i></i><i></i></span><span class="term__title">PowerShell</span></div>
@@ -691,15 +691,15 @@
       <header class="sec__head reveal">
         <p class="sec__label">04 / Privacidad</p>
         <h2 id="privacy-h">Qué lee, qué guarda, qué envía.</h2>
-        <p class="sec__lead">limitly nunca abre archivos de credenciales y no tiene telemetría. Esto es todo.</p>
+        <p class="sec__lead">limitly nunca abre archivos de credenciales y no tiene telemetría. Este es el panorama completo.</p>
       </header>
       <div class="grid grid--three">
         <article class="fcard fcard--plain reveal"><h3 class="fcard__title">Lee</h3><div class="fcard__body"><p>Contadores, el nombre del modelo y la hora de cada petición, de los registros que tus herramientas ya guardan: <code>~/.claude/projects</code>, <code>~/.codex/sessions</code>, <code>~/.copilot/session-state</code>, <code>~/.grok/agent-host/sessions</code> y <code>~/.gemini/antigravity-cli/brain</code>. Nunca un prompt, una respuesta, un nombre de archivo ni una ruta de proyecto.</p></div></article>
         <article class="fcard fcard--plain reveal"><h3 class="fcard__title">Guarda</h3><div class="fcard__body"><p>El porcentaje y la hora de reset de cada lectura, y totales de tokens por hora y modelo, en <code>%LOCALAPPDATA%\limitly\data</code>. Tú eliges cuánto tiempo: 30 días, 90 días, 1 año o siempre. Desde Settings puedes borrarlo todo.</p></div></article>
-        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">Envía</h3><div class="fcard__body"><p>limitly solo habla con GitHub: para saber si hay una versión nueva, una petición HEAD como mucho cada 12 horas que muestra a GitHub tu IP y la versión de limitly, y la descarga de la release cuando actualizas. Las herramientas que ejecuta hablan con sus propios proveedores, como siempre.</p></div></article>
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">Envía</h3><div class="fcard__body"><p>limitly solo habla con GitHub: comprueba si hay una release nueva (una petición HEAD, como mucho cada 12 horas, que muestra a GitHub tu IP y la versión de limitly) y la descarga cuando actualizas. Las herramientas que ejecuta hablan con sus propios proveedores, como siempre.</p></div></article>
       </div>
       <div class="grid grid--two grid--after">
-        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">Las actualizaciones son automáticas por defecto</h3><div class="fcard__body"><p>limitly descarga la release, comprueba su SHA-256 con <code>checksums.txt</code> y, con <code>limitly update</code>, ejecuta <code>--version</code> del programa nuevo antes de sustituir el viejo. Cambia a solo avisar, o a apagado, en Settings, o define <code>LIMITLY_NO_UPDATE_CHECK=1</code>.</p></div></article>
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">Las actualizaciones son automáticas por defecto</h3><div class="fcard__body"><p>limitly descarga la release, comprueba su SHA-256 con <code>checksums.txt</code> y, con <code>limitly update</code>, ejecuta <code>--version</code> del programa nuevo antes de sustituir el viejo. Cambia a solo avisar, o a desactivado, en Settings, o define <code>LIMITLY_NO_UPDATE_CHECK=1</code>.</p></div></article>
         <article class="fcard fcard--plain reveal"><h3 class="fcard__title">Esta web</h3><div class="fcard__body"><p>Sin cookies, sin analítica y sin peticiones a terceros: la página solo puede cargar archivos de su propia dirección.</p></div></article>
       </div>
     </div>
@@ -710,7 +710,7 @@
       <header class="sec__head reveal">
         <p class="sec__label">05 / Instalar</p>
         <h2 id="install-h">Instala con una línea.</h2>
-        <p class="sec__lead">Sin permisos de administrador. Abre una terminal nueva y ejecuta <code>limitly</code>.</p>
+        <p class="sec__lead">Sin permisos de administrador. Abre un terminal nuevo y ejecuta <code>limitly</code>.</p>
       </header>
 
       <div class="tabs" data-tabs data-label="Formas de instalar">
@@ -744,7 +744,7 @@
       <div class="grid grid--two grid--after">
         <article class="fcard fcard--plain reveal">
           <h3 class="fcard__title">Actualizar</h3>
-          <div class="fcard__body"><p><code>limitly update</code> instala la release más nueva; <code>limitly update --check</code> solo mira. Las actualizaciones son automáticas por defecto: en Settings puedes cambiar a solo avisar, o apagarlas.</p></div>
+          <div class="fcard__body"><p><code>limitly update</code> instala la release más nueva; <code>limitly update --check</code> solo mira. Las actualizaciones son automáticas por defecto: en Settings puedes cambiar a solo avisar, o desactivarlas.</p></div>
         </article>
         <article class="fcard fcard--plain reveal">
           <h3 class="fcard__title">Desinstalar</h3>
@@ -772,7 +772,7 @@
           <h3 class="fcard__title">En el panel</h3>
           <dl class="kv">
             <div><dt><kbd>tab</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>cambiar de pestaña (<kbd>shift</kbd>+<kbd>tab</kbd> vuelve atrás; en Settings <kbd>←</kbd> <kbd>→</kbd> cambian el valor)</dd></div>
-            <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>ir directamente a una pestaña</dd></div>
+            <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>ir a una pestaña</dd></div>
             <div><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>History: rango más corto o más largo</dd></div>
             <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>desplazar (también <kbd>j</kbd> <kbd>k</kbd>, <kbd>pgup</kbd> <kbd>pgdn</kbd>, <kbd>home</kbd> <kbd>end</kbd>)</dd></div>
             <div><dt><kbd>space</kbd> <kbd>enter</kbd></dt><dd>cambiar el ajuste seleccionado</dd></div>
@@ -810,7 +810,7 @@
         </details>
         <details class="reveal">
           <summary>¿Qué lee de mi equipo?</summary>
-          <p>Contadores, el nombre del modelo y la hora de cada petición de los registros de tus herramientas, y nunca un prompt, una respuesta ni una ruta. Mira Privacidad más arriba.</p>
+          <p>Contadores, el nombre del modelo y la hora de cada petición de los registros de tus herramientas, y nunca un prompt, una respuesta ni una ruta. Consulta Privacidad, más arriba.</p>
         </details>
         <details class="reveal">
           <summary>¿Es de código abierto?</summary>
@@ -825,7 +825,7 @@
           <p>La previsión necesita unas cuantas lecturas. limitly guarda el porcentaje cada vez que refresca, así que tarda un poco tras la primera ejecución.</p>
         </details>
         <details class="reveal">
-          <summary>¿Cómo apago la comprobación de versión?</summary>
+          <summary>¿Cómo desactivo la comprobación de versión?</summary>
           <p>En Settings, pon Install updates en off. O define <code>LIMITLY_NO_UPDATE_CHECK=1</code>.</p>
         </details>
       </div>
