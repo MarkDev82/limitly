@@ -17,6 +17,11 @@ var notFoundSource string
 //go:embed logo.svg
 var logoSVG string
 
+// symbolSVG is the symbol alone, for the header and the 404 page.
+//
+//go:embed symbol.svg
+var symbolSVG string
+
 // jsonLD is the structured data of the page: what the software is, for search engines.
 func jsonLD(d pageData, description string) (string, error) {
 	doc := map[string]any{
@@ -69,7 +74,7 @@ func buildNotFound() ([]byte, error) {
 		cps[lg.Code] = c
 	}
 	funcs := template.FuncMap{
-		"logo": func() template.HTML { return template.HTML(strings.TrimSpace(logoSVG)) },
+		"logo": func() template.HTML { return template.HTML(strings.TrimSpace(symbolSVG)) },
 		"tl": func(lang, k string) (string, error) {
 			v, ok := cps[lang][k]
 			if !ok {

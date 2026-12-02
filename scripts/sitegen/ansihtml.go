@@ -175,6 +175,13 @@ func lineHTML(line string, o renderOpts) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	// the scrollbar of the app is not drawn on the web: the frames are fixed windows, a bar on the right looks like a glitch
+	for i := range segs {
+		if segs[i].class == "k-frame" && strings.Trim(segs[i].text, "▐") == "" {
+			segs[i].class = ""
+			segs[i].text = strings.Repeat(" ", utf8.RuneCountInString(segs[i].text))
+		}
+	}
 	for len(segs) > 0 {
 		last := &segs[len(segs)-1]
 		if last.class != "" {
