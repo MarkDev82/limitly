@@ -1,12 +1,17 @@
 package tui
 
 import (
+	"time"
+
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/MarkDev82/limitly/internal/config"
 )
 
 func (m *model) setTab(t tab) {
+	if t == tabTokens && m.tab != tabTokens && m.now.Sub(m.fcAt) > 30*time.Second {
+		m.fcDirty = true
+	}
 	m.tab = t
 	m.clamp()
 }

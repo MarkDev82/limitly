@@ -14,6 +14,7 @@ import (
 	"github.com/MarkDev82/limitly/internal/cache"
 	"github.com/MarkDev82/limitly/internal/config"
 	"github.com/MarkDev82/limitly/internal/engine"
+	"github.com/MarkDev82/limitly/internal/forecast"
 	"github.com/MarkDev82/limitly/internal/history"
 	"github.com/MarkDev82/limitly/internal/provider"
 	"github.com/MarkDev82/limitly/internal/update"
@@ -100,6 +101,15 @@ type model struct {
 	hist        *history.Store
 	nextCompact time.Time
 	forgetAt    time.Time // when "Forget recorded data" was armed
+
+	// forecasts of the Tokens tab: computed off the UI goroutine, kept per provider and meter.
+	forecast   map[string]map[string]forecast.Result
+	prevState  map[string]map[string]forecast.State // last verdict shown (hysteresis)
+	firstSeen  map[string]time.Time
+	fcAt       time.Time
+	fcDirty    bool
+	fcInflight bool
+	fcGen      int
 }
 
 // New builds the panel model. Cached snapshots are loaded immediately so the
@@ -390,7 +400,11 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.toast != "" && time.Now().After(m.toastEnd) {
 			m.toast = ""
 		}
-		return m, tea.Batch(tickCmd(), m.startDue(false), m.maybeCheckUpdate(), m.maybeCompact())
+		return m, tea.Batch(tickCmd(), m.startDue(false), m.maybeCheckUpdate(), m.maybeCompact(), m.maybeForecast())
+
+	case forecastLoadedMsg:
+		m.onForecast(msg)
+		return m, nil
 
 	case updateCheckedMsg:
 		return m, m.onUpdateChecked(msg)
@@ -409,6 +423,9 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case fetchedMsg:
 		m.inflight[msg.id] = false
+		if m.tab == tabTokens {
+			m.fcDirty = true
+		}
 		m.snaps[msg.id] = msg.snap
 		m.seenMod[msg.id] = cache.ModTime(msg.id)
 		if msg.snap.Status == usage.StatusError || msg.snap.Warning != "" {

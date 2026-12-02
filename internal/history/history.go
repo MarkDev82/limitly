@@ -464,3 +464,34 @@ func (s *Store) Forget() error {
 	}
 	return err
 }
+
+// First returns the time of the oldest reading of a provider (zero if there is none).
+func (s *Store) First(provider string) time.Time {
+	ents, err := os.ReadDir(s.dir)
+	if err != nil {
+		return time.Time{}
+	}
+	months := map[string]time.Time{}
+	for _, e := range ents {
+		if mt, ok := parseMonthName(e.Name()); ok {
+			months[mt.Format("2006-01")] = mt
+		}
+	}
+	var order []time.Time
+	for _, mt := range months {
+		order = append(order, mt)
+	}
+	sort.Slice(order, func(i, j int) bool { return order[i].Before(order[j]) })
+	for _, mt := range order {
+		var first time.Time
+		s.readMonth(mt, func(smp Sample) {
+			if smp.Provider == provider && (first.IsZero() || smp.T.Before(first)) {
+				first = smp.T
+			}
+		})
+		if !first.IsZero() {
+			return first
+		}
+	}
+	return time.Time{}
+}

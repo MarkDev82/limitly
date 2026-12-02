@@ -37,8 +37,14 @@ func (m *model) usageContent(w int) []string {
 	if len(dets) == 0 {
 		return m.emptyState(w)
 	}
+	return m.flowCards(w, cardMinW, dets, m.card)
+}
+
+// flowCards lays the cards of dets out in as many columns as fit (each at least minW wide),
+// one row of cards after another, with a blank line above and between them.
+func (m *model) flowCards(w, minW int, dets []engine.Detected, render func(engine.Detected, int) []string) []string {
 	inner := w - 2*cardMargin
-	cols := (inner + cardGap) / (cardMinW + cardGap)
+	cols := (inner + cardGap) / (minW + cardGap)
 	cols = min(max(cols, 1), len(dets))
 	cardW := (inner - cardGap*(cols-1)) / cols
 	if cols == 1 && cardW > cardMaxW {
@@ -52,7 +58,7 @@ func (m *model) usageContent(w int) []string {
 		var blocks [][]string
 		height := 0
 		for _, d := range dets[i:end] {
-			c := m.card(d, cardW)
+			c := render(d, cardW)
 			blocks = append(blocks, c)
 			height = max(height, len(c))
 		}
@@ -144,6 +150,11 @@ func (m *model) stale(id string, s usage.Snapshot) bool {
 // colour; everything inside is monochrome, and problems are told in words and
 // weight (bold, ⚠), never in another colour.
 func (m *model) card(d engine.Detected, w int) []string {
+	return m.cardFor(d, w, m.meterRows, m.caption)
+}
+
+// cardFor draws one provider's card, with rows filling the body when there is data.
+func (m *model) cardFor(d engine.Detected, w int, rows func(id string, snap usage.Snapshot, pc config.ProviderCfg, inner int) []string, caption func(id string, snap usage.Snapshot, have bool) string) []string {
 	id := d.Provider.ID()
 	pc := m.cfg.Provider(id)
 	snap, have := m.snaps[id]
@@ -159,7 +170,7 @@ func (m *model) card(d engine.Detected, w int) []string {
 	case !have:
 		body = []string{dim("Waiting for the first refresh…")}
 	case snap.HasData():
-		body = m.meterRows(id, snap, pc, inner)
+		body = rows(id, snap, pc, inner)
 	case snap.Status == usage.StatusLoggedOut:
 		body = wrapWith(snap.Message, inner, normal)
 	case snap.Status == usage.StatusNoLimits:
@@ -186,7 +197,7 @@ func (m *model) card(d engine.Detected, w int) []string {
 	if d.Found {
 		frame = acc
 	}
-	return box(boldc(d.Provider.Name(), acc), right, body, m.caption(id, snap, have), w, frame)
+	return box(boldc(d.Provider.Name(), acc), right, body, caption(id, snap, have), w, frame)
 }
 
 // caption is the text in the card's bottom border: how fresh the numbers are.
