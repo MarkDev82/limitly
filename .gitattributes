@@ -1,4 +1,6 @@
 * text=auto
+site/** text eol=lf
+# binaries last, so that they win over the rule above
 *.png binary
 *.woff2 binary
-site/** text eol=lf
+*.ico binary
