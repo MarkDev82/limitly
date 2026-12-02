@@ -38,6 +38,20 @@ func TestEveryProviderHasADistinctValidAccent(t *testing.T) {
 	}
 }
 
+func TestExpensiveProvidersDeclareAMinimumInterval(t *testing.T) {
+	for _, id := range []string{"grok", "copilot"} {
+		th, ok := ByID(id).(Throttled)
+		if !ok || th.MinInterval() < 10*time.Minute {
+			t.Errorf("%s must ask to be refreshed at most every 10 minutes", id)
+		}
+	}
+	for _, id := range []string{"claude", "codex", "agy"} {
+		if _, ok := ByID(id).(Throttled); ok {
+			t.Errorf("%s is cheap and should follow the user's interval", id)
+		}
+	}
+}
+
 // ---- Grok -------------------------------------------------------------------
 
 func TestParseGrokUsageFreeWeekly(t *testing.T) {

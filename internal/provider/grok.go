@@ -20,6 +20,11 @@ func (*Grok) ID() string     { return "grok" }
 func (*Grok) Name() string   { return "Grok" }
 func (*Grok) Accent() string { return "#FACC15" }
 
+// MinInterval: every `grok usage` starts Grok's background service, which writes
+// a small log file of its own; the limit is weekly or monthly, so asking every
+// few minutes would only litter ~/.grok.
+func (*Grok) MinInterval() time.Duration { return 10 * time.Minute }
+
 func (*Grok) Detect() (string, bool) {
 	h := homeDir()
 	return findBinary("CLEANUSAGE_GROK", []string{"grok"}, []string{

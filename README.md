@@ -70,7 +70,7 @@ Every change is saved the moment you make it (you will see `✓ saved`) to `%APP
 | **Claude Code** | `claude -p "/usage"` — a local command: no model call, no tokens spent, no session saved — plus `claude auth status` once for the plan name | ~2 s |
 | **Codex** | `codex app-server` (JSON-RPC `account/rateLimits/read`); if that fails, the newest rate-limit snapshot Codex itself wrote in `~/.codex/sessions` | ~2 s |
 | **Antigravity** | `agy -p /usage --output-format json` | ~2 s |
-| **Grok** | `grok usage --json` | ~3 s |
+| **Grok** | `grok usage --json` (starts Grok's background service, so it is asked at most every 10 min) | ~3 s |
 | **GitHub Copilot** | see below: it has no command for the plan, so the CLI is driven in a hidden terminal | ~3 s, at most every 10 min |
 
 **Copilot** is the odd one out: `copilot -p "/usage"` is sent to the model (and costs a call) and ACP only reports the current session, so the plan usage is only on the interactive `/usage` screen. `cleanusage` therefore runs Copilot CLI in a hidden pseudo-terminal with a private `COPILOT_HOME` (your own Copilot sessions, history and logs are never touched), confirms the folder-trust question for that run only, types `/usage` and reads the screen. Only the account **login names** are copied into the private home, never a credential: the token stays in the Windows credential store. The figure is account-wide, so it includes Visual Studio Code and every other Copilot client. This needs Windows for now and is refreshed at most every 10 minutes.
