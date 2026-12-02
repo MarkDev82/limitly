@@ -104,6 +104,12 @@ type model struct {
 	forgetAt    time.Time     // when "Forget recorded data" was armed
 	tix         *tokens.Index // nil in tests that must not read the tools' logs
 	tokDirty    bool
+	tokView     map[string]tokenStats
+	tokReady    bool // the first pass over the logs has finished
+	tokInflight bool
+	tokAt       time.Time
+	tokFirstAt  time.Time
+	loc         *time.Location // nil: the computer's own zone (tests inject one)
 
 	// forecasts of the Tokens tab: computed off the UI goroutine, kept per provider and meter.
 	forecast   map[string]map[string]forecast.Result
@@ -404,7 +410,11 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.toast != "" && time.Now().After(m.toastEnd) {
 			m.toast = ""
 		}
-		return m, tea.Batch(tickCmd(), m.startDue(false), m.maybeCheckUpdate(), m.maybeCompact(), m.maybeForecast())
+		return m, tea.Batch(tickCmd(), m.startDue(false), m.maybeCheckUpdate(), m.maybeCompact(), m.maybeForecast(), m.maybeTokens())
+
+	case tokensLoadedMsg:
+		m.onTokens(msg)
+		return m, nil
 
 	case forecastLoadedMsg:
 		m.onForecast(msg)

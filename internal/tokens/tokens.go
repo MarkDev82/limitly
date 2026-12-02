@@ -208,3 +208,12 @@ func parseTime(s string) (time.Time, bool) {
 func isCancelled(ctx context.Context) bool { return ctx != nil && ctx.Err() != nil }
 
 func baseName(p string) string { return strings.TrimSpace(filepath.Base(p)) }
+
+// HasSource reports whether limitly knows how to read the local logs of a tool.
+func HasSource(id string) bool {
+	switch id {
+	case "claude", "codex", "copilot", "grok", "agy":
+		return true
+	}
+	return false
+}

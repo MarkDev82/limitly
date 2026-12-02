@@ -170,7 +170,15 @@ func (m *model) tokensCard(d engine.Detected, w int) []string {
 // tokensCaption is the freshness caption of Usage plus how long history has been recorded.
 func (m *model) tokensCaption(id string, snap usage.Snapshot, have bool) string {
 	base := m.caption(id, snap, have)
-	if h := m.historyCaption(id); h != "" && have && snap.HasData() {
+	parts := []string{}
+	if h := m.historyCaption(id); h != "" {
+		parts = append(parts, h)
+	}
+	if st, ok := m.tokView[id]; ok && st.Have && m.cfg.TrackTokens {
+		parts = append(parts, "tokens from local logs")
+	}
+	if len(parts) > 0 && have && snap.HasData() {
+		h := strings.Join(parts, " · ")
 		if base != "" {
 			return base + dim(" · "+h)
 		}
@@ -206,9 +214,6 @@ func (m *model) forecastRows(id string, snap usage.Snapshot, pc config.ProviderC
 			vis = append(vis, mt)
 		}
 	}
-	if len(vis) == 0 {
-		return []string{dim("All meters are hidden (Settings).")}
-	}
 	lw := 0
 	for _, mt := range vis {
 		lw = max(lw, width(mt.Label))
@@ -220,6 +225,17 @@ func (m *model) forecastRows(id string, snap usage.Snapshot, pc config.ProviderC
 		lw = max(6, lw-(4-bw))
 		bw = max(4, inner-lw-1-1-pctW)
 	}
+	var rows []string
+	if len(vis) == 0 {
+		rows = []string{dim("All meters are hidden (Settings).")}
+	} else {
+		rows = m.forecastMeterRows(id, vis, lw, bw, inner)
+	}
+	return append(append(rows, ""), m.tokenLines(id, lw, inner)...)
+}
+
+func (m *model) forecastMeterRows(id string, vis []usage.Meter, lw, bw, inner int) []string {
+	const pctW = 4
 	clock := func(t time.Time) string { return absTime(t, m.now) }
 
 	var rows []string
