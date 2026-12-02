@@ -12,6 +12,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/site.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -20,8 +21,12 @@
   <div class="wrap top__in">
     <a class="brand" href="/" aria-label="limitly"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span>limitly</span></a>
     <nav class="nav" aria-label="Main">
-      <a href="#providers">Tools</a>
-      <a href="#install">Install</a>
+      <a class="nav__sec" href="#providers">Tools</a>
+      <a class="nav__sec" href="#features">Features</a>
+      <a class="nav__sec" href="#tour">Tour</a>
+      <a class="nav__sec" href="#privacy">Privacy</a>
+      <a class="nav__sec" href="#install">Install</a>
+      <a class="nav__sec" href="#faq">FAQ</a>
       <a class="nav__gh" href="https://github.com/MarkDev82/limitly">GitHub</a>
     </nav>
   </div>
@@ -52,12 +57,19 @@
       <li>never opens credential files</li>
     </ul>
 
-    <div class="hero__term"><div class="term" role="group" aria-label="limitly&#39;s Usage tab: one framed card per tool with its limits, bars and reset timers.">
-  <div class="term__bar" aria-hidden="true"><span class="term__dots"><i></i><i></i><i></i></span><span>PowerShell</span></div>
-  <div class="term__body">
-    <div class="term__in" aria-hidden="true">
-      <p class="term__prompt"><span class="k-soft">PS C:\Users\you&gt;</span> limitly</p>
-      <pre class="frame frame-lg" data-cols="90" data-rows="32" data-regions="[{&#34;x0&#34;:13,&#34;x1&#34;:20,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:21,&#34;x1&#34;:29,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:30,&#34;x1&#34;:39,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:40,&#34;x1&#34;:50,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:70,&#34;x1&#34;:76,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:78,&#34;x1&#34;:87,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0}]"> <span class="b"><span class="g">◐</span></span> <span class="b">limitly</span>   <span class="b rv"> Usage </span> <span class="k-soft"> Tokens </span> <span class="k-soft"> History </span> <span class="k-soft"> Settings </span>                    <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span> refresh</span>
+    <div class="hero__term">
+      <div class="term" data-term role="group" aria-label="limitly in a terminal. Use the tabs, or the keys 1 to 4, to look around."
+           data-l-tabs="Tabs of the panel" data-l-ranges="Range of the History tab" data-l-display="Show what is used or what is left"
+           data-d-usage="The Usage tab: one framed card per tool with its limits, bars and reset timers." data-d-tokens="The Tokens tab: under each limit, the tokens spent in its window and a forecast of when it runs out." data-d-history="The History tab: a bar chart of the tokens each tool used." data-d-settings="The Settings tab: what to show, how to show it, and how often to refresh.">
+        <div class="term__bar">
+          <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term__title" aria-hidden="true">PowerShell</span>
+          <button type="button" class="term__pause" data-pause="Pause the tour" data-play="Play the tour" aria-pressed="false" hidden>Pause the tour</button>
+        </div>
+        <div class="term__body">
+          <div class="term__in">
+            <p class="term__prompt" aria-hidden="true"><span class="k-soft">PS C:\Users\you&gt;</span> <span data-typed>limitly</span></p>
+            <div class="term__frames" data-frames aria-hidden="true"><pre class="frame frame-lg" data-cols="90" data-rows="32" data-regions="[{&#34;x0&#34;:13,&#34;x1&#34;:20,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:21,&#34;x1&#34;:29,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:30,&#34;x1&#34;:39,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:40,&#34;x1&#34;:50,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:70,&#34;x1&#34;:76,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:78,&#34;x1&#34;:87,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0}]"> <span class="b"><span class="g">◐</span></span> <span class="b">limitly</span>   <span class="b rv"> Usage </span> <span class="k-soft"> Tokens </span> <span class="k-soft"> History </span> <span class="k-soft"> Settings </span>                    <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span> refresh</span>
 <span class="k-dim">──────────────────────────────────────────────────────────────────────────────────────────</span>
 
  <span class="a-claude">╭─</span> <span class="b a-claude">Claude Code</span> <span class="a-claude">───────────────────────────────────────────────────────────────</span> <span class="k-soft">Max 5x</span> <span class="a-claude">─╮</span>
@@ -158,21 +170,24 @@
  <span class="a-copilot">╰─</span> <span class="k-dim">updated 3m ago</span> <span class="a-copilot">───────────────────────╯</span>
 
 
- <span class="k-soft">r</span> <span class="k-dim">refresh  ·  </span><span class="k-soft">tab</span> <span class="k-dim">tabs  ·  </span><span class="k-soft">↑↓</span> <span class="k-dim">scroll</span></pre>
+ <span class="k-soft">r</span> <span class="k-dim">refresh  ·  </span><span class="k-soft">tab</span> <span class="k-dim">tabs  ·  </span><span class="k-soft">↑↓</span> <span class="k-dim">scroll</span></pre></div>
+            <div class="term__layer" data-layer></div>
+          </div>
+        </div>
+        <p class="sr-only" data-desc aria-live="polite"></p>
+      </div>
     </div>
-  </div>
-</div></div>
   </section>
 
   <section class="sec" id="providers" aria-labelledby="providers-h">
     <div class="wrap">
-      <header class="sec__head">
+      <header class="sec__head reveal">
         <p class="sec__label">01 / Tools</p>
         <h2 id="providers-h">Five tools, one panel.</h2>
         <p class="sec__lead">limitly finds the CLIs you already have and asks each one for its own numbers. Nothing is scraped and nothing is configured.</p>
       </header>
       <div class="grid grid--tools">
-        <article class="fcard fcard--claude">
+        <article class="fcard fcard--claude reveal">
           <h3 class="fcard__title">Claude Code</h3>
           <span class="fcard__tag">claude</span>
           <p class="meter">
@@ -184,7 +199,7 @@
           <code class="reads__cmd"><span class="a-claude">claude</span> -p &#34;/usage&#34;</code>
           <p class="fcard__note">A local command: it makes no model call. The plan name comes from <code>claude auth status</code>, once.</p>
         </article>
-        <article class="fcard fcard--codex">
+        <article class="fcard fcard--codex reveal">
           <h3 class="fcard__title">Codex</h3>
           <span class="fcard__tag">codex</span>
           <p class="meter">
@@ -196,7 +211,7 @@
           <code class="reads__cmd"><span class="a-codex">codex</span> app-server</code>
           <p class="fcard__note">The account's rate limits over JSON-RPC. If that fails, the newest snapshot Codex itself wrote in <code>~/.codex/sessions</code>.</p>
         </article>
-        <article class="fcard fcard--agy">
+        <article class="fcard fcard--agy reveal">
           <h3 class="fcard__title">Antigravity</h3>
           <span class="fcard__tag">agy</span>
           <p class="meter">
@@ -208,7 +223,7 @@
           <code class="reads__cmd"><span class="a-agy">agy</span> -p /usage --output-format json</code>
           <p class="fcard__note">Gemini and Claude &amp; GPT limits, each with its own windows.</p>
         </article>
-        <article class="fcard fcard--grok">
+        <article class="fcard fcard--grok reveal">
           <h3 class="fcard__title">Grok</h3>
           <span class="fcard__tag">grok</span>
           <p class="meter">
@@ -220,7 +235,7 @@
           <code class="reads__cmd"><span class="a-grok">grok</span> usage --json</code>
           <p class="fcard__note">Asked at most every 10 minutes, because it starts Grok's background service.</p>
         </article>
-        <article class="fcard fcard--copilot">
+        <article class="fcard fcard--copilot reveal">
           <h3 class="fcard__title">GitHub Copilot</h3>
           <span class="fcard__tag">copilot</span>
           <p class="meter">
@@ -236,10 +251,444 @@
     </div>
   </section>
 
+  <section class="sec" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <header class="sec__head reveal">
+        <p class="sec__label">02 / Features</p>
+        <h2 id="features-h">Everything in one screen.</h2>
+        <p class="sec__lead">Five tools, each with its own window, weekly cap and reset clock, on one screen that fits your terminal.</p>
+      </header>
+      <div class="grid grid--feat">
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">Finds your tools</h3>
+          <div class="fcard__body"><p>Looks for <code>claude</code>, <code>codex</code>, <code>agy</code>, <code>grok</code> and <code>copilot</code> on your machine. Nothing to configure.</p></div>
+        </article>
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">Live limits</h3>
+          <div class="fcard__body"><p>Percent used or left, and when each window resets: in 2h 13m, or at 20:49. Press <kbd>v</kbd> to flip between used and left.</p></div>
+        </article>
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">A forecast</h3>
+          <div class="fcard__body"><p>Under each limit: <code>on track for 78% at reset</code>, or when it will run out. It extrapolates the percentage the tool itself reports, and says <code>collecting data</code> until it has seen enough.</p></div>
+        </article>
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">Tokens per window</h3>
+          <div class="fcard__body"><p>The tokens spent since each window began, split into what you sent and what came back, plus today, the last 5 hours, 7 and 30 days.</p></div>
+        </article>
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">History</h3>
+          <div class="fcard__body"><p>A bar chart of the tokens each tool used: 24 hourly columns, 7 days, 3-day stretches or 13 weeks.</p></div>
+        </article>
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">Fits your window</h3>
+          <div class="fcard__body"><p>Cards flow into columns on wide windows and stack on narrow ones. It keeps working down to 36×8.</p></div>
+        </article>
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">Keyboard and mouse</h3>
+          <div class="fcard__body"><p>Click the tabs and any setting, turn the wheel to scroll, or press <kbd>1</kbd> to <kbd>4</kbd>. Settings are saved the moment you change them.</p></div>
+        </article>
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">Colour for tools only</h3>
+          <div class="fcard__body"><p>The interface is your terminal's own text colour, greys, bold and highlight. The only colour is each tool's frame and name.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="tour" aria-labelledby="tour-h">
+    <div class="wrap">
+      <header class="sec__head reveal">
+        <p class="sec__label">03 / Tour</p>
+        <h2 id="tour-h">Four tabs, one keypress apart.</h2>
+        <p class="sec__lead">This is the real panel, drawn by the same code with made-up numbers. Click a tab, or press <kbd>1</kbd> to <kbd>4</kbd>.</p>
+      </header>
+      <div class="tabs tabs--tour" data-tabs data-label="Tabs of the tour">
+        <div class="tabs__panel tour__panel" id="tour-usage" data-tab-label="Usage" data-clone-hero>
+          <h3 class="tabs__h">Usage</h3>
+          <div class="tour__grid">
+            <ul class="tour__list">
+              <li>Every limit of every tool: percent used or left, and when it resets.</li>
+              <li>Press <kbd>v</kbd> to flip between used and left. Reset times can be relative, absolute or both.</li>
+              <li>Cards flow into columns on wide windows and stack on narrow ones.</li>
+            </ul>
+            <div class="term term--tour">
+              <div class="term__bar" aria-hidden="true"><span class="term__dots"><i></i><i></i><i></i></span><span class="term__title">PowerShell</span></div>
+              <div class="term__body"><div class="term__in"><p class="term__prompt" aria-hidden="true"><span class="k-soft">PS C:\Users\you&gt;</span> limitly</p><div class="term__frames" aria-hidden="true" data-tour-frames></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabs__panel tour__panel" id="tour-tokens" data-tab-label="Tokens">
+          <h3 class="tabs__h">Tokens</h3>
+          <div class="tour__grid">
+            <ul class="tour__list">
+              <li>Under each limit, the tokens spent since its window began, split into what you sent and what came back.</li>
+              <li>A forecast in words: on track for 78% at reset, or when the limit will run out.</li>
+              <li>Today, the last 5 hours, 7 and 30 days, the models used and the cache reads, for each tool.</li>
+            </ul>
+            <div class="term term--tour">
+              <div class="term__bar" aria-hidden="true"><span class="term__dots"><i></i><i></i><i></i></span><span class="term__title">PowerShell</span></div>
+              <div class="term__body"><div class="term__in"><p class="term__prompt" aria-hidden="true"><span class="k-soft">PS C:\Users\you&gt;</span> limitly</p><div class="term__frames" aria-hidden="true" data-tour-frames><pre class="frame frame-lg" data-cols="90" data-rows="32" data-regions="[{&#34;x0&#34;:13,&#34;x1&#34;:20,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:21,&#34;x1&#34;:29,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:30,&#34;x1&#34;:39,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:40,&#34;x1&#34;:50,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:70,&#34;x1&#34;:76,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:78,&#34;x1&#34;:87,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0}]"> <span class="b"><span class="g">◐</span></span> <span class="b">limitly</span>   <span class="k-soft"> Usage </span> <span class="b rv"> Tokens </span> <span class="k-soft"> History </span> <span class="k-soft"> Settings </span>                    <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span> refresh</span>
+<span class="k-dim">──────────────────────────────────────────────────────────────────────────────────────────</span>
+                                                                                         <span class="k-frame">▐</span>
+ <span class="a-claude">╭─</span> <span class="b a-claude">Claude Code</span> <span class="a-claude">──────────────────────────────────────────────────────────────</span> <span class="k-soft">Max 5x</span> <span class="a-claude">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> Session (5h)  <span class="f">█████████████████████████</span><span class="k-dim"><span class="f">██████████████████████████████████████</span></span>  756k <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               on track for 78% at reset                <span class="k-dim">pace 16 %/h now · 16 %/h avg</span> <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> Weekly        <span class="f">█████████████████████████</span><span class="k-dim"><span class="f">██████████████████████████████████████</span></span>  3.9M <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               on track for 86% at reset            <span class="k-dim">pace 12 %/day now · 13 %/day avg</span> <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> Weekly · Opus <span class="f">█████████████████████████</span><span class="k-dim"><span class="f">██████████████████████████████████████</span></span>  2.7M <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               <span class="b">⚠ limit in ~8h 45m (Thu 00:05) · 2d 20h before reset</span>                  <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>                                                                                     <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-soft">Tokens       </span> <span class="k-soft">today</span> 1.4M<span class="k-dim"> · </span><span class="k-soft">last 5h</span> 926k<span class="k-dim"> · </span><span class="k-soft">7 days</span> 9.2M<span class="k-dim"> · </span><span class="k-soft">30 days</span> 41.1M               <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               <span class="k-soft">opus-5 71% · sonnet-5-5 25% · haiku-5-5 4%</span>        <span class="k-dim">cached reads 246.7M</span> <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">╰─</span> <span class="k-dim">updated 14s ago</span> <span class="a-claude">───────────────────────────────────────────────────────────────────╯</span> <span class="k-frame">▐</span>
+                                                                                         <span class="k-frame">▐</span>
+ <span class="a-codex">╭─</span> <span class="b a-codex">Codex</span> <span class="a-codex">──────────────────────────────────────────────────────────────────────</span> <span class="k-soft">Plus</span> <span class="a-codex">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> Session (5h) <span class="f">██████████████████████████</span><span class="k-dim"><span class="f">██████████████████████████████████████</span></span>  293k <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span>              on track for 61% at reset                 <span class="k-dim">pace 12 %/h now · 12 %/h avg</span> <span class="a-codex">│</span>
+ <span class="a-codex">│</span> Weekly       <span class="f">██████████████████████████</span><span class="k-dim"><span class="f">██████████████████████████████████████</span></span>  2.1M <span class="a-codex">│</span>
+ <span class="a-codex">│</span>              on track for 66% at reset              <span class="k-dim">pace 9 %/day now · 10 %/day avg</span> <span class="a-codex">│</span>
+ <span class="a-codex">│</span>                                                                                     <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-soft">Tokens      </span> <span class="k-soft">today</span> 785k<span class="k-dim"> · </span><span class="k-soft">last 5h</span> 509k<span class="k-dim"> · </span><span class="k-soft">7 days</span> 5.1M<span class="k-dim"> · </span><span class="k-soft">30 days</span> 22.6M                <span class="a-codex">│</span>
+ <span class="a-codex">│</span>              <span class="k-soft">gpt-6-luna 100%</span>                                    <span class="k-dim">cached reads 135.7M</span> <span class="a-codex">│</span>
+ <span class="a-codex">╰─</span> <span class="k-dim">updated 14s ago</span> <span class="a-codex">───────────────────────────────────────────────────────────────────╯</span>
+
+ <span class="a-agy">╭─</span> <span class="b a-agy">Antigravity</span> <span class="a-agy">───────────────────────────────────────────────────────────────────────╮</span>
+ <span class="a-agy">│</span> Gemini · 5h           <span class="f">██████████████████████</span><span class="k-dim"><span class="f">█████████████████████████████████</span></span>  356k <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                       on track for 50% at reset       <span class="k-dim">pace 10 %/h now · 9.9 %/h avg</span> <span class="a-agy">│</span>
+ <span class="a-agy">│</span> Gemini · Weekly       <span class="f">██████████████████████</span><span class="k-dim"><span class="f">█████████████████████████████████</span></span>  2.1M <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                       on track for 13% at reset      <span class="k-dim">pace 2 %/day now · 2 %/day avg</span> <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                                                                                     <span class="a-agy">│</span>
+ <span class="k-soft">bar</span> <span class="k-dim">sent | received  ·  </span><span class="k-soft">r</span> <span class="k-dim">refresh  ·  </span><span class="k-soft">tab</span> <span class="k-dim">tabs  ·  </span><span class="k-soft">↑↓</span> <span class="k-dim">scroll  ·  </span><span class="k-soft">q</span> <span class="k-dim">quit</span></pre><pre class="frame frame-md" data-cols="64" data-rows="32" data-regions="[{&#34;x0&#34;:13,&#34;x1&#34;:18,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:19,&#34;x1&#34;:24,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:25,&#34;x1&#34;:30,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:31,&#34;x1&#34;:36,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:44,&#34;x1&#34;:50,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:52,&#34;x1&#34;:61,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0}]"> <span class="b"><span class="g">◐</span></span> <span class="b">limitly</span>   <span class="k-soft"> Use </span> <span class="b rv"> Tok </span> <span class="k-soft"> His </span> <span class="k-soft"> Set </span>        <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span> refresh</span>
+<span class="k-dim">────────────────────────────────────────────────────────────────</span>
+                                                               <span class="k-frame">▐</span>
+ <span class="a-claude">╭─</span> <span class="b a-claude">Claude Code</span> <span class="a-claude">────────────────────────────────────</span> <span class="k-soft">Max 5x</span> <span class="a-claude">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> Session (5h)  <span class="f">███████████████</span><span class="k-dim"><span class="f">██████████████████████</span></span>  756k <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               on track for 78% at reset   <span class="k-dim">pace 16 %/h avg</span> <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> Weekly        <span class="f">███████████████</span><span class="k-dim"><span class="f">██████████████████████</span></span>  3.9M <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               on track for 86% at reset                   <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> Weekly · Opus <span class="f">███████████████</span><span class="k-dim"><span class="f">██████████████████████</span></span>  2.7M <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               <span class="b">⚠ limit in ~8h 45m · 2d 20h before reset</span>    <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>                                                           <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-soft">Tokens       </span> <span class="k-soft">today</span> 1.4M<span class="k-dim"> · </span><span class="k-soft">last 5h</span> 926k<span class="k-dim"> · </span><span class="k-soft">7 days</span> 9.2M     <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               <span class="k-soft">opus-5 71%</span>              <span class="k-dim">cached reads 246.7M</span> <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">╰─</span> <span class="k-dim">updated 14s ago</span> <span class="a-claude">─────────────────────────────────────────╯</span> <span class="k-frame">▐</span>
+                                                               <span class="k-frame">▐</span>
+ <span class="a-codex">╭─</span> <span class="b a-codex">Codex</span> <span class="a-codex">────────────────────────────────────────────</span> <span class="k-soft">Plus</span> <span class="a-codex">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> Session (5h) <span class="f">███████████████</span><span class="k-dim"><span class="f">███████████████████████</span></span>  293k <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span>              on track for 61% at reset    <span class="k-dim">pace 12 %/h avg</span> <span class="a-codex">│</span>
+ <span class="a-codex">│</span> Weekly       <span class="f">███████████████</span><span class="k-dim"><span class="f">███████████████████████</span></span>  2.1M <span class="a-codex">│</span>
+ <span class="a-codex">│</span>              on track for 66% at reset  <span class="k-dim">pace 10 %/day avg</span> <span class="a-codex">│</span>
+ <span class="a-codex">│</span>                                                           <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-soft">Tokens      </span> <span class="k-soft">today</span> 785k<span class="k-dim"> · </span><span class="k-soft">last 5h</span> 509k<span class="k-dim"> · </span><span class="k-soft">7 days</span> 5.1M      <span class="a-codex">│</span>
+ <span class="a-codex">│</span>              <span class="k-soft">gpt-6-luna 100%</span>          <span class="k-dim">cached reads 135.7M</span> <span class="a-codex">│</span>
+ <span class="a-codex">╰─</span> <span class="k-dim">updated 14s ago</span> <span class="a-codex">─────────────────────────────────────────╯</span>
+
+ <span class="a-agy">╭─</span> <span class="b a-agy">Antigravity</span> <span class="a-agy">─────────────────────────────────────────────╮</span>
+ <span class="a-agy">│</span> Gemini · 5h           <span class="f">████████████</span><span class="k-dim"><span class="f">█████████████████</span></span>  356k <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                       on track for 50% at reset           <span class="a-agy">│</span>
+ <span class="a-agy">│</span> Gemini · Weekly       <span class="f">████████████</span><span class="k-dim"><span class="f">█████████████████</span></span>  2.1M <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                       on track for 13% at reset           <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                                                           <span class="a-agy">│</span>
+ <span class="k-soft">bar</span> <span class="k-dim">sent | received  ·  </span><span class="k-soft">r</span> <span class="k-dim">refresh  ·  </span><span class="k-soft">tab</span> <span class="k-dim">tabs  ·  </span><span class="k-soft">↑↓</span> <span class="k-dim">scroll</span></pre><pre class="frame frame-sm" data-cols="44" data-rows="40" data-regions="[{&#34;x0&#34;:5,&#34;x1&#34;:10,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:11,&#34;x1&#34;:16,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:17,&#34;x1&#34;:22,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:23,&#34;x1&#34;:28,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:34,&#34;x1&#34;:40,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:42,&#34;x1&#34;:43,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0}]"> <span class="b"><span class="g">◐</span></span>   <span class="k-soft"> Use </span> <span class="b rv"> Tok </span> <span class="k-soft"> His </span> <span class="k-soft"> Set </span>      <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span></span>
+<span class="k-dim">────────────────────────────────────────────</span>
+                                           <span class="k-frame">▐</span>
+ <span class="a-claude">╭─</span> <span class="b a-claude">Claude Code</span> <span class="a-claude">────────────────</span> <span class="k-soft">Max 5x</span> <span class="a-claude">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> Session (5h)  <span class="f">███████</span><span class="k-dim"><span class="f">██████████</span></span>  756k <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               ~78% at reset           <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> Weekly        <span class="f">███████</span><span class="k-dim"><span class="f">██████████</span></span>  3.9M <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               ~86% at reset           <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> Weekly · Opus <span class="f">███████</span><span class="k-dim"><span class="f">██████████</span></span>  2.7M <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               <span class="b">⚠ limit in ~8h 45m</span>      <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>                                       <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-soft">Tokens       </span> <span class="k-soft">today</span> 1.4M              <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>               <span class="k-soft">opus-5 71%</span>              <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">╰─</span> <span class="k-dim">updated 14s ago</span> <span class="a-claude">─────────────────────╯</span> <span class="k-frame">▐</span>
+                                           <span class="k-frame">▐</span>
+ <span class="a-codex">╭─</span> <span class="b a-codex">Codex</span> <span class="a-codex">────────────────────────</span> <span class="k-soft">Plus</span> <span class="a-codex">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> Session (5h) <span class="f">███████</span><span class="k-dim"><span class="f">███████████</span></span>  293k <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span>              ~61% at reset            <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> Weekly       <span class="f">███████</span><span class="k-dim"><span class="f">███████████</span></span>  2.1M <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span>              ~66% at reset            <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span>                                       <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> <span class="k-soft">Tokens      </span> <span class="k-soft">today</span> 785k               <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span>              <span class="k-soft">gpt-6-luna 100%</span>          <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">╰─</span> <span class="k-dim">updated 14s ago</span> <span class="a-codex">─────────────────────╯</span> <span class="k-frame">▐</span>
+                                           <span class="k-frame">▐</span>
+ <span class="a-agy">╭─</span> <span class="b a-agy">Antigravity</span> <span class="a-agy">─────────────────────────╮</span> <span class="k-frame">▐</span>
+ <span class="a-agy">│</span> Gemini · 5h           <span class="f">████</span><span class="k-dim"><span class="f">█████</span></span>  356k <span class="a-agy">│</span> <span class="k-frame">▐</span>
+ <span class="a-agy">│</span>                       ~50% at reset   <span class="a-agy">│</span>
+ <span class="a-agy">│</span> Gemini · Weekly       <span class="f">████</span><span class="k-dim"><span class="f">█████</span></span>  2.1M <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                       ~13% at reset   <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                                       <span class="a-agy">│</span>
+ <span class="a-agy">│</span> Claude &amp; GPT · 5h     <span class="k-line">░░░░░░░░░</span>     0 <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                       <span class="k-dim">no usage in th…</span> <span class="a-agy">│</span>
+ <span class="a-agy">│</span> Claude &amp; GPT · Weekly <span class="k-line">░░░░░░░░░</span>     0 <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                       <span class="k-dim">no usage in th…</span> <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                                       <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-soft">Tokens               </span> <span class="k-soft">today</span> 467k      <span class="a-agy">│</span>
+ <span class="a-agy">│</span>                       <span class="k-soft">gemini-4-carbo…</span> <span class="a-agy">│</span>
+ <span class="a-agy">╰─</span> <span class="k-dim">updated 14s ago</span> <span class="a-agy">─────────────────────╯</span>
+ <span class="k-soft">bar</span> <span class="k-dim">sent | received  ·  </span><span class="k-soft">r</span> <span class="k-dim">refresh</span></pre></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabs__panel tour__panel" id="tour-history" data-tab-label="History">
+          <h3 class="tabs__h">History</h3>
+          <div class="tour__grid">
+            <ul class="tour__list">
+              <li>One chart per tool: 24 hourly columns, 7 days, 3-day stretches or 13 weeks.</li>
+              <li>Pick the range with <kbd>[</kbd> <kbd>]</kbd> or a click.</li>
+              <li>The counts come from the logs your tools already keep, and stay even after a tool deletes them.</li>
+            </ul>
+            <div class="term term--tour">
+              <div class="term__bar" aria-hidden="true"><span class="term__dots"><i></i><i></i><i></i></span><span class="term__title">PowerShell</span></div>
+              <div class="term__body"><div class="term__in"><p class="term__prompt" aria-hidden="true"><span class="k-soft">PS C:\Users\you&gt;</span> limitly</p><div class="term__frames" aria-hidden="true" data-tour-frames><pre class="frame frame-lg" data-cols="90" data-rows="32" data-regions="[{&#34;x0&#34;:13,&#34;x1&#34;:20,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:21,&#34;x1&#34;:29,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:30,&#34;x1&#34;:39,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:40,&#34;x1&#34;:50,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:70,&#34;x1&#34;:76,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:78,&#34;x1&#34;:87,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:8,&#34;x1&#34;:13,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:14,&#34;x1&#34;:18,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:19,&#34;x1&#34;:24,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:25,&#34;x1&#34;:30,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:3}]"> <span class="b"><span class="g">◐</span></span> <span class="b">limitly</span>   <span class="k-soft"> Usage </span> <span class="k-soft"> Tokens </span> <span class="b rv"> History </span> <span class="k-soft"> Settings </span>                    <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span> refresh</span>
+<span class="k-dim">──────────────────────────────────────────────────────────────────────────────────────────</span>
+                                                                                         <span class="k-frame">▐</span>
+ <span class="k-dim">range</span>  <span class="k-soft"> 24h </span> <span class="b rv"> 7d </span> <span class="k-soft"> 30d </span> <span class="k-soft"> 90d </span>                                                           <span class="k-frame">▐</span>
+                                                                                         <span class="k-frame">▐</span>
+ <span class="a-claude">╭─</span> <span class="b a-claude">Claude Code</span> <span class="a-claude">──────────────────────────────────────────────────────────────</span> <span class="k-soft">Max 5x</span> <span class="a-claude">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>  <span class="k-dim">tokens per day · total 8.3M · best 2.2M</span>                                            <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">2.5M </span>▂▂▂▂▂▂▂▂▂▂                                             ▃▃▃▃▃▃▃▃▃▃              <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">     </span><span class="f s">██████████</span> <span class="f s">██████████</span>                                  <span class="f s">██████████</span>              <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">     </span><span class="f s">██████████</span> <span class="f s">██████████</span>                                  <span class="f s">██████████</span> ▇▇▇▇▇▇▇▇▇▇   <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">     </span><span class="f s">██████████</span> <span class="f s">██████████</span>                                  <span class="f s">██████████</span> <span class="f s">██████████</span>   <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">   0 </span><span class="f s">██████████</span> <span class="f s">██████████</span> ▅▅▅▅▅▅▅▅▅▅ ▄▄▄▄▄▄▄▄▄▄            <span class="f s">██████████</span> <span class="f s">██████████</span>   <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">            Thu        Fri        Sat        Sun        Mon        Tue        now</span>   <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">╰─────────────────────────────────────────────────────────────────────────────────────╯</span> <span class="k-frame">▐</span>
+                                                                                         <span class="k-frame">▐</span>
+ <span class="a-codex">╭─</span> <span class="b a-codex">Codex</span> <span class="a-codex">──────────────────────────────────────────────────────────────────────</span> <span class="k-soft">Plus</span> <span class="a-codex">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span>  <span class="k-dim">tokens per day · total 4.6M · best 1.2M</span>                                            <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> <span class="k-dim">  2M </span>                                                                               <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> <span class="k-dim">     </span>                                                                               <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">     </span><span class="f s">██████████</span> ▆▆▆▆▆▆▆▆▆▆                                  <span class="f s">██████████</span>              <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">     </span><span class="f s">██████████</span> <span class="f s">██████████</span>                                  <span class="f s">██████████</span> <span class="f s">██████████</span>   <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">   0 </span><span class="f s">██████████</span> <span class="f s">██████████</span> ▃▃▃▃▃▃▃▃▃▃ ▃▃▃▃▃▃▃▃▃▃            <span class="f s">██████████</span> <span class="f s">██████████</span>   <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">            Thu        Fri        Sat        Sun        Mon        Tue        now</span>   <span class="a-codex">│</span>
+ <span class="a-codex">╰─────────────────────────────────────────────────────────────────────────────────────╯</span>
+
+ <span class="a-agy">╭─</span> <span class="b a-agy">Antigravity</span> <span class="a-agy">───────────────────────────────────────────────────────────────────────╮</span>
+ <span class="a-agy">│</span>  <span class="k-dim">tokens per day · total 3.9M · best 962k</span>                                            <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-dim">  1M </span>           ▆▆▆▆▆▆▆▆▆▆                                  ▁▁▁▁▁▁▁▁▁▁              <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-dim">     </span>▇▇▇▇▇▇▇▇▇▇ <span class="f s">██████████</span>                       ▇▇▇▇▇▇▇▇▇▇ <span class="f s">██████████</span>              <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-dim">     </span><span class="f s">██████████</span> <span class="f s">██████████</span>                       <span class="f s">██████████</span> <span class="f s">██████████</span> ▃▃▃▃▃▃▃▃▃▃   <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-dim">     </span><span class="f s">██████████</span> <span class="f s">██████████</span>                       <span class="f s">██████████</span> <span class="f s">██████████</span> <span class="f s">██████████</span>   <span class="a-agy">│</span>
+ <span class="k-soft">[ ]</span> <span class="k-dim">range  ·  </span><span class="k-soft">r</span> <span class="k-dim">refresh  ·  </span><span class="k-soft">tab</span> <span class="k-dim">tabs  ·  </span><span class="k-soft">↑↓</span> <span class="k-dim">scroll  ·  </span><span class="k-soft">q</span> <span class="k-dim">quit</span></pre><pre class="frame frame-md" data-cols="64" data-rows="32" data-regions="[{&#34;x0&#34;:13,&#34;x1&#34;:18,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:19,&#34;x1&#34;:24,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:25,&#34;x1&#34;:30,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:31,&#34;x1&#34;:36,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:44,&#34;x1&#34;:50,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:52,&#34;x1&#34;:61,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:8,&#34;x1&#34;:13,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:14,&#34;x1&#34;:18,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:19,&#34;x1&#34;:24,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:25,&#34;x1&#34;:30,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:3}]"> <span class="b"><span class="g">◐</span></span> <span class="b">limitly</span>   <span class="k-soft"> Use </span> <span class="k-soft"> Tok </span> <span class="b rv"> His </span> <span class="k-soft"> Set </span>        <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span> refresh</span>
+<span class="k-dim">────────────────────────────────────────────────────────────────</span>
+                                                               <span class="k-frame">▐</span>
+ <span class="k-dim">range</span>  <span class="k-soft"> 24h </span> <span class="b rv"> 7d </span> <span class="k-soft"> 30d </span> <span class="k-soft"> 90d </span>                                 <span class="k-frame">▐</span>
+                                                               <span class="k-frame">▐</span>
+ <span class="a-claude">╭─</span> <span class="b a-claude">Claude Code</span> <span class="a-claude">────────────────────────────────────</span> <span class="k-soft">Max 5x</span> <span class="a-claude">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>  <span class="k-dim">tokens per day · total 8.3M · best 2.2M</span>                  <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">2.5M </span>▂▂▂▂▂▂                             ▃▃▃▃▃▃            <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">     </span><span class="f s">██████</span> <span class="f s">██████</span>                      <span class="f s">██████</span>            <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">     </span><span class="f s">██████</span> <span class="f s">██████</span>                      <span class="f s">██████</span> ▇▇▇▇▇▇     <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">     </span><span class="f s">██████</span> <span class="f s">██████</span>                      <span class="f s">██████</span> <span class="f s">██████</span>     <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">   0 </span><span class="f s">██████</span> <span class="f s">██████</span> ▅▅▅▅▅▅ ▄▄▄▄▄▄        <span class="f s">██████</span> <span class="f s">██████</span>     <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">        Thu    Fri    Sat    Sun    Mon    Tue    now</span>     <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">╰───────────────────────────────────────────────────────────╯</span> <span class="k-frame">▐</span>
+                                                               <span class="k-frame">▐</span>
+ <span class="a-codex">╭─</span> <span class="b a-codex">Codex</span> <span class="a-codex">────────────────────────────────────────────</span> <span class="k-soft">Plus</span> <span class="a-codex">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span>  <span class="k-dim">tokens per day · total 4.6M · best 1.2M</span>                  <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> <span class="k-dim">  2M </span>                                                     <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> <span class="k-dim">     </span>                                                     <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">     </span><span class="f s">██████</span> ▆▆▆▆▆▆                      <span class="f s">██████</span>            <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">     </span><span class="f s">██████</span> <span class="f s">██████</span>                      <span class="f s">██████</span> <span class="f s">██████</span>     <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">   0 </span><span class="f s">██████</span> <span class="f s">██████</span> ▃▃▃▃▃▃ ▃▃▃▃▃▃        <span class="f s">██████</span> <span class="f s">██████</span>     <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">        Thu    Fri    Sat    Sun    Mon    Tue    now</span>     <span class="a-codex">│</span>
+ <span class="a-codex">╰───────────────────────────────────────────────────────────╯</span>
+
+ <span class="a-agy">╭─</span> <span class="b a-agy">Antigravity</span> <span class="a-agy">─────────────────────────────────────────────╮</span>
+ <span class="a-agy">│</span>  <span class="k-dim">tokens per day · total 3.9M · best 962k</span>                  <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-dim">  1M </span>       ▆▆▆▆▆▆                      ▁▁▁▁▁▁            <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-dim">     </span>▇▇▇▇▇▇ <span class="f s">██████</span>               ▇▇▇▇▇▇ <span class="f s">██████</span>            <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-dim">     </span><span class="f s">██████</span> <span class="f s">██████</span>               <span class="f s">██████</span> <span class="f s">██████</span> ▃▃▃▃▃▃     <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-dim">     </span><span class="f s">██████</span> <span class="f s">██████</span>               <span class="f s">██████</span> <span class="f s">██████</span> <span class="f s">██████</span>     <span class="a-agy">│</span>
+ <span class="k-soft">[ ]</span> <span class="k-dim">range  ·  </span><span class="k-soft">r</span> <span class="k-dim">refresh  ·  </span><span class="k-soft">tab</span> <span class="k-dim">tabs  ·  </span><span class="k-soft">↑↓</span> <span class="k-dim">scroll  ·  </span><span class="k-soft">q</span> <span class="k-dim">quit</span></pre><pre class="frame frame-sm" data-cols="44" data-rows="40" data-regions="[{&#34;x0&#34;:5,&#34;x1&#34;:10,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:11,&#34;x1&#34;:16,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:17,&#34;x1&#34;:22,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:23,&#34;x1&#34;:28,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:34,&#34;x1&#34;:40,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:42,&#34;x1&#34;:43,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:8,&#34;x1&#34;:13,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:14,&#34;x1&#34;:18,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:19,&#34;x1&#34;:24,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:25,&#34;x1&#34;:30,&#34;y&#34;:3,&#34;kind&#34;:&#34;range&#34;,&#34;arg&#34;:3}]"> <span class="b"><span class="g">◐</span></span>   <span class="k-soft"> Use </span> <span class="k-soft"> Tok </span> <span class="b rv"> His </span> <span class="k-soft"> Set </span>      <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span></span>
+<span class="k-dim">────────────────────────────────────────────</span>
+                                           <span class="k-frame">▐</span>
+ <span class="k-dim">range</span>  <span class="k-soft"> 24h </span> <span class="b rv"> 7d </span> <span class="k-soft"> 30d </span> <span class="k-soft"> 90d </span>             <span class="k-frame">▐</span>
+                                           <span class="k-frame">▐</span>
+ <span class="a-claude">╭─</span> <span class="b a-claude">Claude Code</span> <span class="a-claude">────────────────</span> <span class="k-soft">Max 5x</span> <span class="a-claude">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span>  <span class="k-dim">tokens per day · total 8.3M · best …</span> <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">2.5M </span>▃▃▃ ▂▂▂             ▄▄▄          <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">     </span><span class="f s">███</span> <span class="f s">███</span>             <span class="f s">███</span> ▂▂▂      <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">     </span><span class="f s">███</span> <span class="f s">███</span>             <span class="f s">███</span> <span class="f s">███</span>      <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">   0 </span><span class="f s">███</span> <span class="f s">███</span> ▄▄▄ ▄▄▄     <span class="f s">███</span> <span class="f s">███</span>      <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">│</span> <span class="k-dim">     Thu Fri Sat Sun Mon Tue now</span>      <span class="a-claude">│</span> <span class="k-frame">▐</span>
+ <span class="a-claude">╰───────────────────────────────────────╯</span> <span class="k-frame">▐</span>
+                                           <span class="k-frame">▐</span>
+ <span class="a-codex">╭─</span> <span class="b a-codex">Codex</span> <span class="a-codex">────────────────────────</span> <span class="k-soft">Plus</span> <span class="a-codex">─╮</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span>  <span class="k-dim">tokens per day · total 4.6M · best …</span> <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> <span class="k-dim">  2M </span>                                 <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> <span class="k-dim">     </span>▃▃▃ ▂▂▂             ▃▃▃          <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> <span class="k-dim">     </span><span class="f s">███</span> <span class="f s">███</span>             <span class="f s">███</span> ▅▅▅      <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> <span class="k-dim">   0 </span><span class="f s">███</span> <span class="f s">███</span> ▃▃▃ ▂▂▂     <span class="f s">███</span> <span class="f s">███</span>      <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">│</span> <span class="k-dim">     Thu Fri Sat Sun Mon Tue now</span>      <span class="a-codex">│</span> <span class="k-frame">▐</span>
+ <span class="a-codex">╰───────────────────────────────────────╯</span> <span class="k-frame">▐</span>
+                                           <span class="k-frame">▐</span>
+ <span class="a-agy">╭─</span> <span class="b a-agy">Antigravity</span> <span class="a-agy">─────────────────────────╮</span> <span class="k-frame">▐</span>
+ <span class="a-agy">│</span>  <span class="k-dim">tokens per day · total 3.9M · best …</span> <span class="a-agy">│</span> <span class="k-frame">▐</span>
+ <span class="a-agy">│</span> <span class="k-dim">  1M </span>▁▁▁ ▇▇▇         ▁▁▁ ▂▂▂          <span class="a-agy">│</span> <span class="k-frame">▐</span>
+ <span class="a-agy">│</span> <span class="k-dim">     </span><span class="f s">███</span> <span class="f s">███</span>         <span class="f s">███</span> <span class="f s">███</span>          <span class="a-agy">│</span> <span class="k-frame">▐</span>
+ <span class="a-agy">│</span> <span class="k-dim">     </span><span class="f s">███</span> <span class="f s">███</span>         <span class="f s">███</span> <span class="f s">███</span> ▇▇▇      <span class="a-agy">│</span> <span class="k-frame">▐</span>
+ <span class="a-agy">│</span> <span class="k-dim">   0 </span><span class="f s">███</span> <span class="f s">███</span>     ▃▃▃ <span class="f s">███</span> <span class="f s">███</span> <span class="f s">███</span>      <span class="a-agy">│</span> <span class="k-frame">▐</span>
+ <span class="a-agy">│</span> <span class="k-dim">     Thu Fri Sat Sun Mon Tue now</span>      <span class="a-agy">│</span> <span class="k-frame">▐</span>
+ <span class="a-agy">╰───────────────────────────────────────╯</span> <span class="k-frame">▐</span>
+
+ <span class="a-grok">╭─</span> <span class="b a-grok">Grok</span> <span class="a-grok">────────────────────</span> <span class="k-soft">SuperGrok</span> <span class="a-grok">─╮</span>
+ <span class="a-grok">│</span>  <span class="k-dim">tokens per day · total 258k · best …</span> <span class="a-grok">│</span>
+ <span class="a-grok">│</span> <span class="k-dim">100k </span>                                 <span class="a-grok">│</span>
+ <span class="a-grok">│</span> <span class="k-dim">     </span>▆▆▆ ▅▅▅             ▅▅▅          <span class="a-grok">│</span>
+ <span class="a-grok">│</span> <span class="k-dim">     </span><span class="f s">███</span> <span class="f s">███</span>             <span class="f s">███</span> ▆▆▆      <span class="a-grok">│</span>
+ <span class="a-grok">│</span> <span class="k-dim">   0 </span><span class="f s">███</span> <span class="f s">███</span> ▃▃▃ ▃▃▃     <span class="f s">███</span> <span class="f s">███</span>      <span class="a-grok">│</span>
+ <span class="a-grok">│</span> <span class="k-dim">     Thu Fri Sat Sun Mon Tue now</span>      <span class="a-grok">│</span>
+ <span class="k-soft">[ ]</span> <span class="k-dim">range  ·  </span><span class="k-soft">r</span> <span class="k-dim">refresh  ·  </span><span class="k-soft">tab</span> <span class="k-dim">tabs</span></pre></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabs__panel tour__panel" id="tour-settings" data-tab-label="Settings">
+          <h3 class="tabs__h">Settings</h3>
+          <div class="tour__grid">
+            <ul class="tour__list">
+              <li>Choose which tools and which limits you see, plan badges, reset timers and the refresh interval.</li>
+              <li>Every change is saved the moment you make it, to a file on your computer.</li>
+              <li>Open several panels at once: they merge each other's changes within a couple of seconds.</li>
+            </ul>
+            <div class="term term--tour">
+              <div class="term__bar" aria-hidden="true"><span class="term__dots"><i></i><i></i><i></i></span><span class="term__title">PowerShell</span></div>
+              <div class="term__body"><div class="term__in"><p class="term__prompt" aria-hidden="true"><span class="k-soft">PS C:\Users\you&gt;</span> limitly</p><div class="term__frames" aria-hidden="true" data-tour-frames><pre class="frame frame-lg" data-cols="90" data-rows="32" data-regions="[{&#34;x0&#34;:13,&#34;x1&#34;:20,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:21,&#34;x1&#34;:29,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:30,&#34;x1&#34;:39,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:40,&#34;x1&#34;:50,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:70,&#34;x1&#34;:76,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:78,&#34;x1&#34;:87,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:3,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:4,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:5,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:6,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:4},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:7,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:5},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:10,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:8},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:12,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:10},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:15,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:13},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:16,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:14},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:17,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:15},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:18,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:16},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:20,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:18},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:23,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:21},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:24,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:22},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:25,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:23},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:26,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:24},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:27,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:25},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:28,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:26},{&#34;x0&#34;:0,&#34;x1&#34;:67,&#34;y&#34;:29,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:27}]"> <span class="b"><span class="g">◐</span></span> <span class="b">limitly</span>   <span class="k-soft"> Usage </span> <span class="k-soft"> Tokens </span> <span class="k-soft"> History </span> <span class="b rv"> Settings </span>                    <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span> refresh</span>
+<span class="k-dim">──────────────────────────────────────────────────────────────────────────────────────────</span>
+ <span class="b">General</span>  <span class="k-dim">changes are saved automatically</span> <span class="k-line">─────────────────────────</span>                      <span class="k-frame">▐</span>
+ <span class="b k-hi bg-sel">▸</span><span class="bg-sel">  </span><span class="b k-hi bg-sel">Refresh every</span><span class="bg-sel">                                         </span><span class="k-dim bg-sel">‹ </span><span class="b k-hi bg-sel">3 min</span><span class="k-dim bg-sel"> ›</span>                      <span class="k-frame">▐</span>
+    Show values as                                         <span class="k-dim">‹ </span><span class="b">used</span><span class="k-dim"> ›</span>                      <span class="k-frame">▐</span>
+    Reset time                                         <span class="k-dim">‹ </span><span class="b">relative</span><span class="k-dim"> ›</span>                      <span class="k-frame">▐</span>
+    Show the “updated” caption                                  <span class="b">[✓]</span>                      <span class="k-frame">▐</span>
+    Show tools that aren&#39;t installed                            <span class="k-dim">[ ]</span>                      <span class="k-frame">▐</span>
+                                                                                         <span class="k-frame">▐</span>
+ <span class="b">Updates</span>  <span class="k-dim">limitly </span> <span class="k-line">────────────────────────────────────────────────</span>                      <span class="k-frame">▐</span>
+    Install updates                                   <span class="k-dim">‹ </span><span class="b">automatic</span><span class="k-dim"> ›</span>                      <span class="k-frame">▐</span>
+     <span class="k-dim">development build: not updated automatically</span>                                        <span class="k-frame">▐</span>
+    <span class="b">Check for updates now</span>                                         <span class="k-dim"><span class="g">↵</span></span>                      <span class="k-frame">▐</span>
+                                                                                         <span class="k-frame">▐</span>
+ <span class="b">Data</span>  <span class="k-dim">kept on this computer</span> <span class="k-line">──────────────────────────────────────</span>                      <span class="k-frame">▐</span>
+    Record usage history                                        <span class="b">[✓]</span>
+    Count tokens from local logs                                <span class="b">[✓]</span>
+    Keep history for                                     <span class="k-dim">‹ </span><span class="b">1 year</span><span class="k-dim"> ›</span>
+    <span class="b">Rebuild token statistics</span>                                      <span class="k-dim"><span class="g">↵</span></span>
+     <span class="k-dim">recounts from the logs that still exist; hours whose logs are…</span>
+    <span class="b">Forget recorded data</span>                                          <span class="k-dim"><span class="g">↵</span></span>
+
+ <span class="b a-claude">Claude Code</span>  <span class="k-dim">~\.local\bin\claude.exe</span> <span class="k-line">─────────────────────────────</span>
+    Show on the dashboard                                       <span class="b">[✓]</span>
+    Plan badge                                                  <span class="b">[✓]</span>
+    Reset timers                                                <span class="b">[✓]</span>
+    Count tokens                                                <span class="b">[✓]</span>
+    Meter: Session (5h)                                         <span class="b">[✓]</span>
+    Meter: Weekly                                               <span class="b">[✓]</span>
+    Meter: Weekly · Opus                                        <span class="b">[✓]</span>
+
+ <span class="k-soft">↑↓</span> <span class="k-dim">select  ·  </span><span class="k-soft">space</span> <span class="k-dim">toggle  ·  </span><span class="k-soft">←→</span> <span class="k-dim">change  ·  </span><span class="k-soft">tab</span> <span class="k-dim">tabs  ·  </span><span class="k-soft">r</span> <span class="k-dim">refresh  ·  </span><span class="k-soft">q</span> <span class="k-dim">quit</span></pre><pre class="frame frame-md" data-cols="64" data-rows="32" data-regions="[{&#34;x0&#34;:13,&#34;x1&#34;:18,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:19,&#34;x1&#34;:24,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:25,&#34;x1&#34;:30,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:31,&#34;x1&#34;:36,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:44,&#34;x1&#34;:50,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:52,&#34;x1&#34;:61,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:3,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:4,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:5,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:6,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:4},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:7,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:5},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:10,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:8},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:12,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:10},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:15,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:13},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:16,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:14},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:17,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:15},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:18,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:16},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:20,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:18},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:23,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:21},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:24,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:22},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:25,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:23},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:26,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:24},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:27,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:25},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:28,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:26},{&#34;x0&#34;:0,&#34;x1&#34;:62,&#34;y&#34;:29,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:27}]"> <span class="b"><span class="g">◐</span></span> <span class="b">limitly</span>   <span class="k-soft"> Use </span> <span class="k-soft"> Tok </span> <span class="k-soft"> His </span> <span class="b rv"> Set </span>        <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span> refresh</span>
+<span class="k-dim">────────────────────────────────────────────────────────────────</span>
+ <span class="b">General</span>  <span class="k-dim">changes are saved automatically</span> <span class="k-line">────────────────────</span> <span class="k-frame">▐</span>
+ <span class="b k-hi bg-sel">▸</span><span class="bg-sel">  </span><span class="b k-hi bg-sel">Refresh every</span><span class="bg-sel">                                    </span><span class="k-dim bg-sel">‹ </span><span class="b k-hi bg-sel">3 min</span><span class="k-dim bg-sel"> ›</span> <span class="k-frame">▐</span>
+    Show values as                                    <span class="k-dim">‹ </span><span class="b">used</span><span class="k-dim"> ›</span> <span class="k-frame">▐</span>
+    Reset time                                    <span class="k-dim">‹ </span><span class="b">relative</span><span class="k-dim"> ›</span> <span class="k-frame">▐</span>
+    Show the “updated” caption                             <span class="b">[✓]</span> <span class="k-frame">▐</span>
+    Show tools that aren&#39;t installed                       <span class="k-dim">[ ]</span> <span class="k-frame">▐</span>
+                                                               <span class="k-frame">▐</span>
+ <span class="b">Updates</span>  <span class="k-dim">limitly </span> <span class="k-line">───────────────────────────────────────────</span> <span class="k-frame">▐</span>
+    Install updates                              <span class="k-dim">‹ </span><span class="b">automatic</span><span class="k-dim"> ›</span> <span class="k-frame">▐</span>
+     <span class="k-dim">development build: not updated automatically</span>              <span class="k-frame">▐</span>
+    <span class="b">Check for updates now</span>                                    <span class="k-dim"><span class="g">↵</span></span> <span class="k-frame">▐</span>
+                                                               <span class="k-frame">▐</span>
+ <span class="b">Data</span>  <span class="k-dim">kept on this computer</span> <span class="k-line">─────────────────────────────────</span> <span class="k-frame">▐</span>
+    Record usage history                                   <span class="b">[✓]</span>
+    Count tokens from local logs                           <span class="b">[✓]</span>
+    Keep history for                                <span class="k-dim">‹ </span><span class="b">1 year</span><span class="k-dim"> ›</span>
+    <span class="b">Rebuild token statistics</span>                                 <span class="k-dim"><span class="g">↵</span></span>
+     <span class="k-dim">recounts from the logs that still exist; hours whose log…</span>
+    <span class="b">Forget recorded data</span>                                     <span class="k-dim"><span class="g">↵</span></span>
+
+ <span class="b a-claude">Claude Code</span>  <span class="k-dim">~\.local\bin\claude.exe</span> <span class="k-line">────────────────────────</span>
+    Show on the dashboard                                  <span class="b">[✓]</span>
+    Plan badge                                             <span class="b">[✓]</span>
+    Reset timers                                           <span class="b">[✓]</span>
+    Count tokens                                           <span class="b">[✓]</span>
+    Meter: Session (5h)                                    <span class="b">[✓]</span>
+    Meter: Weekly                                          <span class="b">[✓]</span>
+    Meter: Weekly · Opus                                   <span class="b">[✓]</span>
+
+ <span class="k-soft">↑↓</span> <span class="k-dim">select  ·  </span><span class="k-soft">space</span> <span class="k-dim">toggle  ·  </span><span class="k-soft">←→</span> <span class="k-dim">change  ·  </span><span class="k-soft">tab</span> <span class="k-dim">tabs</span></pre><pre class="frame frame-sm" data-cols="44" data-rows="40" data-regions="[{&#34;x0&#34;:5,&#34;x1&#34;:10,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:11,&#34;x1&#34;:16,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:17,&#34;x1&#34;:22,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:23,&#34;x1&#34;:28,&#34;y&#34;:0,&#34;kind&#34;:&#34;tab&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:34,&#34;x1&#34;:40,&#34;y&#34;:0,&#34;kind&#34;:&#34;display&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:42,&#34;x1&#34;:43,&#34;y&#34;:0,&#34;kind&#34;:&#34;refresh&#34;,&#34;arg&#34;:0},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:3,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:1},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:4,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:2},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:5,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:3},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:6,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:4},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:7,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:5},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:10,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:8},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:12,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:10},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:15,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:13},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:16,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:14},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:17,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:15},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:18,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:16},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:20,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:18},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:23,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:21},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:24,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:22},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:25,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:23},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:26,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:24},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:27,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:25},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:28,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:26},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:29,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:27},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:32,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:30},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:33,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:31},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:34,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:32},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:35,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:33},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:36,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:34},{&#34;x0&#34;:0,&#34;x1&#34;:42,&#34;y&#34;:37,&#34;kind&#34;:&#34;row&#34;,&#34;arg&#34;:35}]"> <span class="b"><span class="g">◐</span></span>   <span class="k-soft"> Use </span> <span class="k-soft"> Tok </span> <span class="k-soft"> His </span> <span class="b rv"> Set </span>      <span class="k-soft"><span class="g">⇅</span> used</span>  <span class="k-soft"><span class="g">⟳</span></span>
+<span class="k-dim">────────────────────────────────────────────</span>
+ <span class="b">General</span>  <span class="k-dim">changes are saved automatically</span>  <span class="k-frame">▐</span>
+ <span class="b k-hi bg-sel">▸</span><span class="bg-sel">  </span><span class="b k-hi bg-sel">Refresh every</span><span class="bg-sel">                </span><span class="k-dim bg-sel">‹ </span><span class="b k-hi bg-sel">3 min</span><span class="k-dim bg-sel"> ›</span> <span class="k-frame">▐</span>
+    Show values as                <span class="k-dim">‹ </span><span class="b">used</span><span class="k-dim"> ›</span> <span class="k-frame">▐</span>
+    Reset time                <span class="k-dim">‹ </span><span class="b">relative</span><span class="k-dim"> ›</span> <span class="k-frame">▐</span>
+    Show the “updated” caption         <span class="b">[✓]</span> <span class="k-frame">▐</span>
+    Show tools that aren&#39;t installed   <span class="k-dim">[ ]</span> <span class="k-frame">▐</span>
+                                           <span class="k-frame">▐</span>
+ <span class="b">Updates</span>  <span class="k-dim">limitly </span> <span class="k-line">───────────────────────</span> <span class="k-frame">▐</span>
+    Install updates          <span class="k-dim">‹ </span><span class="b">automatic</span><span class="k-dim"> ›</span> <span class="k-frame">▐</span>
+     <span class="k-dim">development build: not updated autom…</span> <span class="k-frame">▐</span>
+    <span class="b">Check for updates now</span>                <span class="k-dim"><span class="g">↵</span></span> <span class="k-frame">▐</span>
+                                           <span class="k-frame">▐</span>
+ <span class="b">Data</span>  <span class="k-dim">kept on this computer</span> <span class="k-line">─────────────</span> <span class="k-frame">▐</span>
+    Record usage history               <span class="b">[✓]</span> <span class="k-frame">▐</span>
+    Count tokens from local logs       <span class="b">[✓]</span> <span class="k-frame">▐</span>
+    Keep history for            <span class="k-dim">‹ </span><span class="b">1 year</span><span class="k-dim"> ›</span> <span class="k-frame">▐</span>
+    <span class="b">Rebuild token statistics</span>             <span class="k-dim"><span class="g">↵</span></span> <span class="k-frame">▐</span>
+     <span class="k-dim">recounts from the logs that still ex…</span> <span class="k-frame">▐</span>
+    <span class="b">Forget recorded data</span>                 <span class="k-dim"><span class="g">↵</span></span> <span class="k-frame">▐</span>
+                                           <span class="k-frame">▐</span>
+ <span class="b a-claude">Claude Code</span>  <span class="k-dim">~\.local\bin\claude.exe</span> <span class="k-line">────</span> <span class="k-frame">▐</span>
+    Show on the dashboard              <span class="b">[✓]</span>
+    Plan badge                         <span class="b">[✓]</span>
+    Reset timers                       <span class="b">[✓]</span>
+    Count tokens                       <span class="b">[✓]</span>
+    Meter: Session (5h)                <span class="b">[✓]</span>
+    Meter: Weekly                      <span class="b">[✓]</span>
+    Meter: Weekly · Opus               <span class="b">[✓]</span>
+
+ <span class="b a-codex">Codex</span>  <span class="k-dim">~\AppData\Local\Programs\OpenAI\C…</span>
+    Show on the dashboard              <span class="b">[✓]</span>
+    Plan badge                         <span class="b">[✓]</span>
+    Reset timers                       <span class="b">[✓]</span>
+    Count tokens                       <span class="b">[✓]</span>
+    Meter: Session (5h)                <span class="b">[✓]</span>
+    Meter: Weekly                      <span class="b">[✓]</span>
+
+ <span class="k-soft">↑↓</span> <span class="k-dim">select  ·  </span><span class="k-soft">space</span> <span class="k-dim">toggle  ·  </span><span class="k-soft">←→</span> <span class="k-dim">change</span></pre></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="privacy" aria-labelledby="privacy-h">
+    <div class="wrap">
+      <header class="sec__head reveal">
+        <p class="sec__label">04 / Privacy</p>
+        <h2 id="privacy-h">What it reads, what it keeps, what it sends.</h2>
+        <p class="sec__lead">limitly never opens credential files and has no telemetry. Here is the whole picture.</p>
+      </header>
+      <div class="grid grid--three">
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">Reads</h3><div class="fcard__body"><p>Counters, the model name and the time of each request, from the logs your tools already keep: <code>~/.claude/projects</code>, <code>~/.codex/sessions</code>, <code>~/.copilot/session-state</code>, <code>~/.grok/agent-host/sessions</code> and <code>~/.gemini/antigravity-cli/brain</code>. Never a prompt, an answer, a file name or a project path.</p></div></article>
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">Keeps</h3><div class="fcard__body"><p>The percentage and reset time of every reading, and token totals per hour and model, in <code>%LOCALAPPDATA%\limitly\data</code>. You choose how long: 30 days, 90 days, 1 year or forever. Settings can erase it all.</p></div></article>
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">Sends</h3><div class="fcard__body"><p>limitly itself only talks to GitHub: a check for a newer release, a HEAD request at most every 12 hours that shows GitHub your IP address and the limitly version, and the release download when you update. The tools it runs talk to their own vendors, as they always do.</p></div></article>
+      </div>
+      <div class="grid grid--two grid--after">
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">Updates are automatic by default</h3><div class="fcard__body"><p>limitly downloads the release, checks its SHA-256 against <code>checksums.txt</code> and, with <code>limitly update</code>, runs the new program's <code>--version</code> before it replaces the old one. Switch to notify only, or off, in Settings, or set <code>LIMITLY_NO_UPDATE_CHECK=1</code>.</p></div></article>
+        <article class="fcard fcard--plain reveal"><h3 class="fcard__title">This website</h3><div class="fcard__body"><p>No cookies, no analytics and no third-party requests: the page can only load files from its own address.</p></div></article>
+      </div>
+    </div>
+  </section>
+
   <section class="sec" id="install" aria-labelledby="install-h">
     <div class="wrap">
-      <header class="sec__head">
-        <p class="sec__label">02 / Install</p>
+      <header class="sec__head reveal">
+        <p class="sec__label">05 / Install</p>
         <h2 id="install-h">Install in one line.</h2>
         <p class="sec__lead">No administrator rights. Open a new terminal afterwards and run <code>limitly</code>.</p>
       </header>
@@ -272,12 +721,12 @@
       </div>
       <p class="panel__note">macOS and Linux: archives are built for amd64 and arm64, but only Windows is tested and has an installer so far. GitHub Copilot support is Windows only.</p>
 
-      <div class="grid grid--two">
-        <article class="fcard fcard--plain">
+      <div class="grid grid--two grid--after">
+        <article class="fcard fcard--plain reveal">
           <h3 class="fcard__title">Update</h3>
           <div class="fcard__body"><p><code>limitly update</code> installs the newest release; <code>limitly update --check</code> only looks. Updates are automatic by default: Settings lets you switch to notify only, or off.</p></div>
         </article>
-        <article class="fcard fcard--plain">
+        <article class="fcard fcard--plain reveal">
           <h3 class="fcard__title">Uninstall</h3>
           <div class="fcard__body">
             <p>Run the command below. It removes the program and its PATH entry and keeps your settings.</p>
@@ -287,6 +736,91 @@
             </div>
           </div>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="keys" aria-labelledby="keys-h">
+    <div class="wrap">
+      <header class="sec__head reveal">
+        <p class="sec__label">06 / Keys</p>
+        <h2 id="keys-h">Keys and commands.</h2>
+        <p class="sec__lead">The panel needs no manual, but here is all of it.</p>
+      </header>
+      <div class="grid grid--two">
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">In the panel</h3>
+          <dl class="kv">
+            <div><dt><kbd>tab</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>switch tab (<kbd>shift</kbd>+<kbd>tab</kbd> goes back; in Settings <kbd>←</kbd> <kbd>→</kbd> change the value)</dd></div>
+            <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>jump to a tab</dd></div>
+            <div><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>History: shorter or longer range</dd></div>
+            <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>scroll (also <kbd>j</kbd> <kbd>k</kbd>, <kbd>pgup</kbd> <kbd>pgdn</kbd>, <kbd>home</kbd> <kbd>end</kbd>)</dd></div>
+            <div><dt><kbd>space</kbd> <kbd>enter</kbd></dt><dd>change the selected setting</dd></div>
+            <div><dt><kbd>r</kbd></dt><dd>refresh everything now</dd></div>
+            <div><dt><kbd>v</kbd></dt><dd>switch between used and left</dd></div>
+            <div><dt><kbd>u</kbd></dt><dd>install the new version, when there is one</dd></div>
+            <div><dt><kbd>q</kbd></dt><dd>quit</dd></div>
+          </dl>
+        </article>
+        <article class="fcard fcard--plain reveal">
+          <h3 class="fcard__title">On the command line</h3>
+          <dl class="kv">
+            <div><dt><code>limitly</code></dt><dd>open the panel</dd></div>
+            <div><dt><code>limitly --json</code></dt><dd>fresh data as JSON (add <code>--cached</code> for the cache only)</dd></div>
+            <div><dt><code>limitly --once</code></dt><dd>a one-shot text summary</dd></div>
+            <div><dt><code>limitly update</code></dt><dd>install the newest release (<code>--check</code> only looks, <code>--version vX.Y.Z</code> picks one)</dd></div>
+            <div><dt><code>limitly doctor</code></dt><dd>what was detected, from where, and how long each source took</dd></div>
+            <div><dt><code>limitly config</code></dt><dd>print the path of the settings file</dd></div>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq" aria-labelledby="faq-h">
+    <div class="wrap wrap--narrow">
+      <header class="sec__head reveal">
+        <p class="sec__label">07 / FAQ</p>
+        <h2 id="faq-h">Questions.</h2>
+      </header>
+      <div class="faq">
+        <details class="reveal">
+          <summary>Does it use my quota?</summary>
+          <p>It only asks for usage numbers. For Claude Code, <code>/usage</code> is a local command, so there is no model call. GitHub Copilot's own <code>-p "/usage"</code> would cost a call, so limitly reads its interactive <code>/usage</code> screen instead.</p>
+        </details>
+        <details class="reveal">
+          <summary>What does it read from my computer?</summary>
+          <p>Counters, the model name and the time of each request from your tools' own logs, and never a prompt, an answer or a path. See Privacy above.</p>
+        </details>
+        <details class="reveal">
+          <summary>Is it open source?</summary>
+          <p>No: it is source available. The PolyForm Noncommercial License 1.0.0 lets you use, copy, modify and share it for noncommercial purposes (personal use, study, hobby projects, nonprofits, schools, research, public institutions), but not to make a profit.</p>
+        </details>
+        <details class="reveal">
+          <summary>Does it work on macOS and Linux?</summary>
+          <p>Release archives are built for macOS and Linux, on amd64 and arm64, but only Windows is tested and has an installer so far. GitHub Copilot support needs Windows.</p>
+        </details>
+        <details class="reveal">
+          <summary>Why does a limit say "collecting data"?</summary>
+          <p>The forecast needs a few readings. limitly records the percentage each time it refreshes, so it takes a little while after the first run.</p>
+        </details>
+        <details class="reveal">
+          <summary>How do I turn off the version check?</summary>
+          <p>In Settings, set Install updates to off. Or set <code>LIMITLY_NO_UPDATE_CHECK=1</code>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="cta-h">
+    <div class="wrap">
+      <h2 id="cta-h">See your limits before the next prompt fails.</h2>
+      <div class="install">
+        <div class="install__box">
+          <code class="install__cmd" id="cmd-cta">irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex</code>
+          <button type="button" class="btn btn--copy" data-copy="#cmd-cta" data-done="Copied" hidden>Copy</button>
+        </div>
+        <p class="install__note">PowerShell 5.1 or 7 · no administrator rights</p>
       </div>
     </div>
   </section>
@@ -307,6 +841,5 @@
 </footer>
 </body>
 </html>
-
 
 

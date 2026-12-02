@@ -58,7 +58,8 @@ func TestCopyAvoidsClaimsThatAreNotTrue(t *testing.T) {
 						break
 					}
 					at := i + j
-					if !(strings.HasSuffix(low[:at], "not ") || strings.HasSuffix(low[:at], "no es ") || strings.HasSuffix(low[:at], "ni ")) {
+					if !(strings.HasSuffix(low[:at], "not ") || strings.HasSuffix(low[:at], "no es ") || strings.HasSuffix(low[:at], "ni ") ||
+						strings.HasSuffix(low[:at], "is it ") || strings.HasSuffix(low[:at], "¿es ")) { // a question about it is fine
 						t.Errorf("%s %q calls the project %q", lg.Code, k, phrase)
 					}
 					i = at + len(phrase)
@@ -189,7 +190,7 @@ func TestEveryCopyKeyIsUsed(t *testing.T) {
 	for k := range cp {
 		if !strings.Contains(src, `"`+k+`"`) {
 			// providers.* notes are looked up through a field, not a literal
-			if strings.HasPrefix(k, "prov.") || strings.HasPrefix(k, "nav.") {
+			if strings.HasPrefix(k, "prov.") || strings.HasPrefix(k, "nav.") || strings.HasPrefix(k, "feat.") || strings.HasPrefix(k, "faq.") {
 				continue
 			}
 			t.Errorf("copy key %q is not used by the page", k)

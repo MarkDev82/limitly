@@ -210,3 +210,79 @@ p { margin: 0 0 1em; }
   .caret { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ---- features, privacy, keys: frames with the title on the border ---- */
+.grid--feat { grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grid--feat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1040px) { .grid--feat { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.grid--three { grid-template-columns: 1fr; }
+@media (min-width: 900px) { .grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.grid--after { margin-top: 34px; }
+.fcard--plain { transition: border-color 0.2s; }
+.fcard--plain:hover { border-color: var(--ctl); }
+.fcard--plain .fcard__body p { margin: 0 0 1em; }
+.fcard--plain .fcard__body p:last-child { margin-bottom: 0; }
+.fcard--plain kbd { display: inline-block; min-width: 1.6em; padding: 0 6px; border: 1px solid var(--ctl); border-radius: 4px; text-align: center; font-size: 12px; line-height: 1.5; }
+.kv { margin: 0; display: grid; gap: 10px; font-size: 14px; }
+.kv > div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 8px 16px; align-items: baseline; }
+.kv dt { margin: 0; color: var(--text); }
+.kv dd { margin: 0; }
+.kv kbd { display: inline-block; min-width: 1.6em; padding: 0 6px; border: 1px solid var(--ctl); border-radius: 4px; text-align: center; font-size: 12px; line-height: 1.5; }
+.kv code { font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .kv > div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---- the tour ---- */
+.tabs--tour .tabs__panel { margin: 0; }
+.tour__grid { display: grid; gap: 28px; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 1000px) { .tour__grid { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 40px; } }
+.tour__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; font-size: 15px; }
+.tour__list li { position: relative; padding-left: 22px; }
+.tour__list li::before { content: ">"; position: absolute; left: 0; color: var(--dim); }
+.term--tour { width: 100%; }
+.tabs--tour .tabs__panel:not(:last-child) { margin-bottom: 56px; }
+.js .tabs--tour .tabs__panel { margin-bottom: 0; }
+
+/* ---- questions ---- */
+.wrap--narrow { width: min(100% - 2 * var(--gutter), 820px); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq details:first-child { border-top: 1px solid var(--line); }
+.faq summary { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px 2px; color: var(--text); font-weight: 700; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; color: var(--dim); font-weight: 400; }
+.faq details[open] summary::after { content: "−"; color: var(--text); }
+.faq summary:hover { color: #fff; }
+.faq details p { margin: 0 0 20px; max-width: 64ch; font-size: 15px; }
+
+/* ---- the last call ---- */
+.final { padding: clamp(72px, 10vw, 128px) 0; border-top: 1px solid var(--line); }
+.final h2 { max-width: 20ch; margin-bottom: 36px; font-size: clamp(30px, 5.4vw, 52px); line-height: 1.08; letter-spacing: -0.02em; }
+
+/* ---- the live terminal of the hero ---- */
+.term__pause { margin-left: auto; min-height: 24px; padding: 0 10px; border: 1px solid var(--ctl); border-radius: 4px; background: transparent; color: var(--soft); font: 400 12px/1 var(--mono); cursor: pointer; }
+.term__pause:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+.term__in { position: relative; }
+.term__frames { transition: opacity 0.14s; }
+.term__frames[data-state="hidden"] { visibility: hidden; }
+.term__frames[data-state="fade"] { opacity: 0; }
+.term__layer { position: absolute; inset: 0; font: 400 var(--fs) / var(--lh) var(--mono); pointer-events: none; }
+.term__layer > [role="tablist"], .term__layer .rng, .term__layer .dsp { display: contents; }
+.term__layer button { position: absolute; left: calc(var(--x) * 1ch); top: calc((var(--y) + 1) * var(--lh) - (max(var(--lh), 24px) - var(--lh)) / 2); width: calc(var(--w) * 1ch); height: max(var(--lh), 24px); padding: 0; border: 0; border-radius: 3px; background: transparent; color: transparent; font: inherit; cursor: pointer; pointer-events: auto; }
+.term__layer button:hover { background: rgb(234 236 240 / 0.1); }
+.term__layer button:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
+
+/* ---- header on small screens: the section links give way, GitHub stays ---- */
+@media (max-width: 760px) { .nav__sec { display: none; } }
+.nav a[aria-current="true"] { color: var(--text); }
+
+/* ---- sections appear softly, once ---- */
+.js .reveal { opacity: 0; transform: translateY(10px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.js .reveal.in { opacity: 1; transform: none; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+  .term__frames { transition: none; }
+}
+
+/* inline code in prose stays on one line (so --version is never cut after its first hyphen) */
+p code, li code, dd code { white-space: nowrap; }
