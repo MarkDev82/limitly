@@ -168,7 +168,7 @@ func TestTokenLinesUnderTheMeters(t *testing.T) {
 	runForecast(t, m)
 	runTokens(t, m)
 	out := plain(m)
-	for _, want := range []string{"today", "last 5h", "7 days", "30 days", "last 24 h", "opus-5", "cached reads", "tokens from local logs"} {
+	for _, want := range []string{"today", "last 5h", "7 days", "30 days", "last 24 h", "opus-5", "cached reads"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q:\n%s", want, out)
 		}

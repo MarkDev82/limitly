@@ -63,7 +63,7 @@ The **Tokens** tab keeps the main tab clean and answers two questions per tool.
 
 ![limitly tokens view](docs/tokens.png)
 
-- **When will this limit run out?** Under every limit, a bar shows where it is (`█`) and where it is headed at the current pace (`▒`), and one line says what that means: `on track for 74% at reset`, or `⚠ limit in ~8h 43m (22:43) · 2d 20h before reset`. The estimate extrapolates the percentage the tool itself reports (from the readings limitly records, see History), not tokens: the limits weigh models, caching and peak hours in ways nobody can see from outside, so only the provider's own percentage is "what runs out". It says `collecting data` until it has seen enough, never counts down from a stale reading, and does not flip between verdicts on rounding noise.
+- **When will this limit run out?** Under every limit, one line says where it is headed at the current pace: `on track for 74% at reset`, or `⚠ limit in ~8h 43m (22:43) · 2d 20h before reset`. The estimate extrapolates the percentage the tool itself reports (from the readings limitly records, see History), not tokens: the limits weigh models, caching and peak hours in ways nobody can see from outside, so only the provider's own percentage is "what runs out". It says `collecting data` until it has seen enough, never counts down from a stale reading, and does not flip between verdicts on rounding noise.
 - **How many tokens?** Today, the last 5 hours, 7 and 30 days, a 24-hour sparkline, the share of each model and the cache reads on their own. *New* tokens are fresh input + cache writes + output; cache reads are listed separately because they would drown everything else.
 
 ### History

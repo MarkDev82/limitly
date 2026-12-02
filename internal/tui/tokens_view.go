@@ -1,13 +1,11 @@
 package tui
 
 import (
-	"fmt"
 	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/MarkDev82/limitly/internal/chart"
 	"github.com/MarkDev82/limitly/internal/config"
 	"github.com/MarkDev82/limitly/internal/engine"
 	"github.com/MarkDev82/limitly/internal/forecast"
@@ -174,40 +172,7 @@ func (m *model) tokensCard(d engine.Detected, w int) []string {
 
 // tokensCaption is the freshness caption of Usage plus how long history has been recorded.
 func (m *model) tokensCaption(id string, snap usage.Snapshot, have bool) string {
-	base := m.caption(id, snap, have)
-	parts := []string{}
-	if h := m.historyCaption(id); h != "" {
-		parts = append(parts, h)
-	}
-	if st, ok := m.tokView[id]; ok && st.Have && m.cfg.TrackTokens {
-		parts = append(parts, "tokens from local logs")
-	}
-	if len(parts) > 0 && have && snap.HasData() {
-		h := strings.Join(parts, " · ")
-		if base != "" {
-			return base + dim(" · "+h)
-		}
-		return dim(h)
-	}
-	return base
-}
-
-// historyCaption words how long readings have been recorded for a provider.
-func (m *model) historyCaption(id string) string {
-	first := m.firstSeen[id]
-	if first.IsZero() {
-		return ""
-	}
-	days := int(m.now.Sub(first).Hours() / 24)
-	switch {
-	case days < 1:
-		return "history since today"
-	case days == 1:
-		return "history 1 day"
-	case days < 60:
-		return fmt.Sprintf("history %d days", days)
-	}
-	return fmt.Sprintf("history %d months", days/30)
+	return m.caption(id, snap, have)
 }
 
 // forecastRows draws, for each visible meter, a bar that shows where the percentage is and
@@ -250,19 +215,9 @@ func (m *model) forecastMeterRows(id string, vis []usage.Meter, lw, bw, inner in
 		}
 		used, _ := mt.Effective(m.now)
 		res, have := m.forecast[id][mt.ID]
-		proj := used
-		if have {
-			switch res.State {
-			case forecast.Safe:
-				if res.HaveReset && res.ProjectedAtReset >= 0 {
-					proj = max(used, res.ProjectedAtReset)
-				}
-			case forecast.Warn, forecast.Exhausted:
-				proj = 100
-			}
-		}
+		// the same bar as the Usage tab: the forecast is in the words below, not in the bar
 		pct := padLeft(emphasize(pctText(used), used), pctW)
-		rows = append(rows, fit(mt.Label, lw)+" "+chart.Projection(bw, used, proj)+" "+pct)
+		rows = append(rows, fit(mt.Label, lw)+" "+bar(bw, used, nil)+" "+pct)
 		rows = append(rows, strings.Repeat(" ", lw+1)+m.verdictLine(res, have, clock, inner-lw-1))
 	}
 	return rows
@@ -290,20 +245,10 @@ func (m *model) verdictLine(r forecast.Result, have bool, clock func(time.Time) 
 	}
 	var styled string
 	switch r.State {
-	case forecast.Warn:
-		if r.UntilExhaust <= 30*time.Minute {
-			styled = reverse(text)
-		} else {
-			styled = bold(text)
-		}
-	case forecast.Exhausted:
-		styled = reverse(text)
+	case forecast.Warn, forecast.Exhausted:
+		styled = bold(text) // the only wording that stands out: a limit that will run out
 	case forecast.Safe:
-		p := r.Used
-		if r.HaveReset && r.ProjectedAtReset >= 0 {
-			p = r.ProjectedAtReset
-		}
-		styled = emphasize(text, p)
+		styled = text
 	default:
 		styled = dim(text)
 	}

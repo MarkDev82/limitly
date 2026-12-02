@@ -53,7 +53,7 @@ La pestaña **Tokens** mantiene limpia la principal y responde a dos preguntas p
 
 ![vista de tokens de limitly](docs/tokens.png)
 
-- **¿Cuándo se acaba este límite?** Bajo cada límite, una barra muestra dónde está (`█`) y hacia dónde va al ritmo actual (`▒`), y una línea lo explica: `on track for 74% at reset` o `⚠ limit in ~8h 43m (22:43) · 2d 20h before reset`. La estimación extrapola el porcentaje que informa la propia herramienta (a partir de las lecturas que limitly guarda, ver History), no los tokens: los límites ponderan modelos, caché y horas punta de forma que nadie ve desde fuera, así que solo el porcentaje del proveedor es "lo que se acaba". Dice `collecting data` hasta tener datos suficientes, nunca hace cuenta atrás con una lectura vieja y no cambia de veredicto por ruido de redondeo.
+- **¿Cuándo se acaba este límite?** Bajo cada límite, una línea dice hacia dónde va al ritmo actual: `on track for 74% at reset` o `⚠ limit in ~8h 43m (22:43) · 2d 20h before reset`. La estimación extrapola el porcentaje que informa la propia herramienta (a partir de las lecturas que limitly guarda, ver History), no los tokens: los límites ponderan modelos, caché y horas punta de forma que nadie ve desde fuera, así que solo el porcentaje del proveedor es "lo que se acaba". Dice `collecting data` hasta tener datos suficientes, nunca hace cuenta atrás con una lectura vieja y no cambia de veredicto por ruido de redondeo.
 - **¿Cuántos tokens?** Hoy, últimas 5 horas, 7 y 30 días, una minigráfica de 24 horas, el reparto por modelo y las lecturas de caché aparte. Tokens *nuevos* = entrada fresca + escrituras de caché + salida; las lecturas de caché van aparte porque taparían todo lo demás.
 
 ### History

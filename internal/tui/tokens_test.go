@@ -64,7 +64,7 @@ func TestTokensTabShowsEveryMeter(t *testing.T) {
 	}
 }
 
-func TestWarnIsBoldWithTheWarningSignAndExhaustedIsReverse(t *testing.T) {
+func TestWarnAndExhaustedAreBoldNeverReverse(t *testing.T) {
 	m := tokensFixture(t)
 	// the weekly meter climbs 8 points an hour and sits at 92%: out in about an hour, long before the reset
 	seed(t, m, "claude", "seven_day", 10080, fixedNow.Add(60*time.Hour), 60, 92, 4*time.Hour, 15*time.Minute)
@@ -88,12 +88,6 @@ func TestWarnIsBoldWithTheWarningSignAndExhaustedIsReverse(t *testing.T) {
 	if sgrHas(warnLine, 7) {
 		t.Errorf("a limit an hour away is bold, not reverse: %q", warnLine)
 	}
-	// inside half an hour it is reverse as well
-	soon := forecast.Result{State: forecast.Warn, UntilExhaust: 20 * time.Minute, ExhaustAt: fixedNow.Add(20 * time.Minute), Confidence: forecast.High}
-	if l := m.verdictLine(soon, true, func(t time.Time) string { return "12:20" }, 60); !sgrHas(l, 7) {
-		t.Errorf("a limit within 30 minutes is reverse: %q", l)
-	}
-
 	// exhausted
 	s := m.snaps["claude"]
 	s.Meters[1].UsedPct = 100
@@ -106,8 +100,8 @@ func TestWarnIsBoldWithTheWarningSignAndExhaustedIsReverse(t *testing.T) {
 			exLine = l
 		}
 	}
-	if exLine == "" || !sgrHas(exLine, 7) {
-		t.Errorf("an exhausted meter is reverse: %q", exLine)
+	if exLine == "" || !sgrHas(exLine, 1) || sgrHas(exLine, 7) {
+		t.Errorf("an exhausted meter is bold, never reverse: %q", exLine)
 	}
 }
 
