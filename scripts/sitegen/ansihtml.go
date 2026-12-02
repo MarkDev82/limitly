@@ -163,10 +163,14 @@ func splitLine(line string) ([]segment, error) {
 	return segs, nil
 }
 
-// lineHTML renders one frame line. Trailing blanks without a style are dropped; every character
-// in uncovered (the ones the font lacks) goes in a one-cell box so a fallback font cannot shift
-// the grid.
-func lineHTML(line string, uncovered map[rune]bool) (string, error) {
+// renderOpts say how a frame is turned into HTML.
+type renderOpts struct {
+	uncovered map[rune]bool // the characters the font lacks: each goes in a one-cell box
+	stacked   bool          // bars are stacked in columns (History): blocks fill the whole row, with no gap
+}
+
+// lineHTML renders one frame line. Trailing blanks without a style are dropped.
+func lineHTML(line string, o renderOpts) (string, error) {
 	segs, err := splitLine(line)
 	if err != nil {
 		return "", err
@@ -187,7 +191,7 @@ func lineHTML(line string, uncovered map[rune]bool) (string, error) {
 		if s.class != "" {
 			b.WriteString(`<span class="` + s.class + `">`)
 		}
-		b.WriteString(textHTML(s.text, uncovered))
+		b.WriteString(textHTML(s.text, o))
 		if s.class != "" {
 			b.WriteString(`</span>`)
 		}
@@ -195,7 +199,25 @@ func lineHTML(line string, uncovered map[rune]bool) (string, error) {
 	return b.String(), nil
 }
 
-func textHTML(t string, uncovered map[rune]bool) string {
+// leftBlock gives the eighths of a left partial block (▉ is 7/8 ... ▏ is 1/8).
+func leftBlock(r rune) int {
+	if r >= '▉' && r <= '▏' {
+		return int('▐' - r)
+	}
+	return 0
+}
+
+// textHTML escapes a run of text and wraps three things. A run of full blocks goes in a box
+// painted with the colour, and so does a left partial block (a box of that many eighths of a cell):
+// the glyphs of adjacent blocks are drawn at fractional pixels and show hairline seams, and the
+// boxes paint over them; as in the author's terminal, the bars of consecutive rows leave a thin
+// gap between them (unless the blocks are stacked columns). A character the font lacks goes in a
+// one-cell box.
+func textHTML(t string, o renderOpts) string {
+	full := "f"
+	if o.stacked {
+		full = "f s"
+	}
 	var b strings.Builder
 	start := 0
 	flush := func(end int) {
@@ -205,7 +227,22 @@ func textHTML(t string, uncovered map[rune]bool) string {
 	}
 	for i := 0; i < len(t); {
 		r, n := utf8.DecodeRuneInString(t[i:])
-		if uncovered[r] {
+		switch {
+		case r == '█':
+			flush(i)
+			j := i
+			for j < len(t) && strings.HasPrefix(t[j:], "█") {
+				j += n
+			}
+			b.WriteString(`<span class="` + full + `">` + t[i:j] + `</span>`)
+			start = j
+			i = j
+			continue
+		case !o.stacked && leftBlock(r) > 0:
+			flush(i)
+			b.WriteString(fmt.Sprintf(`<span class="h h%d">%s</span>`, leftBlock(r), string(r)))
+			start = i + n
+		case o.uncovered[r]:
 			flush(i)
 			b.WriteString(`<span class="g">` + string(r) + `</span>`)
 			start = i + n

@@ -103,7 +103,7 @@ func renderFrame(sc sizeClass, v view, uncovered map[rune]bool) ([]byte, error) 
 		if w := ansi.StringWidth(l); w > sc.cols {
 			return nil, fmt.Errorf("%s/%s: line %d is %d wide, over %d", sc.name, v.name, i+1, w, sc.cols)
 		}
-		h, err := lineHTML(l, uncovered)
+		h, err := lineHTML(l, renderOpts{uncovered: uncovered, stacked: v.tab == "history"})
 		if err != nil {
 			return nil, fmt.Errorf("%s/%s line %d: %w", sc.name, v.name, i+1, err)
 		}
@@ -120,8 +120,8 @@ func renderFrame(sc sizeClass, v view, uncovered map[rune]bool) ([]byte, error) 
 	if err != nil {
 		return nil, err
 	}
-	out := fmt.Sprintf(`<pre class="frame" data-cols="%d" data-rows="%d" data-regions="%s">%s</pre>`+"\n",
-		sc.cols, sc.rows, html.EscapeString(string(js)), b.String())
+	out := fmt.Sprintf(`<pre class="frame frame-%s" data-cols="%d" data-rows="%d" data-regions="%s">%s</pre>`+"\n",
+		sc.name, sc.cols, sc.rows, html.EscapeString(string(js)), b.String())
 	return []byte(out), nil
 }
 

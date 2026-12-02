@@ -1,0 +1,215 @@
+package main
+
+import (
+	"bytes"
+	"embed"
+	"encoding/json"
+	"fmt"
+	"html"
+	"html/template"
+	"regexp"
+	"strings"
+)
+
+//go:embed copy/*.json
+var copyFS embed.FS
+
+//go:embed page.gohtml
+var pageSource string
+
+// defaultSiteURL is where the site lives until it gets its own domain: it is the only place the
+// address is written (canonical links, hreflang, the sitemap), so moving is one value and a regeneration.
+const defaultSiteURL = "https://limitly-cli.vercel.app"
+
+const (
+	installCmd   = `irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex`
+	goCmd        = `go install github.com/MarkDev82/limitly/cmd/limitly@latest`
+	uninstallCmd = `$env:LIMITLY_UNINSTALL=1; irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex`
+)
+
+type language struct {
+	Code string
+	Path string // the URL path of the page: "/" or "/es/"
+	File string // under the site folder
+}
+
+// languages: English is the root, other languages live under their code.
+var languages = []language{
+	{"en", "/", "index.html"},
+}
+
+// sections lists the sections after the hero, in order: the navigation and the numbers come from here.
+var sections = []string{"providers", "install"}
+
+type tool struct {
+	ID, Name, Tag, Meter string
+	Pct                  int
+	Reads                string
+	NoteKey              string
+}
+
+var tools = []tool{
+	{"claude", "Claude Code", "claude", "Session (5h)", 43, `claude -p "/usage"`, "prov.claude.note"},
+	{"codex", "Codex", "codex", "Weekly", 34, `codex app-server`, "prov.codex.note"},
+	{"agy", "Antigravity", "agy", "Gemini · Weekly", 6, `agy -p /usage --output-format json`, "prov.agy.note"},
+	{"grok", "Grok", "grok", "Weekly", 18, `grok usage --json`, "prov.grok.note"},
+	{"copilot", "GitHub Copilot", "copilot", "Plan (AI credits)", 37, `copilot  (hidden terminal, /usage)`, "prov.copilot.note"},
+}
+
+type navItem struct{ ID, Label string }
+type alternate struct{ Lang, URL string }
+
+type pageData struct {
+	Lang, URL, Path                 string
+	Nav                             []navItem
+	Alternates                      []alternate
+	Providers                       []tool
+	InstallCmd, GoCmd, UninstallCmd string
+}
+
+// allowedTags are the only tags a copy string may contain.
+var tagRe = regexp.MustCompile(`</?([a-zA-Z][a-zA-Z0-9]*)([^>]*)>`)
+var allowedTags = map[string]bool{"code": true, "kbd": true, "strong": true, "em": true, "br": true, "a": true}
+var hrefRe = regexp.MustCompile(`^ href="(#[a-z0-9-]*|/[^" ]*|https://github\.com/MarkDev82/limitly[^" ]*)"$`)
+var strayRe = regexp.MustCompile(`&(?:[a-zA-Z]+|#[0-9]+|#x[0-9a-fA-F]+);`)
+
+type copyText map[string]string
+
+func loadCopy(lang string) (copyText, error) {
+	b, err := copyFS.ReadFile("copy/" + lang + ".json")
+	if err != nil {
+		return nil, err
+	}
+	var m map[string]string
+	if err := json.Unmarshal(b, &m); err != nil {
+		return nil, fmt.Errorf("copy/%s.json: %w", lang, err)
+	}
+	for k, v := range m {
+		if err := checkMarkup(v); err != nil {
+			return nil, fmt.Errorf("copy/%s.json %q: %w", lang, k, err)
+		}
+	}
+	return m, nil
+}
+
+// checkMarkup accepts plain text and the few inline tags of allowedTags; nothing else, so a
+// stray "<" or an unknown tag cannot slip into a page.
+func checkMarkup(s string) error {
+	for _, m := range tagRe.FindAllStringSubmatch(s, -1) {
+		name := strings.ToLower(m[1])
+		if !allowedTags[name] {
+			return fmt.Errorf("tag <%s> is not allowed in copy", name)
+		}
+		if name == "a" && !strings.HasPrefix(m[0], "</") && !hrefRe.MatchString(m[2]) {
+			return fmt.Errorf("a link in copy must be <a href=\"...\"> to this page or the repository, got %q", m[0])
+		}
+		if name != "a" && strings.TrimSpace(m[2]) != "" && !strings.HasPrefix(m[0], "</") {
+			return fmt.Errorf("tag <%s> may not have attributes", name)
+		}
+	}
+	rest := tagRe.ReplaceAllString(s, "")
+	rest = strayRe.ReplaceAllString(rest, "")
+	if strings.ContainsAny(rest, "<>&") {
+		return fmt.Errorf("a bare <, > or & in %q: write &lt; &gt; &amp;", s)
+	}
+	return nil
+}
+
+func stripTags(s string) string { return html.UnescapeString(tagRe.ReplaceAllString(s, "")) }
+
+// textBar draws a bar like the app's: a solid fill with eighths of a block, a dotted track.
+func textBar(pct, w int) template.HTML {
+	if pct < 0 {
+		pct = 0
+	}
+	if pct > 100 {
+		pct = 100
+	}
+	partial := []rune(" ▏▎▍▌▋▊▉")
+	total := float64(pct) / 100 * float64(w)
+	full := int(total)
+	idx := int((total-float64(full))*8 + 0.5)
+	if idx >= 8 {
+		full++
+		idx = 0
+	}
+	if pct > 0 && full == 0 && idx == 0 {
+		idx = 1
+	}
+	fill := strings.Repeat("█", full)
+	used := full
+	if idx > 0 && full < w {
+		fill += string(partial[idx])
+		used++
+	}
+	return template.HTML(`<span class="bar__f">` + fill + `</span><span class="bar__t">` + strings.Repeat("░", w-used) + `</span>`)
+}
+
+// buildPages renders every language's page. frames are the generated frame fragments.
+func buildPages(siteURL string, frames map[string][]byte) (map[string][]byte, error) {
+	siteURL = strings.TrimRight(siteURL, "/")
+	out := map[string][]byte{}
+	for _, lg := range languages {
+		cp, err := loadCopy(lg.Code)
+		if err != nil {
+			return nil, err
+		}
+		funcs := template.FuncMap{
+			"t": func(k string) (template.HTML, error) {
+				v, ok := cp[k]
+				if !ok {
+					return "", fmt.Errorf("missing copy key %q in %s", k, lg.Code)
+				}
+				return template.HTML(v), nil
+			},
+			"txt": func(k string) (string, error) {
+				v, ok := cp[k]
+				if !ok {
+					return "", fmt.Errorf("missing copy key %q in %s", k, lg.Code)
+				}
+				return stripTags(v), nil
+			},
+			"frame": func(view, size string) (template.HTML, error) {
+				b, ok := frames["assets/frames/"+size+"/"+view+".html"]
+				if !ok {
+					return "", fmt.Errorf("no frame %s/%s", size, view)
+				}
+				return template.HTML(strings.TrimRight(string(b), "\n")), nil
+			},
+			"bar": textBar,
+			"num": func(id string) (string, error) {
+				for i, s := range sections {
+					if s == id {
+						return fmt.Sprintf("%02d", i+1), nil
+					}
+				}
+				return "", fmt.Errorf("unknown section %q", id)
+			},
+		}
+		tmpl, err := template.New("page").Funcs(funcs).Parse(pageSource)
+		if err != nil {
+			return nil, err
+		}
+		d := pageData{Lang: lg.Code, Path: lg.Path, URL: siteURL + lg.Path, Providers: tools,
+			InstallCmd: installCmd, GoCmd: goCmd, UninstallCmd: uninstallCmd}
+		for _, s := range sections {
+			l, ok := cp["nav."+s]
+			if !ok {
+				return nil, fmt.Errorf("missing copy key nav.%s in %s", s, lg.Code)
+			}
+			d.Nav = append(d.Nav, navItem{s, stripTags(l)})
+		}
+		for _, other := range languages {
+			d.Alternates = append(d.Alternates, alternate{other.Code, siteURL + other.Path})
+		}
+		if len(languages) > 1 {
+			d.Alternates = append(d.Alternates, alternate{"x-default", siteURL + languages[0].Path})
+		}
+		var buf bytes.Buffer
+		if err := tmpl.Execute(&buf, d); err != nil {
+			return nil, fmt.Errorf("%s: %w", lg.Code, err)
+		}
+		out[lg.File] = buf.Bytes()
+	}
+	return out, nil
+}

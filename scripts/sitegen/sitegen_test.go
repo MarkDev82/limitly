@@ -18,7 +18,7 @@ func TestSGRBecomesClassesNeverInlineStyles(t *testing.T) {
 		{"\x1b[38;2;64;64;64m──\x1b[m\x1b[38;2;64;64;64m──\x1b[m", `<span class="k-line">────</span>`}, // runs of one style merge
 	}
 	for _, c := range cases {
-		got, err := lineHTML(c.in, nil)
+		got, err := lineHTML(c.in, renderOpts{})
 		if err != nil {
 			t.Fatalf("%q: %v", c.in, err)
 		}
@@ -31,16 +31,36 @@ func TestSGRBecomesClassesNeverInlineStyles(t *testing.T) {
 	}
 }
 
+func TestBlocksGetBackgroundBoxes(t *testing.T) {
+	// a meter bar: full blocks and a partial one become boxes; the dotted track stays text
+	got, _ := lineHTML("a███▌b░░", renderOpts{})
+	want := `a<span class="f">███</span><span class="h h4">▌</span>b░░`
+	if got != want {
+		t.Errorf("meter bar: got %s, want %s", got, want)
+	}
+	// stacked columns (History): full height, and partial blocks stay glyphs
+	got, _ = lineHTML("██ ▌ ▃", renderOpts{stacked: true})
+	want = `<span class="f s">██</span> ▌ ▃`
+	if got != want {
+		t.Errorf("stacked: got %s, want %s", got, want)
+	}
+	for r, eighths := range map[rune]int{'▉': 7, '▊': 6, '▋': 5, '▌': 4, '▍': 3, '▎': 2, '▏': 1, '█': 0} {
+		if leftBlock(r) != eighths {
+			t.Errorf("%q is %d eighths, got %d", r, eighths, leftBlock(r))
+		}
+	}
+}
+
 func TestTrailingBlanksAreDroppedButStyledOnesStay(t *testing.T) {
-	got, _ := lineHTML("text   ", nil)
+	got, _ := lineHTML("text   ", renderOpts{})
 	if got != "text" {
 		t.Errorf("trailing blanks kept: %q", got)
 	}
-	got, _ = lineHTML("\x1b[1;7m bar \x1b[m   ", nil)
+	got, _ = lineHTML("\x1b[1;7m bar \x1b[m   ", renderOpts{})
 	if got != `<span class="b rv"> bar </span>` {
 		t.Errorf("a highlighted run lost its blanks or kept the plain ones: %q", got)
 	}
-	got, _ = lineHTML("   ", nil)
+	got, _ = lineHTML("   ", renderOpts{})
 	if got != "" {
 		t.Errorf("a blank line is not empty: %q", got)
 	}
@@ -56,7 +76,7 @@ func TestUnknownStylesFailLoudly(t *testing.T) {
 		"\x1b]0;title\x07x",             // OSC
 		"\x1b[38;2;217;119;300mx\x1b[m", // component out of range
 	} {
-		if _, err := lineHTML(in, nil); err == nil {
+		if _, err := lineHTML(in, renderOpts{}); err == nil {
 			t.Errorf("%q was accepted", in)
 		}
 	}
@@ -72,12 +92,12 @@ func TestCharactersTheFontLacksGoInOneCellBoxes(t *testing.T) {
 			t.Errorf("%q should be listed as not covered by the font", r)
 		}
 	}
-	got, _ := lineHTML("\x1b[38;2;163;163;163m⟳ refresh\x1b[m", unc)
+	got, _ := lineHTML("\x1b[38;2;163;163;163m⟳ refresh\x1b[m", renderOpts{uncovered: unc})
 	want := `<span class="k-soft"><span class="g">⟳</span> refresh</span>`
 	if got != want {
 		t.Errorf("got %s want %s", got, want)
 	}
-	if got, _ := lineHTML("│ █ ░ ✓ ⚠ ·", unc); strings.Contains(got, `class="g"`) {
+	if got, _ := lineHTML("│ █ ░ ✓ ⚠ ·", renderOpts{uncovered: unc}); strings.Contains(got, `class="g"`) {
 		t.Errorf("a character the font has was boxed: %s", got)
 	}
 }
@@ -93,7 +113,7 @@ func TestEveryViewAtEverySizeRenders(t *testing.T) {
 	rows := regexp.MustCompile(`data-rows="(\d+)"`)
 	for p, b := range files {
 		s := string(b)
-		if !strings.HasPrefix(s, `<pre class="frame"`) || !strings.HasSuffix(s, "</pre>\n") {
+		if !strings.HasPrefix(s, `<pre class="frame frame-`) || !strings.HasSuffix(s, "</pre>\n") {
 			t.Errorf("%s is not a frame fragment", p)
 		}
 		for _, bad := range []string{"style=", "http://", "https://", "\x1b", "dev"} {

@@ -4,6 +4,7 @@
 //
 //	go run ./scripts/sitegen            write site/
 //	go run ./scripts/sitegen -check     fail if the files in site/ are out of date
+//	go run ./scripts/sitegen -serve     preview site/ at http://127.0.0.1:4173 with the headers of vercel.json
 package main
 
 import (
@@ -17,8 +18,19 @@ import (
 )
 
 // buildSite returns every generated file, keyed by its path under the site folder.
-func buildSite() (map[string][]byte, error) {
-	return renderFrames()
+func buildSite(siteURL string) (map[string][]byte, error) {
+	files, err := renderFrames()
+	if err != nil {
+		return nil, err
+	}
+	pages, err := buildPages(siteURL, files)
+	if err != nil {
+		return nil, err
+	}
+	for p, b := range pages {
+		files[p] = b
+	}
+	return files, nil
 }
 
 // generatedDirs are folders whose whole content is generated: a file there that the generator
@@ -28,9 +40,18 @@ var generatedDirs = []string{"assets/frames"}
 func main() {
 	out := flag.String("out", "site", "the site folder")
 	check := flag.Bool("check", false, "do not write: fail if the files are out of date")
+	siteURL := flag.String("site-url", defaultSiteURL, "where the site lives (canonical links, hreflang, sitemap)")
+	serveAddr := flag.String("serve", "", "do not generate: serve the site folder, for example -serve :4173")
 	flag.Parse()
 
-	files, err := buildSite()
+	if *serveAddr != "" {
+		if err := serve(*serveAddr, *out); err != nil {
+			fmt.Fprintln(os.Stderr, "sitegen:", err)
+			os.Exit(1)
+		}
+		return
+	}
+	files, err := buildSite(*siteURL)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "sitegen:", err)
 		os.Exit(1)
