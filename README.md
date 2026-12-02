@@ -73,7 +73,7 @@ The **History** tab draws what limitly has recorded, in the same monochrome styl
 
 ![limitly history view](docs/history.png)
 
-Each tool gets an area chart per limit (with its peak and how many times it hit 100 %), the tokens per hour or per day, and one shared time axis. A `·` marks a stretch when nothing was read (limitly closed, the tool not answering) — it is never drawn as zero. On 30 d and 90 d an **All tools** card shows *when you work*: tokens by weekday and hour over the last 8 weeks, in your local time.
+Each tool gets one bar chart of the tokens it used: 24 hourly columns on 24 h, 7 daily columns on 7 d, 10 stretches of 3 days on 30 d and 13 weekly columns on 90 d, the current period last. The title gives the total and the busiest column.
 
 ### Settings
 

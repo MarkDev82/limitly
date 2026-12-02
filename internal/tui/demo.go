@@ -108,11 +108,5 @@ func (m *model) fillDemo(now time.Time) {
 		m.tokView[id] = buildTokenStats(ds.Hours(id, now.AddDate(0, 0, -31), now.Add(2*time.Hour)), now, m.location())
 	}
 	m.tokReady = true
-	var jobs []histJob
-	for _, d := range m.dets {
-		for _, mt := range m.snaps[d.Provider.ID()].Meters {
-			jobs = append(jobs, histJob{d.Provider.ID(), mt.ID})
-		}
-	}
-	m.hdata = buildHistory(m.hrange, now, jobs, ds, ds, ids, m.location())
+	m.hdata = buildHistory(m.hrange, now, ds, ids)
 }

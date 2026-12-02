@@ -63,7 +63,7 @@ La pestaña **History** dibuja lo que limitly ha registrado, con el mismo estilo
 
 ![vista de historial de limitly](docs/history.png)
 
-Cada herramienta tiene una gráfica de área por límite (con su pico y cuántas veces llegó al 100 %), los tokens por hora o por día y un eje de tiempo común. Un `·` marca un tramo en el que no se leyó nada (limitly cerrado, la herramienta sin responder): nunca se dibuja como cero. En 30 d y 90 d una tarjeta **All tools** muestra *cuándo trabajas*: tokens por día de la semana y hora en las últimas 8 semanas, en tu hora local.
+Cada herramienta tiene un gráfico de columnas con los tokens que usó: 24 columnas de una hora en 24 h, 7 de un día en 7 d, 10 tramos de 3 días en 30 d y 13 semanas en 90 d, con el periodo actual al final. El título da el total y la columna más alta.
 
 ### Ajustes
 

@@ -1,17 +1,11 @@
 package tui
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/charmbracelet/x/ansi"
-
-	"github.com/MarkDev82/limitly/internal/tokens"
-	"github.com/MarkDev82/limitly/internal/usage"
 )
 
 // historyFixture is the Tokens fixture opened on the History tab, with a day of readings.
@@ -83,70 +77,6 @@ func TestRangeChangesByKeysAndClicks(t *testing.T) {
 	}
 }
 
-func TestGapsAreDrawnAsDotsNotZeros(t *testing.T) {
-	m := tokenFixture(t)
-	// two stretches of readings with a 3 hour hole between them
-	seed(t, m, "claude", "five_hour", 300, fixedNow.Add(3*time.Hour), 10, 30, 10*time.Hour, 15*time.Minute)
-	for i := 0; i <= 8; i++ {
-		at := fixedNow.Add(-3 * time.Hour).Add(time.Duration(i) * 15 * time.Minute)
-		rs := fixedNow.Add(3 * time.Hour)
-		m.hist.Record(usage.Snapshot{Provider: "claude", Status: usage.StatusOK, FetchedAt: at,
-			Meters: []usage.Meter{{ID: "five_hour", UsedPct: 31 + float64(i), ResetsAt: &rs, WindowMins: 300}}})
-	}
-	m.tab = tabHistory
-	m.hrange = 0
-	loadHistory(t, m)
-	var chartRows []string
-	for _, l := range strings.Split(plain(m), "\n") {
-		if strings.Contains(l, "0% ") && strings.Contains(l, "·") {
-			chartRows = append(chartRows, l)
-		}
-	}
-	if len(chartRows) == 0 || !strings.Contains(chartRows[0], "···") {
-		t.Fatalf("a 3 hour hole must show as dots:\n%s", plain(m))
-	}
-}
-
-func TestLimitHitsAreCounted(t *testing.T) {
-	m := tokenFixture(t)
-	rs := fixedNow.Add(3 * time.Hour)
-	pcts := []float64{50, 100, 100, 100, 20, 100, 100}
-	for i, p := range pcts {
-		at := fixedNow.Add(-time.Duration(len(pcts)-i) * 20 * time.Minute)
-		m.hist.Record(usage.Snapshot{Provider: "claude", Status: usage.StatusOK, FetchedAt: at,
-			Meters: []usage.Meter{{ID: "five_hour", UsedPct: p, ResetsAt: &rs, WindowMins: 300}}})
-	}
-	m.tab = tabHistory
-	m.hrange = 0
-	loadHistory(t, m)
-	if out := plain(m); !strings.Contains(out, "peak 100% · limit hit 2×") {
-		t.Errorf("two separate times at the limit:\n%s", out)
-	}
-}
-
-func TestNarrowHistoryFallsBackToASparkline(t *testing.T) {
-	m := historyFixture(t)
-	m.hrange = 0
-	loadHistory(t, m)
-	mt := m.snaps["claude"].Meters[0]
-	for _, inner := range []int{20, 14, 8} {
-		lines := m.meterChart(m.hdata, "claude", mt, inner, inner-yAxisW, 3)
-		if len(lines) != 1 {
-			t.Fatalf("inner %d: %d lines, want one", inner, len(lines))
-		}
-		if width(lines[0]) > inner {
-			t.Errorf("inner %d: line is %d wide", inner, width(lines[0]))
-		}
-		if strings.Contains(ansi.Strip(lines[0]), "100%") {
-			t.Errorf("inner %d: an axis label in a one line chart", inner)
-		}
-	}
-	one := m.meterChart(m.hdata, "claude", mt, 20, 15, 3)
-	if !strings.Contains(ansi.Strip(one[0]), "peak") {
-		t.Errorf("the peak must survive: %q", ansi.Strip(one[0]))
-	}
-}
-
 func TestHistoryFramesFitEverySize(t *testing.T) {
 	m := historyFixture(t)
 	for rg := range histRanges {
@@ -207,104 +137,53 @@ func TestHistoryColoursAreOnlyProviderAndGrey(t *testing.T) {
 func TestManualRefreshNoteOnHistory(t *testing.T) {
 	m := historyFixture(t)
 	m.cfg.RefreshSecs = 0
-	if out := plain(m); !strings.Contains(out, "auto-refresh is off: history only grows") {
+	if out := plain(m); !strings.Contains(out, "auto-refresh is off: token counts only advance") {
 		t.Errorf("no note:\n%s", out)
 	}
 }
 
-// ---- the heat map -------------------------------------------------------------
+// ---- the columns ---------------------------------------------------------------
 
-func heatFixture(t *testing.T, loc *time.Location) *model {
-	t.Helper()
-	m := tokensFixture(t)
-	root := t.TempDir()
-	var sb strings.Builder
-	for d := 1; d <= 12; d++ { // twelve days of work at 15:00 UTC, and a quieter 09:00 UTC
-		for i, hr := range []int{15, 9} {
-			ts := time.Date(2026, 11, d, hr, 5, 0, 0, time.UTC).Format("2006-01-02T15:04:05.000Z")
-			out := 5000
-			if i == 1 {
-				out = 500
-			}
-			sb.WriteString(fmt.Sprintf(`{"type":"assistant","timestamp":"%s","message":{"id":"h%d-%d","model":"claude-opus-5","usage":{"input_tokens":10,"output_tokens":%d,"cache_read_input_tokens":0,"cache_creation_input_tokens":0}}}`+"\n", ts, d, i, out))
+func TestEveryRangeIsCutIntoItsColumnsAndKeepsTheTotal(t *testing.T) {
+	m := historyFixture(t)
+	want := map[string]int{"24h": 24, "7d": 7, "30d": 10, "90d": 13}
+	for rg, r := range histRanges {
+		m.hrange = rg
+		loadHistory(t, m)
+		cols := m.tokenColumns(m.hdata, "claude")
+		if len(cols) != want[r.label] {
+			t.Errorf("%s: %d columns, want %d", r.label, len(cols), want[r.label])
+		}
+		sum := 0.0
+		for _, c := range cols {
+			sum += c.v
+		}
+		var raw float64
+		for _, b := range m.hdata.hours["claude"] {
+			raw += float64(b.Total().New())
+		}
+		if sum != raw {
+			t.Errorf("%s: columns add up to %v, the buckets to %v", r.label, sum, raw)
 		}
 	}
-	p := filepath.Join(root, "proj", "s.jsonl")
-	os.MkdirAll(filepath.Dir(p), 0o755)
-	os.WriteFile(p, []byte(sb.String()), 0o644)
-	m.tix = tokens.OpenAt(filepath.Join(t.TempDir(), "data"), tokens.NewClaude(root))
-	m.loc = loc
-	runTokens(t, m)
-	m.tab = tabHistory
-	m.hrange = 2 // 30d
-	loadHistory(t, m)
-	return m
 }
 
-func TestHeatMapAppearsOnlyOnLongRangesAndFollowsTheTimeZone(t *testing.T) {
-	zone := time.FixedZone("X", 2*3600)
-	m := heatFixture(t, zone)
-	m.w, m.h = 100, 90
+func TestHistoryChartShowsBarsLabelsAndNow(t *testing.T) {
+	m := historyFixture(t)
+	m.w, m.h = 100, 40
 	m.clamp()
-	out := plain(m)
-	if !strings.Contains(out, "All tools") || !strings.Contains(out, "When you work") {
-		t.Fatalf("no heat map on 30d:\n%s", out)
-	}
-	// 15:00 UTC is 17:00 in this zone; the busiest cell must say so (the weekday depends on the data)
-	if !strings.Contains(out, "17:00") {
-		t.Errorf("busiest hour should be 17:00 local:\n%s", out)
-	}
-	if !strings.Contains(out, "none   ░▒▓█  busiest") {
-		t.Errorf("no legend:\n%s", out)
-	}
-	m.hrange = 0
-	loadHistory(t, m)
-	if strings.Contains(plain(m), "All tools") {
-		t.Error("the heat map belongs to 30d and 90d")
-	}
-	m.hrange = 1
-	loadHistory(t, m)
-	if strings.Contains(plain(m), "All tools") {
-		t.Error("the heat map belongs to 30d and 90d")
-	}
-	// UTC puts the same hour at 15:00
-	m2 := heatFixture(t, time.UTC)
-	m2.w, m2.h = 100, 90
-	m2.clamp()
-	if out := plain(m2); !strings.Contains(out, "15:00") {
-		t.Errorf("UTC busiest hour should be 15:00:\n%s", out)
-	}
-}
-
-func TestHeatMapNeedsAFewDaysOfTokens(t *testing.T) {
-	m := tokenFixture(t) // one day of logs
-	m.tab = tabHistory
-	m.hrange = 2
-	loadHistory(t, m)
-	m.w, m.h = 100, 90
-	m.clamp()
-	if strings.Contains(plain(m), "All tools") {
-		t.Error("one day of tokens says nothing about when you work")
-	}
-}
-
-func TestAllToolsCardFrameIsNeutralNotAProviderColour(t *testing.T) {
-	m := heatFixture(t, time.UTC)
-	m.w, m.h = 100, 90
-	m.clamp()
-	var title string
-	for _, l := range strings.Split(rawFrame(m), "\n") {
-		if strings.Contains(ansi.Strip(l), "All tools") {
-			title = l
+	for rg, r := range histRanges {
+		m.hrange = rg
+		loadHistory(t, m)
+		out := plain(m)
+		if !strings.Contains(out, "tokens per "+r.unit) {
+			t.Errorf("%s: no title:\n%s", r.label, out)
 		}
-	}
-	if title == "" {
-		t.Fatal("no All tools card")
-	}
-	found, _ := colours(title)
-	for c := range found {
-		if !c.grey() {
-			t.Errorf("the All tools frame uses a non-grey colour %v", c)
+		if !strings.Contains(out, "now") {
+			t.Errorf("%s: the last column is not labelled now:\n%s", r.label, out)
+		}
+		if !strings.ContainsAny(out, "▁▂▃▄▅▆▇█") {
+			t.Errorf("%s: no bars:\n%s", r.label, out)
 		}
 	}
 }
