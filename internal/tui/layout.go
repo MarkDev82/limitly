@@ -13,6 +13,7 @@ type hitKind int
 const (
 	hitTab hitKind = iota // arg = tab index
 	hitRefresh
+	hitRange // arg = index into histRanges
 	hitDisplay
 	hitRow
 	hitUpdate
@@ -59,7 +60,12 @@ func (m *model) screen() ([]string, []hit) {
 	case tabTokens:
 		body = m.tokensBody(w, bodyH)
 	case tabHistory:
-		body = m.historyBody(w, bodyH)
+		var rowHits []hit
+		body, rowHits = m.historyBody(w, bodyH)
+		for _, rh := range rowHits {
+			rh.y += 2
+			hits = append(hits, rh)
+		}
 	default:
 		body = m.usageBody(w, bodyH)
 	}

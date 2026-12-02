@@ -104,6 +104,11 @@ type model struct {
 	forgetAt    time.Time     // when "Forget recorded data" was armed
 	tix         *tokens.Index // nil in tests that must not read the tools' logs
 	tokDirty    bool
+	hrange      int // index into histRanges
+	hdata       *historyData
+	hAt         time.Time
+	hDirty      bool
+	hInflight   bool
 	tokView     map[string]tokenStats
 	tokReady    bool // the first pass over the logs has finished
 	tokInflight bool
@@ -146,6 +151,7 @@ func newModel(version string, cfg *config.Config, dets []engine.Detected) *model
 		fails:    map[string]int{},
 		seenMod:  map[string]time.Time{},
 		now:      time.Now(),
+		hrange:   defaultRange,
 	}
 }
 
@@ -410,10 +416,17 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.toast != "" && time.Now().After(m.toastEnd) {
 			m.toast = ""
 		}
-		return m, tea.Batch(tickCmd(), m.startDue(false), m.maybeCheckUpdate(), m.maybeCompact(), m.maybeForecast(), m.maybeTokens())
+		return m, tea.Batch(tickCmd(), m.startDue(false), m.maybeCheckUpdate(), m.maybeCompact(), m.maybeForecast(), m.maybeTokens(), m.maybeHistory())
+
+	case historyLoadedMsg:
+		m.onHistory(msg)
+		return m, nil
 
 	case tokensLoadedMsg:
 		m.onTokens(msg)
+		if m.tab == tabHistory {
+			m.hDirty = true
+		}
 		return m, nil
 
 	case forecastLoadedMsg:
@@ -439,6 +452,9 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.inflight[msg.id] = false
 		if m.tab == tabTokens {
 			m.fcDirty = true
+		}
+		if m.tab == tabHistory {
+			m.hDirty = true
 		}
 		m.snaps[msg.id] = msg.snap
 		m.seenMod[msg.id] = cache.ModTime(msg.id)

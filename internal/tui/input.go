@@ -12,6 +12,9 @@ func (m *model) setTab(t tab) {
 	if t == tabTokens && m.tab != tabTokens && m.now.Sub(m.fcAt) > 30*time.Second {
 		m.fcDirty = true
 	}
+	if t == tabHistory && m.tab != tabHistory && m.now.Sub(m.hAt) > 30*time.Second {
+		m.hDirty = true
+	}
 	m.tab = t
 	m.clamp()
 }
@@ -96,6 +99,15 @@ func (m *model) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case "u":
 		return m, m.updateNow()
+	case "[", "]":
+		if m.tab == tabHistory {
+			if s == "[" {
+				m.setRange(m.hrange - 1)
+			} else {
+				m.setRange(m.hrange + 1)
+			}
+			return m, nil
+		}
 	}
 
 	if m.tab == tabSettings {
@@ -190,6 +202,8 @@ func (m *model) onClick(msg tea.MouseClickMsg) (tea.Model, tea.Cmd) {
 	case hitRow:
 		m.sel = h.arg
 		return m, m.activate(0)
+	case hitRange:
+		m.setRange(h.arg)
 	case hitUpdate:
 		return m, m.updateNow()
 	}

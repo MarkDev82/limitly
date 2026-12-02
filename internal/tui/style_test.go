@@ -273,9 +273,6 @@ func TestRealProvidersAreTheOnlyColours(t *testing.T) {
 				t.Errorf("tab %d: colour %v is neither grey nor a provider accent", tabNow, c)
 			}
 		}
-		if tabNow == tabHistory {
-			continue // placeholder until B5 gives it provider cards
-		}
 		for id := range allowed {
 			if found[id] == 0 {
 				t.Errorf("tab %d: a provider colour %v never appears", tabNow, id)
