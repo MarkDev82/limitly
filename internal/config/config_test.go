@@ -316,3 +316,63 @@ func TestUnknownKeysSurviveSave(t *testing.T) {
 		t.Error("Reset must keep unknown top-level keys")
 	}
 }
+
+func TestFreshInstallDefaults(t *testing.T) {
+	t.Setenv("LIMITLY_HOME", t.TempDir())
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.RecordHistory || !c.TrackTokens || c.HistoryDays != 365 {
+		t.Fatalf("defaults: record=%v tokens=%v days=%d", c.RecordHistory, c.TrackTokens, c.HistoryDays)
+	}
+	if !c.Provider("claude").Tokens {
+		t.Fatal("a provider counts tokens by default")
+	}
+}
+
+func TestHistoryDaysNormalises(t *testing.T) {
+	for _, tc := range []struct{ in, want int }{{30, 30}, {90, 90}, {365, 365}, {0, 0}, {7, 365}, {-1, 365}, {1000, 365}} {
+		c := Default()
+		c.HistoryDays = tc.in
+		c.normalise()
+		if c.HistoryDays != tc.want {
+			t.Errorf("historyDays %d → %d, want %d", tc.in, c.HistoryDays, tc.want)
+		}
+	}
+}
+
+func TestOldConfigWithoutNewKeysKeepsTheDefaults(t *testing.T) {
+	c, err := readFileBytes([]byte(`{"display":"remaining","providers":{"claude":{"enabled":false}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.RecordHistory || !c.TrackTokens || c.HistoryDays != 365 || !c.Provider("claude").Tokens {
+		t.Fatalf("missing keys must read as the defaults: %+v", c)
+	}
+	if c.Provider("claude").Enabled {
+		t.Fatal("explicit values still win")
+	}
+}
+
+func TestDataDirPerPlatform(t *testing.T) {
+	t.Setenv("LIMITLY_HOME", "")
+	t.Setenv("XDG_STATE_HOME", "")
+	if got := dataDirFor("linux"); !strings.HasSuffix(filepath.ToSlash(got), ".local/state/limitly") {
+		t.Errorf("linux: %s", got)
+	}
+	if got := dataDirFor("darwin"); !strings.HasSuffix(filepath.ToSlash(got), "Library/Application Support/limitly") {
+		t.Errorf("darwin: %s", got)
+	}
+	if got := dataDirFor("windows"); !strings.HasSuffix(filepath.ToSlash(got), "limitly/data") {
+		t.Errorf("windows: %s", got)
+	}
+	t.Setenv("XDG_STATE_HOME", filepath.Join(t.TempDir(), "state"))
+	if got := dataDirFor("linux"); filepath.Base(got) != "limitly" || !strings.Contains(got, "state") {
+		t.Errorf("xdg: %s", got)
+	}
+	t.Setenv("LIMITLY_HOME", filepath.Join(t.TempDir(), "h"))
+	if got := DataDir(); filepath.Base(got) != "data" {
+		t.Errorf("LIMITLY_HOME: %s", got)
+	}
+}

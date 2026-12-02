@@ -155,6 +155,9 @@ func (m *model) settingsRows() []row {
 		rows = append(rows, row{kind: rowAction, label: "Install " + m.upd.latest + " now", act: func(int) tea.Cmd { return m.updateNow() }})
 	}
 
+	rows = append(rows, row{kind: rowSpacer}, row{kind: rowSection, label: "Data", detail: "kept on this computer"})
+	rows = append(rows, m.dataRows()...)
+
 	for _, d := range m.dets {
 		id := d.Provider.ID()
 		detail := "not detected"

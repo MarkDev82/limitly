@@ -68,6 +68,7 @@ func runOnce() int {
 	defer cancel()
 	snaps := engine.FetchAll(ctx, found)
 	now := time.Now()
+	recordHistory(snaps)
 	for i, d := range found {
 		s := snaps[i]
 		fmt.Println(providerTitle(d, s))
@@ -95,6 +96,7 @@ func runDoctor() int {
 	fmt.Println("  cache :", config.CacheDir())
 	if cfg, err := config.Load(); err == nil || cfg != nil {
 		doctorUpdate(cfg)
+		doctorData(cfg)
 	}
 	fmt.Println()
 	ctx, cancel := fetchContext()

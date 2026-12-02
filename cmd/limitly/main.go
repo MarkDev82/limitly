@@ -139,6 +139,7 @@ func runJSON(cached bool) int {
 			}
 		}
 		snaps = engine.FetchAll(ctx, found)
+		recordHistory(snaps)
 	}
 	doc := struct {
 		GeneratedAt time.Time        `json:"generatedAt"`

@@ -14,6 +14,7 @@ import (
 	"github.com/MarkDev82/limitly/internal/cache"
 	"github.com/MarkDev82/limitly/internal/config"
 	"github.com/MarkDev82/limitly/internal/engine"
+	"github.com/MarkDev82/limitly/internal/history"
 	"github.com/MarkDev82/limitly/internal/provider"
 	"github.com/MarkDev82/limitly/internal/update"
 	"github.com/MarkDev82/limitly/internal/usage"
@@ -94,6 +95,11 @@ type model struct {
 
 	up  updater // nil in tests that do not care about updates
 	upd updState
+
+	// hist records every reading (nil in tests that must not touch the disk).
+	hist        *history.Store
+	nextCompact time.Time
+	forgetAt    time.Time // when "Forget recorded data" was armed
 }
 
 // New builds the panel model. Cached snapshots are loaded immediately so the
@@ -102,6 +108,8 @@ func New(version string, cfg *config.Config) tea.Model {
 	m := newModel(version, cfg, engine.DetectAll())
 	m.loadCache()
 	m.up = realUpdater{update.New(version)}
+	m.hist = history.Open()
+	m.nextCompact = time.Now().Add(30 * time.Second)
 	m.upd.nextCheck = time.Now().Add(8 * time.Second)
 	return m
 }
@@ -178,12 +186,15 @@ func spinCmd() tea.Cmd {
 	return tea.Tick(90*time.Millisecond, func(time.Time) tea.Msg { return spinMsg{} })
 }
 
-func fetchCmd(d engine.Detected, prev *usage.Snapshot) tea.Cmd {
+func fetchCmd(d engine.Detected, prev *usage.Snapshot, rec *history.Store) tea.Cmd {
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 75*time.Second)
 		defer cancel()
 		s := engine.Fetch(ctx, d, prev)
 		_ = cache.Write(s)
+		if rec != nil {
+			_, _ = rec.Record(s) // the reading is already on screen: a full disk must not matter
+		}
 		return fetchedMsg{id: d.Provider.ID(), snap: s}
 	}
 }
@@ -223,7 +234,11 @@ func (m *model) startDue(force bool) tea.Cmd {
 		if s, ok := m.snaps[id]; ok && s.HasData() {
 			prev = &s
 		}
-		cmds = append(cmds, fetchCmd(d, prev))
+		var rec *history.Store
+		if m.cfg.RecordHistory {
+			rec = m.hist
+		}
+		cmds = append(cmds, fetchCmd(d, prev, rec))
 	}
 	if len(cmds) > 0 && !m.spinning {
 		m.spinning = true
@@ -375,7 +390,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.toast != "" && time.Now().After(m.toastEnd) {
 			m.toast = ""
 		}
-		return m, tea.Batch(tickCmd(), m.startDue(false), m.maybeCheckUpdate())
+		return m, tea.Batch(tickCmd(), m.startDue(false), m.maybeCheckUpdate(), m.maybeCompact())
 
 	case updateCheckedMsg:
 		return m, m.onUpdateChecked(msg)

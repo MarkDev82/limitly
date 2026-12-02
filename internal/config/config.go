@@ -14,6 +14,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"time"
 
@@ -40,6 +41,12 @@ const (
 // (0 = manual only).
 var RefreshChoices = []int{60, 120, 180, 300, 600, 900, 0}
 
+// HistoryChoices are the allowed retention periods in days (0 = forever).
+var HistoryChoices = []int{30, 90, 365, 0}
+
+// DefaultHistoryDays is how long data is kept unless the user changes it.
+const DefaultHistoryDays = 365
+
 // ErrCorrupt is wrapped by Load when config.json exists but cannot be parsed.
 // The unreadable file is kept next to it as config.json.bad.
 var ErrCorrupt = errors.New("settings file was unreadable")
@@ -52,6 +59,7 @@ type ProviderCfg struct {
 	ShowPlan     bool     `json:"showPlan"`
 	ShowReset    bool     `json:"showReset"`
 	HiddenMeters []string `json:"hiddenMeters,omitempty"`
+	Tokens       bool     `json:"tokens"` // count tokens from this tool's local logs
 
 	// Extra keeps keys this version does not know (written by a newer limitly), so
 	// saving never erases them.
@@ -132,26 +140,36 @@ type Config struct {
 	// UpdateMode is "auto", "notify" or "off". (Not called Update: that is a method.)
 	UpdateMode string `json:"update"`
 
+	// RecordHistory keeps a log of every usage reading for the History tab.
+	RecordHistory bool `json:"recordHistory"`
+	// HistoryDays is how long recorded data is kept: 30, 90, 365 or 0 (forever).
+	HistoryDays int `json:"historyDays"`
+	// TrackTokens counts tokens from the tools' local logs (never their text).
+	TrackTokens bool `json:"trackTokens"`
+
 	path  string
 	extra map[string]json.RawMessage // top-level keys written by other versions
 }
 
 // DefaultProvider is what a provider gets before the user touches anything.
 func DefaultProvider() ProviderCfg {
-	return ProviderCfg{Enabled: true, ShowPlan: true, ShowReset: true}
+	return ProviderCfg{Enabled: true, ShowPlan: true, ShowReset: true, Tokens: true}
 }
 
 // Default returns a fresh configuration.
 func Default() *Config {
 	return &Config{
-		Version:     1,
-		RefreshSecs: 180,
-		Display:     DisplayUsed,
-		TimeFormat:  TimeRelative,
-		ShowUpdated: true,
-		ShowMissing: false,
-		Providers:   map[string]ProviderCfg{},
-		UpdateMode:  DefaultUpdateMode,
+		Version:       1,
+		RefreshSecs:   180,
+		Display:       DisplayUsed,
+		TimeFormat:    TimeRelative,
+		ShowUpdated:   true,
+		ShowMissing:   false,
+		Providers:     map[string]ProviderCfg{},
+		UpdateMode:    DefaultUpdateMode,
+		RecordHistory: true,
+		HistoryDays:   DefaultHistoryDays,
+		TrackTokens:   true,
 	}
 }
 
@@ -181,6 +199,15 @@ func CacheDir() string {
 		base = filepath.Join(os.TempDir(), "limitly-cache")
 	}
 	return filepath.Join(base, "limitly")
+}
+
+// DataDir is where recorded history and token statistics live. Unlike the cache it is
+// not safe to delete: it is the only copy of data the tools no longer keep.
+func DataDir() string {
+	if h := Home(); h != "" {
+		return filepath.Join(h, "data")
+	}
+	return dataDirFor(runtime.GOOS)
 }
 
 // Path is the full path of config.json.
@@ -317,6 +344,9 @@ func (c *Config) normalise() {
 	}
 	if !slices.Contains(RefreshChoices, c.RefreshSecs) {
 		c.RefreshSecs = 180
+	}
+	if !slices.Contains(HistoryChoices, c.HistoryDays) {
+		c.HistoryDays = DefaultHistoryDays
 	}
 	switch c.UpdateMode {
 	case UpdateAuto, UpdateNotify, UpdateOff:
