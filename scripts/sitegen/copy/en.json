@@ -1,6 +1,6 @@
 {
   "meta.title": "limitly: AI CLI usage limits in one terminal panel",
-  "meta.description": "Free for noncommercial use. A terminal panel with the usage limits, reset timers, tokens and history of Claude Code, Codex, Antigravity, Grok and GitHub Copilot.",
+  "meta.description": "Free and open source. A terminal panel with the usage limits, reset timers, tokens and history of Claude Code, Codex, Antigravity, Grok and GitHub Copilot.",
   "og.alt": "limitly: the Usage tab in a terminal window",
   "skip": "Skip to content",
   "nav.label": "Main",
@@ -16,7 +16,7 @@
   "copy": "Copy",
   "copied": "Copied",
 
-  "hero.eyebrow": "Free for noncommercial use · source available",
+  "hero.eyebrow": "Free and open source · MIT",
   "hero.h1": "know your limits.",
   "hero.h1sub": "limitly: the usage limits of your AI CLIs, in one terminal panel.",
   "hero.lead": "Percentages, reset timers and tokens for <span class=\"a-claude\">Claude Code</span>, <span class=\"a-codex\">Codex</span>, <span class=\"a-agy\">Antigravity</span>, <span class=\"a-grok\">Grok</span> and <span class=\"a-copilot\">GitHub Copilot</span>, side by side. It asks each tool's own CLI, so there is nothing to configure.",
@@ -124,7 +124,7 @@
   "faq.q2": "What does it read from my computer?",
   "faq.a2": "Counters, the model name and the time of each request from your tools' own logs, and never a prompt, an answer or a path. See Privacy above.",
   "faq.q3": "Is it open source?",
-  "faq.a3": "No: it is source available. The PolyForm Noncommercial License 1.0.0 lets you use, copy, modify and share it for noncommercial purposes (personal use, study, hobby projects, nonprofits, schools, research, public institutions), but not to make a profit.",
+  "faq.a3": "Yes. limitly is released under the MIT licence: you may use, copy, modify, share and even sell it, as long as you keep the copyright notice. Versions 0.3.0 to 1.0.0 were released under a noncommercial licence; the MIT licence applies from the version after 1.0.0.",
   "faq.q4": "Does it work on macOS and Linux?",
   "faq.a4": "Release archives are built for macOS and Linux, on amd64 and arm64, but only Windows is tested and has an installer so far. GitHub Copilot support needs Windows.",
   "faq.q5": "Why does a limit say \"collecting data\"?",
@@ -143,5 +143,5 @@
   "foot.releases": "Releases",
   "foot.issues": "Issues",
   "foot.license": "Licence",
-  "foot.licence.text": "Free to use, not to sell: limitly is released under the PolyForm Noncommercial License 1.0.0. It is source available, not open source."
+  "foot.licence.text": "limitly is free and open source, released under the MIT licence."
 }

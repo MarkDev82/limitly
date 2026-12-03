@@ -153,4 +153,4 @@ Needs Go 1.26+. The TUI is built with [Bubble Tea](https://github.com/charmbrace
 
 ## License
 
-**Free to use, not to sell.** `limitly` is released under the [PolyForm Noncommercial License 1.0.0](LICENSE): you may use, copy, modify and share it for any noncommercial purpose (personal use, study, hobby projects, charities, schools, research, public institutions), but you may not use it to make a profit. This is a source-available licence, not an OSI "open source" one. Versions 0.1.0 and 0.2.0 were published earlier under the MIT licence and remain available under it.
+**Free and open source.** `limitly` is released under the [MIT licence](LICENSE): use, copy, modify, share and even sell it, keeping the copyright notice. Versions 0.3.0 to 1.0.0 were published under the PolyForm Noncommercial License 1.0.0 and stay available under it; the MIT licence applies from the version after 1.0.0 (and to 0.1.0 and 0.2.0, which were always MIT).

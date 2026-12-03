@@ -1,6 +1,6 @@
 {
   "meta.title": "limitly: los límites de uso de tus CLIs de IA en un panel de terminal",
-  "meta.description": "Uso libre no comercial. Un panel de terminal con límites, resets, tokens e historial de Claude Code, Codex, Antigravity, Grok y GitHub Copilot.",
+  "meta.description": "Libre y de código abierto. Un panel de terminal con límites, resets, tokens e historial de Claude Code, Codex, Antigravity, Grok y GitHub Copilot.",
   "og.alt": "limitly: la pestaña Usage en una ventana de terminal",
   "skip": "Saltar al contenido",
   "nav.label": "Principal",
@@ -16,7 +16,7 @@
   "copy": "Copiar",
   "copied": "Copiado",
 
-  "hero.eyebrow": "Uso libre no comercial · código disponible",
+  "hero.eyebrow": "Libre y de código abierto · MIT",
   "hero.h1": "conoce tus límites.",
   "hero.h1sub": "limitly: los límites de uso de tus CLIs de IA, en un solo panel de terminal.",
   "hero.lead": "Porcentajes, tiempos de reset y tokens de <span class=\"a-claude\">Claude Code</span>, <span class=\"a-codex\">Codex</span>, <span class=\"a-agy\">Antigravity</span>, <span class=\"a-grok\">Grok</span> y <span class=\"a-copilot\">GitHub Copilot</span>, lado a lado. Le pregunta a la CLI de cada herramienta, así que no hay nada que configurar.",
@@ -124,7 +124,7 @@
   "faq.q2": "¿Qué lee de mi equipo?",
   "faq.a2": "Contadores, el nombre del modelo y la hora de cada petición de los registros de tus herramientas, y nunca un prompt, una respuesta ni una ruta. Consulta Privacidad, más arriba.",
   "faq.q3": "¿Es de código abierto?",
-  "faq.a3": "No: es código disponible. La PolyForm Noncommercial License 1.0.0 te deja usarlo, copiarlo, modificarlo y compartirlo con fines no comerciales (uso personal, estudio, proyectos por afición, entidades sin ánimo de lucro, centros educativos, investigación, instituciones públicas), pero no para sacar beneficio de él.",
+  "faq.a3": "Sí. limitly se publica con la licencia MIT: puedes usarlo, copiarlo, modificarlo, compartirlo e incluso venderlo, siempre que mantengas el aviso de copyright. Las versiones 0.3.0 a 1.0.0 se publicaron con una licencia no comercial; la MIT se aplica desde la versión posterior a la 1.0.0.",
   "faq.q4": "¿Funciona en macOS y Linux?",
   "faq.a4": "Hay archivos de release para macOS y Linux, en amd64 y arm64, pero de momento solo Windows está probado y tiene instalador. La compatibilidad con GitHub Copilot necesita Windows.",
   "faq.q5": "¿Por qué un límite dice \"collecting data\"?",
@@ -143,5 +143,5 @@
   "foot.releases": "Releases",
   "foot.issues": "Issues",
   "foot.license": "Licencia",
-  "foot.licence.text": "Uso libre, no para lucrarse: limitly se publica bajo la PolyForm Noncommercial License 1.0.0. Es código disponible, no código abierto."
+  "foot.licence.text": "limitly es libre y de código abierto, publicado con la licencia MIT."
 }

@@ -115,4 +115,4 @@ limitly render --demo    dibuja un fotograma con datos de ejemplo (añade: 100x3
 
 ## Licencia
 
-**Uso libre, no para lucrarse.** `limitly` se publica bajo la [PolyForm Noncommercial License 1.0.0](LICENSE): puedes usarlo, copiarlo, modificarlo y compartirlo para cualquier fin no comercial (uso personal, estudio, proyectos por afición, entidades sin ánimo de lucro, centros educativos, investigación, instituciones públicas), pero no para sacar beneficio de él. Es una licencia de código disponible, no "open source" en el sentido de la OSI. Las versiones 0.1.0 y 0.2.0 se publicaron antes con licencia MIT y siguen disponibles con ella.
+**Libre y de código abierto.** `limitly` se publica bajo la [licencia MIT](LICENSE): úsalo, cópialo, modifícalo, compártelo e incluso véndelo, manteniendo el aviso de copyright. Las versiones 0.3.0 a 1.0.0 se publicaron con la PolyForm Noncommercial License 1.0.0 y siguen disponibles con ella; la MIT se aplica desde la versión posterior a la 1.0.0 (y a la 0.1.0 y 0.2.0, que siempre fueron MIT).

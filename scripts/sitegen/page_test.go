@@ -50,22 +50,6 @@ func TestCopyAvoidsClaimsThatAreNotTrue(t *testing.T) {
 					t.Errorf("%s %q says %q", lg.Code, k, b)
 				}
 			}
-			// "open source" is false: the licence is source available. Only "not open source" may appear.
-			for _, phrase := range []string{"open source", "open-source", "código abierto"} {
-				for i := 0; ; {
-					j := strings.Index(low[i:], phrase)
-					if j < 0 {
-						break
-					}
-					at := i + j
-					if !(strings.HasSuffix(low[:at], "not ") || strings.HasSuffix(low[:at], "no es ") || strings.HasSuffix(low[:at], "ni ") ||
-						strings.HasSuffix(low[:at], "is it ") || strings.HasSuffix(low[:at], "¿es ") ||
-						strings.HasSuffix(low[:at], "no ") || strings.HasSuffix(low[:at], "¿es de ")) { // a question about it is fine
-						t.Errorf("%s %q calls the project %q", lg.Code, k, phrase)
-					}
-					i = at + len(phrase)
-				}
-			}
 		}
 	}
 }
