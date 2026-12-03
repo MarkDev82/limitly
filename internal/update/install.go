@@ -87,9 +87,9 @@ func (c *Client) CanSelfUpdate() (bool, string) {
 		strings.Contains(low, "/go/bin/") {
 		return false, "installed with go install: run go install github.com/MarkDev82/limitly/cmd/limitly@latest"
 	}
-	for _, m := range []string{"/windowsapps/", "/scoop/", "/chocolatey/", "/cellar/", "/homebrew/"} {
+	for _, m := range []string{"/windowsapps/", "/scoop/", "/chocolatey/", "/cellar/", "/homebrew/", "/node_modules/", "/winget/"} {
 		if strings.Contains(low, m) {
-			return false, "managed by a package manager"
+			return false, "installed by a package manager (npm, Scoop, winget, Homebrew...): update it with that tool"
 		}
 	}
 	f, err := os.CreateTemp(filepath.Dir(exe), "limitly.update-probe-*")

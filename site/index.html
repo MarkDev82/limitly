@@ -364,6 +364,36 @@
           </div>
           <p class="panel__note">Needs Go 1.26 or newer.</p>
         </div>
+        <div class="tabs__panel" id="install-npm" data-tab-label="npm">
+          <h3 class="tabs__h">npm</h3>
+          <div class="install">
+            <div class="install__box">
+              <code class="install__cmd" id="cmd-npm">npm install -g limitly-cli</code>
+              <button type="button" class="btn btn--copy" data-copy="#cmd-npm" data-done="Copied" hidden>Copy</button>
+            </div>
+          </div>
+          <p class="panel__note">Works with npm, pnpm and yarn. To try it without installing: <code>npx limitly-cli</code>. Needs Node 16 or newer; the program itself is the same binary as the other ways.</p>
+        </div>
+        <div class="tabs__panel" id="install-scoop" data-tab-label="Scoop">
+          <h3 class="tabs__h">Scoop</h3>
+          <div class="install">
+            <div class="install__box">
+              <code class="install__cmd" id="cmd-scoop">scoop bucket add limitly https://github.com/MarkDev82/scoop-limitly; scoop install limitly</code>
+              <button type="button" class="btn btn--copy" data-copy="#cmd-scoop" data-done="Copied" hidden>Copy</button>
+            </div>
+          </div>
+          <p class="panel__note">Adds the limitly bucket and installs from it. Update with <code>scoop update limitly</code>.</p>
+        </div>
+        <div class="tabs__panel" id="install-winget" data-tab-label="winget">
+          <h3 class="tabs__h">winget</h3>
+          <div class="install">
+            <div class="install__box">
+              <code class="install__cmd" id="cmd-winget">winget install MarkDev82.limitly</code>
+              <button type="button" class="btn btn--copy" data-copy="#cmd-winget" data-done="Copied" hidden>Copy</button>
+            </div>
+          </div>
+          <p class="panel__note">Update with <code>winget upgrade MarkDev82.limitly</code>.</p>
+        </div>
         <div class="tabs__panel" id="install-manual" data-tab-label="Manual">
           <h3 class="tabs__h">Manual</h3>
           <p class="panel__note">Download the archive for your platform from <a href="https://github.com/MarkDev82/limitly/releases/latest">Releases</a>, check it against <code>checksums.txt</code> and put the binary on your PATH.</p>

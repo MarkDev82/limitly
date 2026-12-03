@@ -189,6 +189,36 @@
           </div>
           <p class="panel__note">{{t "install.go.note"}}</p>
         </div>
+        <div class="tabs__panel" id="install-npm" data-tab-label="{{txt "install.tab.npm"}}">
+          <h3 class="tabs__h">{{t "install.tab.npm"}}</h3>
+          <div class="install">
+            <div class="install__box">
+              <code class="install__cmd" id="cmd-npm">{{.NpmCmd}}</code>
+              <button type="button" class="btn btn--copy" data-copy="#cmd-npm" data-done="{{txt "copied"}}" hidden>{{t "copy"}}</button>
+            </div>
+          </div>
+          <p class="panel__note">{{t "install.npm.note"}}</p>
+        </div>
+        <div class="tabs__panel" id="install-scoop" data-tab-label="{{txt "install.tab.scoop"}}">
+          <h3 class="tabs__h">{{t "install.tab.scoop"}}</h3>
+          <div class="install">
+            <div class="install__box">
+              <code class="install__cmd" id="cmd-scoop">{{.ScoopCmd}}</code>
+              <button type="button" class="btn btn--copy" data-copy="#cmd-scoop" data-done="{{txt "copied"}}" hidden>{{t "copy"}}</button>
+            </div>
+          </div>
+          <p class="panel__note">{{t "install.scoop.note"}}</p>
+        </div>
+        <div class="tabs__panel" id="install-winget" data-tab-label="{{txt "install.tab.winget"}}">
+          <h3 class="tabs__h">{{t "install.tab.winget"}}</h3>
+          <div class="install">
+            <div class="install__box">
+              <code class="install__cmd" id="cmd-winget">{{.WingetCmd}}</code>
+              <button type="button" class="btn btn--copy" data-copy="#cmd-winget" data-done="{{txt "copied"}}" hidden>{{t "copy"}}</button>
+            </div>
+          </div>
+          <p class="panel__note">{{t "install.winget.note"}}</p>
+        </div>
         <div class="tabs__panel" id="install-manual" data-tab-label="{{txt "install.tab.manual"}}">
           <h3 class="tabs__h">{{t "install.tab.manual"}}</h3>
           <p class="panel__note">{{t "install.manual.note"}}</p>

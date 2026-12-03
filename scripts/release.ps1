@@ -82,6 +82,9 @@ foreach ($f in (Get-ChildItem $dist -File | Sort-Object Name)) {
     $lines += ('{0}  {1}' -f (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash.ToLower(), $f.Name)
 }
 [IO.File]::WriteAllText((Join-Path $dist 'checksums.txt'), (($lines -join "`n") + "`n"))
+# package-manager files (npm, Scoop, winget) for this release: only written to dist\pkg, published by hand afterwards
+go run ./scripts/pkgs $dist $ver
+if ($LASTEXITCODE -ne 0) { throw 'scripts/pkgs failed' }
 Write-Host ''
 Get-ChildItem $dist -File | ForEach-Object { '{0,-46} {1,8:N1} MB' -f $_.Name, ($_.Length / 1MB) }
 

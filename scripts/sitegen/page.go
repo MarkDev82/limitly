@@ -24,6 +24,9 @@ const defaultSiteURL = "https://limitly-cli.vercel.app"
 const (
 	installCmd   = `irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex`
 	goCmd        = `go install github.com/MarkDev82/limitly/cmd/limitly@latest`
+	npmCmd       = `npm install -g limitly-cli`
+	scoopCmd     = `scoop bucket add limitly https://github.com/MarkDev82/scoop-limitly; scoop install limitly`
+	wingetCmd    = `winget install MarkDev82.limitly`
 	uninstallCmd = `$env:LIMITLY_UNINSTALL=1; irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex`
 )
 
@@ -106,6 +109,7 @@ type pageData struct {
 	Alternates                      []alternate
 	Providers                       []tool
 	InstallCmd, GoCmd, UninstallCmd string
+	NpmCmd, ScoopCmd, WingetCmd     string
 	Other                           language
 	OGImage, Locale, AltLocale      string
 	JSONLD                          template.JS
@@ -267,7 +271,7 @@ func buildPages(siteURL string, frames map[string][]byte) (map[string][]byte, er
 		}
 		d := pageData{Lang: lg.Code, Path: lg.Path, URL: siteURL + lg.Path, Providers: tools,
 			Other: other, OGImage: siteURL + "/" + lg.OG, Locale: lg.Locale, AltLocale: other.Locale,
-			InstallCmd: installCmd, GoCmd: goCmd, UninstallCmd: uninstallCmd,
+			InstallCmd: installCmd, GoCmd: goCmd, UninstallCmd: uninstallCmd, NpmCmd: npmCmd, ScoopCmd: scoopCmd, WingetCmd: wingetCmd,
 			Features: features, Keys: keyRows, Cmds: cmdRows, FAQ: faqCount}
 		if d.HeroFrames, err = framesHTML(frames, "usage"); err != nil {
 			return nil, err
