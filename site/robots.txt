@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://limitly-cli.vercel.app/sitemap.xml
+Sitemap: https://limitly.markelicedo.site/sitemap.xml

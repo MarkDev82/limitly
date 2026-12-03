@@ -4,7 +4,9 @@
 
 **Un solo panel de terminal con los límites de uso de tus CLIs de IA** — Claude Code, Codex, Antigravity, Grok y GitHub Copilot — con porcentajes y tiempos de reset en vivo, detectados automáticamente en tu equipo.
 
-[English](README.md)
+[![npm](https://img.shields.io/npm/v/@mkdev82/limitly?label=npm&color=444)](https://www.npmjs.com/package/@mkdev82/limitly) [![release](https://img.shields.io/github/v/release/MarkDev82/limitly?color=444)](https://github.com/MarkDev82/limitly/releases/latest) [![licencia: MIT](https://img.shields.io/badge/licencia-MIT-444)](LICENSE)
+
+[Web](https://limitly.markelicedo.site) · [English](README.md)
 
 ![vista de uso de limitly](docs/usage.png)
 

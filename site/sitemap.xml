@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://limitly-cli.vercel.app/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://limitly-cli.vercel.app/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://limitly-cli.vercel.app/es/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://limitly-cli.vercel.app/"/>
+    <loc>https://limitly.markelicedo.site/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://limitly.markelicedo.site/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://limitly.markelicedo.site/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://limitly.markelicedo.site/"/>
   </url>
   <url>
-    <loc>https://limitly-cli.vercel.app/es/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://limitly-cli.vercel.app/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://limitly-cli.vercel.app/es/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://limitly-cli.vercel.app/"/>
+    <loc>https://limitly.markelicedo.site/es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://limitly.markelicedo.site/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://limitly.markelicedo.site/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://limitly.markelicedo.site/"/>
   </url>
 </urlset>

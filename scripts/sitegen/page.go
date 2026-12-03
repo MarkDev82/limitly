@@ -19,7 +19,7 @@ var pageSource string
 
 // defaultSiteURL is where the site lives until it gets its own domain: it is the only place the
 // address is written (canonical links, hreflang, the sitemap), so moving is one value and a regeneration.
-const defaultSiteURL = "https://limitly-cli.vercel.app"
+const defaultSiteURL = "https://limitly.markelicedo.site"
 
 const (
 	installCmd   = `irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex`

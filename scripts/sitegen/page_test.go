@@ -70,7 +70,7 @@ func TestCopyMarkupIsRestricted(t *testing.T) {
 func TestPagesAreSelfContained(t *testing.T) {
 	scriptRe := regexp.MustCompile(`<script[^>]*>`)
 	hostRe := regexp.MustCompile(`https?://[^"'\s<>)]+`)
-	allowedHosts := map[string]bool{"github.com": true, "raw.githubusercontent.com": true, "limitly-cli.vercel.app": true, "schema.org": true}
+	allowedHosts := map[string]bool{"github.com": true, "raw.githubusercontent.com": true, "limitly.markelicedo.site": true, "schema.org": true}
 	for name, b := range pages(t) {
 		s := string(b)
 		if strings.Contains(s, "style=") || strings.Contains(s, "<style") {

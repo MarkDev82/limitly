@@ -25,7 +25,7 @@ const (
 	repo      = "MarkDev82/limitly"
 	npmMain   = "@mkdev82/limitly"
 	npmScope  = "@mkdev82"
-	home      = "https://limitly-cli.vercel.app"
+	home      = "https://limitly.markelicedo.site"
 	shortDesc = "Terminal panel with the usage limits, reset timers, tokens and history of Claude Code, Codex, Antigravity, Grok and GitHub Copilot."
 )
 
