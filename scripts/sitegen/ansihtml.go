@@ -245,6 +245,17 @@ func textHTML(t string, o renderOpts) string {
 			start = j
 			i = j
 			continue
+		case o.stacked && r >= '▁' && r <= '▇':
+			// the tops of the History columns are lower partial blocks: one box per run, N/8 of the row high
+			flush(i)
+			j := i
+			for j < len(t) && strings.HasPrefix(t[j:], string(r)) {
+				j += n
+			}
+			b.WriteString(fmt.Sprintf(`<span class="l l%d">%s</span>`, int(r-'▀'), t[i:j]))
+			start = j
+			i = j
+			continue
 		case !o.stacked && leftBlock(r) > 0:
 			flush(i)
 			b.WriteString(fmt.Sprintf(`<span class="h h%d">%s</span>`, leftBlock(r), string(r)))

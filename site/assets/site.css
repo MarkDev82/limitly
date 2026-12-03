@@ -138,6 +138,14 @@ p { margin: 0 0 1em; }
 .f, .h { display: inline-block; vertical-align: top; height: calc(var(--lh) - var(--gap)); margin-top: calc(var(--gap) / 2); background: currentColor; overflow: hidden; }
 .f.s { height: var(--lh); margin-top: 0; }
 .h1 { width: 0.075em; margin-right: 0.525em; } .h2 { width: 0.150em; margin-right: 0.450em; } .h3 { width: 0.225em; margin-right: 0.375em; } .h4 { width: 0.300em; margin-right: 0.300em; } .h5 { width: 0.375em; margin-right: 0.225em; } .h6 { width: 0.450em; margin-right: 0.150em; } .h7 { width: 0.525em; margin-right: 0.075em; }
+.l { display: inline-block; vertical-align: top; background: currentColor; overflow: hidden; -webkit-text-fill-color: transparent; }
+.l1 { height: calc(var(--lh) * 1 / 8); margin-top: calc(var(--lh) * 7 / 8); height: round(nearest, calc(var(--lh) * 1 / 8), 1px); margin-top: calc(var(--lh) - round(nearest, calc(var(--lh) * 1 / 8), 1px)); }
+.l2 { height: calc(var(--lh) * 2 / 8); margin-top: calc(var(--lh) * 6 / 8); height: round(nearest, calc(var(--lh) * 2 / 8), 1px); margin-top: calc(var(--lh) - round(nearest, calc(var(--lh) * 2 / 8), 1px)); }
+.l3 { height: calc(var(--lh) * 3 / 8); margin-top: calc(var(--lh) * 5 / 8); height: round(nearest, calc(var(--lh) * 3 / 8), 1px); margin-top: calc(var(--lh) - round(nearest, calc(var(--lh) * 3 / 8), 1px)); }
+.l4 { height: calc(var(--lh) * 4 / 8); margin-top: calc(var(--lh) * 4 / 8); height: round(nearest, calc(var(--lh) * 4 / 8), 1px); margin-top: calc(var(--lh) - round(nearest, calc(var(--lh) * 4 / 8), 1px)); }
+.l5 { height: calc(var(--lh) * 5 / 8); margin-top: calc(var(--lh) * 3 / 8); height: round(nearest, calc(var(--lh) * 5 / 8), 1px); margin-top: calc(var(--lh) - round(nearest, calc(var(--lh) * 5 / 8), 1px)); }
+.l6 { height: calc(var(--lh) * 6 / 8); margin-top: calc(var(--lh) * 2 / 8); height: round(nearest, calc(var(--lh) * 6 / 8), 1px); margin-top: calc(var(--lh) - round(nearest, calc(var(--lh) * 6 / 8), 1px)); }
+.l7 { height: calc(var(--lh) * 7 / 8); margin-top: calc(var(--lh) * 1 / 8); height: round(nearest, calc(var(--lh) * 7 / 8), 1px); margin-top: calc(var(--lh) - round(nearest, calc(var(--lh) * 7 / 8), 1px)); }
 .k-hi { color: #f5f5f5; }
 .k-soft { color: var(--soft); }
 .k-dim { color: var(--dim); }
@@ -293,3 +301,14 @@ p code, li code, dd code { white-space: nowrap; }
 .notfound h1 { margin-bottom: 28px; font-size: clamp(64px, 16vw, 144px); line-height: 1; letter-spacing: -0.04em; }
 .notfound .term { width: min(100%, 640px); }
 .nf__line { margin: 0; font-size: 15px; line-height: 26px; }
+
+/* scrollbars in the style of the page: thin, square, grey on the dark ground */
+html { scrollbar-width: thin; scrollbar-color: var(--line) var(--bg); }
+.term__body { scrollbar-color: var(--line) var(--surface); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--line); border: 2px solid var(--bg); border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: var(--ctl); }
+::-webkit-scrollbar-corner { background: var(--bg); }
+.term__body::-webkit-scrollbar-track, .term__body::-webkit-scrollbar-corner { background: var(--surface); }
+.term__body::-webkit-scrollbar-thumb { border-color: var(--surface); }

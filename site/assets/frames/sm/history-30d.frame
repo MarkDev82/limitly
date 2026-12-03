@@ -6,35 +6,35 @@
  <span class="a-claude">╭─</span> <span class="b a-claude">Claude Code</span> <span class="a-claude">────────────────</span> <span class="k-soft">Max 5x</span> <span class="a-claude">─╮</span>
  <span class="a-claude">│</span>  <span class="k-dim">tokens per 3 days · total 41.1M · b…</span> <span class="a-claude">│</span>
  <span class="a-claude">│</span> <span class="k-dim"> 10M </span>                                 <span class="a-claude">│</span>
- <span class="a-claude">│</span> <span class="k-dim">     </span>▇▇    ▄▄             ▇▇          <span class="a-claude">│</span>
- <span class="a-claude">│</span> <span class="k-dim">     </span><span class="f s">██</span> ▁▁ <span class="f s">██</span>    ▇▇    ▁▁ <span class="f s">██</span>    ▃▃    <span class="a-claude">│</span>
- <span class="a-claude">│</span> <span class="k-dim">   0 </span><span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> ▆▆ <span class="f s">██</span> ▆▆ <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span>    <span class="a-claude">│</span>
+ <span class="a-claude">│</span> <span class="k-dim">     </span><span class="l l7">▇▇</span>    <span class="l l4">▄▄</span>             <span class="l l7">▇▇</span>          <span class="a-claude">│</span>
+ <span class="a-claude">│</span> <span class="k-dim">     </span><span class="f s">██</span> <span class="l l1">▁▁</span> <span class="f s">██</span>    <span class="l l7">▇▇</span>    <span class="l l1">▁▁</span> <span class="f s">██</span>    <span class="l l3">▃▃</span>    <span class="a-claude">│</span>
+ <span class="a-claude">│</span> <span class="k-dim">   0 </span><span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="l l6">▆▆</span> <span class="f s">██</span> <span class="l l6">▆▆</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span>    <span class="a-claude">│</span>
  <span class="a-claude">│</span> <span class="k-dim">          Feb 12   Feb 21      now</span>    <span class="a-claude">│</span>
  <span class="a-claude">╰───────────────────────────────────────╯</span>
 
  <span class="a-codex">╭─</span> <span class="b a-codex">Codex</span> <span class="a-codex">────────────────────────</span> <span class="k-soft">Plus</span> <span class="a-codex">─╮</span>
  <span class="a-codex">│</span>  <span class="k-dim">tokens per 3 days · total 22.6M · b…</span> <span class="a-codex">│</span>
- <span class="a-codex">│</span> <span class="k-dim">  5M </span>▁▁                   ▁▁          <span class="a-codex">│</span>
- <span class="a-codex">│</span> <span class="k-dim">     </span><span class="f s">██</span>    ▆▆    ▁▁       <span class="f s">██</span>          <span class="a-codex">│</span>
- <span class="a-codex">│</span> <span class="k-dim">     </span><span class="f s">██</span> ▂▂ <span class="f s">██</span>    <span class="f s">██</span>    ▂▂ <span class="f s">██</span> ▁▁ ▅▅    <span class="a-codex">│</span>
- <span class="a-codex">│</span> <span class="k-dim">   0 </span><span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> ▆▆ <span class="f s">██</span> ▇▇ <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span>    <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">  5M </span><span class="l l1">▁▁</span>                   <span class="l l1">▁▁</span>          <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">     </span><span class="f s">██</span>    <span class="l l6">▆▆</span>    <span class="l l1">▁▁</span>       <span class="f s">██</span>          <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">     </span><span class="f s">██</span> <span class="l l2">▂▂</span> <span class="f s">██</span>    <span class="f s">██</span>    <span class="l l2">▂▂</span> <span class="f s">██</span> <span class="l l1">▁▁</span> <span class="l l5">▅▅</span>    <span class="a-codex">│</span>
+ <span class="a-codex">│</span> <span class="k-dim">   0 </span><span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="l l6">▆▆</span> <span class="f s">██</span> <span class="l l7">▇▇</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span>    <span class="a-codex">│</span>
  <span class="a-codex">│</span> <span class="k-dim">          Feb 12   Feb 21      now</span>    <span class="a-codex">│</span>
  <span class="a-codex">╰───────────────────────────────────────╯</span>
 
  <span class="a-agy">╭─</span> <span class="b a-agy">Antigravity</span> <span class="a-agy">─────────────────────────╮</span>
  <span class="a-agy">│</span>  <span class="k-dim">tokens per 3 days · total 14.8M · b…</span> <span class="a-agy">│</span>
- <span class="a-agy">│</span> <span class="k-dim">2.5M </span>               ▅▅          ▃▃    <span class="a-agy">│</span>
- <span class="a-agy">│</span> <span class="k-dim">     </span>      ▅▅ ▇▇ ▅▅ <span class="f s">██</span>    ▄▄    <span class="f s">██</span>    <span class="a-agy">│</span>
- <span class="a-agy">│</span> <span class="k-dim">     </span>▁▁ ▇▇ <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> ▃▃ <span class="f s">██</span> ▅▅ <span class="f s">██</span>    <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-dim">2.5M </span>               <span class="l l5">▅▅</span>          <span class="l l3">▃▃</span>    <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-dim">     </span>      <span class="l l5">▅▅</span> <span class="l l7">▇▇</span> <span class="l l5">▅▅</span> <span class="f s">██</span>    <span class="l l4">▄▄</span>    <span class="f s">██</span>    <span class="a-agy">│</span>
+ <span class="a-agy">│</span> <span class="k-dim">     </span><span class="l l1">▁▁</span> <span class="l l7">▇▇</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="l l3">▃▃</span> <span class="f s">██</span> <span class="l l5">▅▅</span> <span class="f s">██</span>    <span class="a-agy">│</span>
  <span class="a-agy">│</span> <span class="k-dim">   0 </span><span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span>    <span class="a-agy">│</span>
  <span class="a-agy">│</span> <span class="k-dim">          Feb 12   Feb 21      now</span>    <span class="a-agy">│</span>
  <span class="a-agy">╰───────────────────────────────────────╯</span>
 
  <span class="a-grok">╭─</span> <span class="b a-grok">Grok</span> <span class="a-grok">────────────────────</span> <span class="k-soft">SuperGrok</span> <span class="a-grok">─╮</span>
  <span class="a-grok">│</span>  <span class="k-dim">tokens per 3 days · total 1.2M · be…</span> <span class="a-grok">│</span>
- <span class="a-grok">│</span> <span class="k-dim">250k </span>▄▄                   ▄▄          <span class="a-grok">│</span>
- <span class="a-grok">│</span> <span class="k-dim">     </span><span class="f s">██</span>    <span class="f s">██</span>    ▃▃       <span class="f s">██</span>          <span class="a-grok">│</span>
- <span class="a-grok">│</span> <span class="k-dim">     </span><span class="f s">██</span> ▃▃ <span class="f s">██</span>    <span class="f s">██</span>    ▃▃ <span class="f s">██</span> ▂▂ ▆▆    <span class="a-grok">│</span>
- <span class="a-grok">│</span> <span class="k-dim">   0 </span><span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> ▇▇ <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span>    <span class="a-grok">│</span>
+ <span class="a-grok">│</span> <span class="k-dim">250k </span><span class="l l4">▄▄</span>                   <span class="l l4">▄▄</span>          <span class="a-grok">│</span>
+ <span class="a-grok">│</span> <span class="k-dim">     </span><span class="f s">██</span>    <span class="f s">██</span>    <span class="l l3">▃▃</span>       <span class="f s">██</span>          <span class="a-grok">│</span>
+ <span class="a-grok">│</span> <span class="k-dim">     </span><span class="f s">██</span> <span class="l l3">▃▃</span> <span class="f s">██</span>    <span class="f s">██</span>    <span class="l l3">▃▃</span> <span class="f s">██</span> <span class="l l2">▂▂</span> <span class="l l6">▆▆</span>    <span class="a-grok">│</span>
+ <span class="a-grok">│</span> <span class="k-dim">   0 </span><span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="l l7">▇▇</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span> <span class="f s">██</span>    <span class="a-grok">│</span>
  <span class="a-grok">│</span> <span class="k-dim">          Feb 12   Feb 21      now</span>    <span class="a-grok">│</span>
  <span class="k-soft">[ ]</span> <span class="k-dim">range  ·  </span><span class="k-soft">r</span> <span class="k-dim">refresh  ·  </span><span class="k-soft">tab</span> <span class="k-dim">tabs</span></pre>

@@ -40,7 +40,7 @@ func TestBlocksGetBackgroundBoxes(t *testing.T) {
 	}
 	// stacked columns (History): full height, and partial blocks stay glyphs
 	got, _ = lineHTML("██ ▌ ▃", renderOpts{stacked: true})
-	want = `<span class="f s">██</span> ▌ ▃`
+	want = `<span class="f s">██</span> ▌ <span class="l l3">▃</span>`
 	if got != want {
 		t.Errorf("stacked: got %s, want %s", got, want)
 	}
