@@ -24,7 +24,7 @@ import (
 const (
 	repo      = "MarkDev82/limitly"
 	npmMain   = "limitly-cli"
-	npmScope  = "@markdev82"
+	npmScope  = "@mkdev82"
 	home      = "https://limitly-cli.vercel.app"
 	shortDesc = "Terminal panel with the usage limits, reset timers, tokens and history of Claude Code, Codex, Antigravity, Grok and GitHub Copilot."
 )
@@ -168,7 +168,7 @@ const path = require("path");
 const key = process.platform + "-" + process.arch;
 let bin;
 try {
-  const dir = path.dirname(require.resolve("@markdev82/limitly-" + key + "/package.json"));
+  const dir = path.dirname(require.resolve("@mkdev82/limitly-" + key + "/package.json"));
   bin = path.join(dir, process.platform === "win32" ? "limitly.exe" : "limitly");
 } catch (e) {
   console.error("limitly: there is no build for " + key + ".");
