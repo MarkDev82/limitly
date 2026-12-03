@@ -26,7 +26,7 @@ limitly
 
 El instalador descarga la release, verifica su SHA-256, instala en `%LOCALAPPDATA%\Programs\limitly` y añade esa carpeta a tu PATH de usuario. Vuelve a ejecutarlo para actualizar. Si tienes la herramienta con su nombre antiguo, **cleanusage**, este mismo comando la sustituye: se quita el programa viejo y su entrada del PATH, y tus ajustes pasan al nuevo. Para desinstalar: `$env:LIMITLY_UNINSTALL=1; irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex`.
 
-También: `npm install -g limitly-cli` (o `npx limitly-cli` para probarlo; sirve con pnpm y yarn), `scoop bucket add limitly https://github.com/MarkDev82/scoop-limitly; scoop install limitly`, `winget install MarkDev82.limitly`, `go install github.com/MarkDev82/limitly/cmd/limitly@latest`, o descargar el archivo de tu plataforma desde [Releases](https://github.com/MarkDev82/limitly/releases).
+También: `npm install -g @mkdev82/limitly` (o `npx @mkdev82/limitly` para probarlo; sirve con pnpm y yarn), `scoop bucket add limitly https://github.com/MarkDev82/scoop-limitly; scoop install limitly`, `winget install MarkDev82.limitly`, `go install github.com/MarkDev82/limitly/cmd/limitly@latest`, o descargar el archivo de tu plataforma desde [Releases](https://github.com/MarkDev82/limitly/releases).
 
 > macOS y Linux: el código es multiplataforma y las releases incluyen binarios para ambos, pero de momento solo Windows está probado y tiene instalador.
 

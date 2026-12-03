@@ -94,7 +94,7 @@
   "install.tab.npm": "npm",
   "install.tab.scoop": "Scoop",
   "install.tab.winget": "winget",
-  "install.npm.note": "Works with npm, pnpm and yarn. To try it without installing: <code>npx limitly-cli</code>. Needs Node 16 or newer; the program itself is the same binary as the other ways.",
+  "install.npm.note": "Works with npm, pnpm and yarn. To try it without installing: <code>npx @mkdev82/limitly</code>. Needs Node 16 or newer; the program itself is the same binary as the other ways.",
   "install.scoop.note": "Adds the limitly bucket and installs from it. Update with <code>scoop update limitly</code>.",
   "install.winget.note": "Update with <code>winget upgrade MarkDev82.limitly</code>.",
   "install.manual.note": "Download the archive for your platform from <a href=\"https://github.com/MarkDev82/limitly/releases/latest\">Releases</a>, check it against <code>checksums.txt</code> and put the binary on your PATH.",

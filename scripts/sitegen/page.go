@@ -24,7 +24,7 @@ const defaultSiteURL = "https://limitly-cli.vercel.app"
 const (
 	installCmd   = `irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex`
 	goCmd        = `go install github.com/MarkDev82/limitly/cmd/limitly@latest`
-	npmCmd       = `npm install -g limitly-cli`
+	npmCmd       = `npm install -g @mkdev82/limitly`
 	scoopCmd     = `scoop bucket add limitly https://github.com/MarkDev82/scoop-limitly; scoop install limitly`
 	wingetCmd    = `winget install MarkDev82.limitly`
 	uninstallCmd = `$env:LIMITLY_UNINSTALL=1; irm https://raw.githubusercontent.com/MarkDev82/limitly/main/install.ps1 | iex`

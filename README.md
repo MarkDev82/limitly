@@ -35,7 +35,7 @@ The installer downloads the release zip, verifies its SHA-256, installs to `%LOC
 
 Other ways:
 
-- **npm** (also pnpm and yarn): `npm install -g limitly-cli`, or try it with `npx limitly-cli`
+- **npm** (also pnpm and yarn): `npm install -g @mkdev82/limitly`, or try it with `npx @mkdev82/limitly`
 - **Scoop**: `scoop bucket add limitly https://github.com/MarkDev82/scoop-limitly; scoop install limitly`
 - **winget**: `winget install MarkDev82.limitly`
 - **Go**: `go install github.com/MarkDev82/limitly/cmd/limitly@latest`

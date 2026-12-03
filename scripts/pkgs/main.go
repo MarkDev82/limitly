@@ -23,7 +23,7 @@ import (
 
 const (
 	repo      = "MarkDev82/limitly"
-	npmMain   = "limitly-cli"
+	npmMain   = "@mkdev82/limitly"
 	npmScope  = "@mkdev82"
 	home      = "https://limitly-cli.vercel.app"
 	shortDesc = "Terminal panel with the usage limits, reset timers, tokens and history of Claude Code, Codex, Antigravity, Grok and GitHub Copilot."
@@ -199,7 +199,7 @@ func npmPackages(dist, out, ver string) error {
 			return err
 		}
 		if err := writeJSON(filepath.Join(dir, "package.json"), map[string]any{
-			"name": p.npmName(), "version": ver, "description": "The " + p.nodeOS + " " + p.nodeCPU + " binary of limitly. Install limitly-cli instead.",
+			"name": p.npmName(), "version": ver, "description": "The " + p.nodeOS + " " + p.nodeCPU + " binary of limitly. Install @mkdev82/limitly instead.",
 			"license": "MIT", "os": []string{p.nodeOS}, "cpu": []string{p.nodeCPU}, "files": []string{p.exe()},
 			"repository": map[string]string{"type": "git", "url": "git+https://github.com/" + repo + ".git"}, "homepage": home,
 			"publishConfig": map[string]string{"access": "public"},
@@ -208,7 +208,7 @@ func npmPackages(dist, out, ver string) error {
 		}
 		opt[p.npmName()] = ver
 	}
-	dir := filepath.Join(root, npmMain)
+	dir := filepath.Join(root, "limitly")
 	if err := write(filepath.Join(dir, "bin", "limitly.js"), []byte(launcher), 0o755); err != nil {
 		return err
 	}
