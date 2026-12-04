@@ -97,7 +97,7 @@ var tools = []tool{
 	{"codex", "Codex", "codex", "Weekly", 34, `codex app-server`, "prov.codex.note"},
 	{"agy", "Antigravity", "agy", "Gemini · Weekly", 6, `agy -p /usage --output-format json`, "prov.agy.note"},
 	{"grok", "Grok", "grok", "Weekly", 18, `grok usage --json`, "prov.grok.note"},
-	{"copilot", "GitHub Copilot", "copilot", "Plan (AI credits)", 37, `copilot  (hidden terminal, /usage)`, "prov.copilot.note"},
+	{"copilot", "GitHub Copilot", "copilot", "Plan (AI credits)", 37, `copilot --headless  (JSON-RPC)`, "prov.copilot.note"},
 }
 
 type navItem struct{ ID, Label string }

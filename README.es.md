@@ -95,7 +95,7 @@ No hace scraping ni toca tus tokens: le pregunta a la propia CLI de cada herrami
 - **Codex**: `codex app-server` (JSON-RPC `account/rateLimits/read`); si falla, la última lectura de límites que Codex dejó en `~/.codex/sessions`.
 - **Antigravity**: `agy -p /usage --output-format json`.
 - **Grok**: `grok usage --json`.
-- **GitHub Copilot**: su CLI no tiene un comando para el plan (`-p "/usage"` se manda al modelo y ACP solo informa de la sesión), así que `limitly` lanza Copilot CLI en un terminal oculto con un `COPILOT_HOME` privado (tus sesiones, historial y logs de Copilot no se tocan), teclea `/usage` y lee la pantalla. Solo se copian los nombres de usuario, nunca una credencial. La cifra es de toda la cuenta, así que incluye Visual Studio Code. Por ahora solo en Windows y como mucho cada 10 minutos.
+- **GitHub Copilot**: su CLI no tiene un comando de una sola llamada para el plan (`-p "/usage"` se manda al modelo y gasta cuota), así que `limitly` arranca el servidor JSON-RPC de la propia CLI (`copilot --headless --stdio`, la interfaz que usa el SDK de Copilot) con un `COPILOT_HOME` privado, pide la cuota de la cuenta y lo cierra. No se abre ninguna terminal ni ventana, no se envía ningún prompt ni se llama a ningún modelo, y tus sesiones, historial y logs propios de Copilot no se tocan. Solo se copian los nombres de usuario, nunca una credencial (el token sigue en el almacén de credenciales del sistema). La cifra es de toda la cuenta, así que incluye Visual Studio Code. Funciona en todas las plataformas y se consulta como mucho cada 10 minutos.
 
 ### Tokens e historial: qué se lee y qué se guarda
 

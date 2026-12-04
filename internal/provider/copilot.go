@@ -6,10 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -19,67 +20,93 @@ import (
 )
 
 // Copilot reads the GitHub Copilot plan usage (account-wide, so it includes
-// Visual Studio Code and every other client) from the Copilot CLI.
-//
-// Unlike the other tools, Copilot CLI has no command that prints the plan's
-// usage: `-p "/usage"` is sent to the model, and ACP only reports the session.
-// The plan lives only in the interactive `/usage` screen. So the CLI is run in a
-// hidden pseudo-terminal, `/usage` is typed, and the screen is read. To keep that
-// away from the user's own Copilot home (sessions, history, logs) it runs with a
-// private COPILOT_HOME that only gets the login names, never a credential.
+// Visual Studio Code and every other client) from the Copilot CLI's own
+// headless JSON-RPC server (`copilot --headless --stdio`, the interface the
+// Copilot SDK uses). Child processes run hidden like every other provider, no
+// prompt is sent and no model is called. To keep limitly away from the user's
+// own Copilot home (sessions, history, logs) it runs with a private
+// COPILOT_HOME that only gets the login names, never a credential.
 type Copilot struct{}
 
 func (*Copilot) ID() string     { return "copilot" }
 func (*Copilot) Name() string   { return "GitHub Copilot" }
 func (*Copilot) Accent() string { return "#F0489E" }
 
-// MinInterval: starting the Copilot TUI is heavy (~12 s), and the plan moves slowly.
+// MinInterval: starting the Copilot CLI runtime takes ~1-2 s, and the plan moves slowly.
 func (*Copilot) MinInterval() time.Duration { return 10 * time.Minute }
 
 func (*Copilot) Detect() (string, bool) {
-	if !ptySupported {
-		return "", false
+	var candidates []string
+	if v := os.Getenv("LIMITLY_COPILOT"); v != "" {
+		candidates = append(candidates, v)
 	}
-	h := homeDir()
-	// prefer the real binary over the VS Code shim that PATH finds first
-	for _, p := range []string{
-		os.Getenv("LIMITLY_COPILOT"),
-		filepath.Join(os.Getenv("LOCALAPPDATA"), "GitHubCopilotCLI", exeName("copilot")),
-		filepath.Join(h, ".local", "bin", exeName("copilot")),
-	} {
-		if p != "" && fileExists(p) {
+	if local := os.Getenv("LOCALAPPDATA"); local != "" {
+		candidates = append(candidates, filepath.Join(local, "GitHubCopilotCLI", exeName("copilot")))
+	}
+	if h := homeDir(); h != "" {
+		candidates = append(candidates, filepath.Join(h, ".local", "bin", exeName("copilot")))
+	}
+	if runtime.GOOS == "windows" {
+		if app := os.Getenv("APPDATA"); app != "" {
+			candidates = append(candidates, filepath.Join(app, "npm", "copilot.cmd"))
+		}
+	}
+	for _, p := range candidates {
+		if fileExists(p) {
 			return p, true
 		}
 	}
-	return findBinary("LIMITLY_COPILOT", []string{"copilot"}, nil)
+	return copilotOnPath()
+}
+
+func copilotOnPath() (string, bool) {
+	names := []string{"copilot"}
+	if runtime.GOOS == "windows" {
+		names = []string{"copilot.exe", "copilot.cmd", "copilot.bat"}
+	}
+	for _, dir := range filepath.SplitList(os.Getenv("PATH")) {
+		if dir == "" || strings.Contains(strings.ToLower(dir), "copilot-shim") {
+			continue
+		}
+		for _, name := range names {
+			p := filepath.Join(dir, name)
+			if fileExists(p) {
+				return p, true
+			}
+		}
+	}
+	return "", false
 }
 
 var errCopilotLoggedOut = errors.New("copilot is not signed in")
 
 func (c *Copilot) Fetch(ctx context.Context, bin string) (usage.Snapshot, error) {
 	now := time.Now()
-	snap := usage.Snapshot{Provider: c.ID(), FetchedAt: now, Source: "copilot /usage"}
-	if runtime.GOOS != "windows" {
-		return snap, errors.New("reading Copilot usage needs Windows for now")
-	}
+	snap := usage.Snapshot{Provider: c.ID(), FetchedAt: now, Source: "copilot --headless"}
 	home, err := copilotPrivateHome()
 	if err != nil {
 		return snap, err
 	}
-	screen, err := copilotUsageScreen(ctx, bin, home, workDir())
+	proj, err := copilotQuota(ctx, bin, home)
 	if errors.Is(err, errCopilotLoggedOut) {
 		snap.Status = usage.StatusLoggedOut
 		snap.Message = "Not signed in. Run `copilot login`."
 		return snap, nil
 	}
 	if err != nil {
-		return snap, fmt.Errorf("copilot /usage: %w", err)
+		return snap, fmt.Errorf("copilot quota: %w", err)
 	}
-	meters, details, perr := parseCopilotUsage(screen, now)
-	if perr != nil {
-		return snap, perr
+	meters, details, plan, unlimited := copilotMeters(proj, now)
+	if len(meters) == 0 {
+		if unlimited > 0 {
+			snap.Status = usage.StatusNoLimits
+			snap.Plan = plan
+			snap.Message = "Unlimited plan: no limits to show."
+			return snap, nil
+		}
+		return snap, errors.New("the Copilot quota had no usable snapshots")
 	}
-	snap.Status, snap.Meters, snap.Details = usage.StatusOK, meters, details
+	snap.Status, snap.Plan, snap.Meters, snap.Details = usage.StatusOK, plan, meters, details
 	return snap, nil
 }
 
@@ -131,86 +158,193 @@ func stripLineComments(b []byte) []byte {
 	return []byte(strings.Join(out, "\n"))
 }
 
-// ---- parsing the /usage screen ---------------------------------------------
+// ---- quota projection decoding ---------------------------------------------
 
-var (
-	reCopilotRow   = regexp.MustCompile(`^\s*([A-Za-z][A-Za-z ]*?)\s{2,}\S*\s*(\d+(?:\.\d+)?)%\s+used\s*(?:[•·|-]\s*(.+?))?\s*$`)
-	reCopilotAIC   = regexp.MustCompile(`^\s*(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)\s*AIC\b`)
-	reCopilotUnit  = regexp.MustCompile(`(?i)(\d+(?:\.\d+)?)\s*(days?|d|hours?|hrs?|h|minutes?|mins?|m)\b`)
-	reCopilotReset = regexp.MustCompile(`(?i)^resets?\s+(?:in\s+)?`)
-)
-
-// parseCopilotUsage reads the block that follows "Active account/provider usage":
-//
-//	Plan       ■■■■■■■■■■■■■■■■■■■■ 0% used • resets in 29 days
-//	           0 / 200 AIC
-//
-// Plans with rate limits add Session and Weekly rows of the same shape.
-func parseCopilotUsage(screen string, now time.Time) ([]usage.Meter, []usage.Detail, error) {
-	lines := strings.Split(screen, "\n")
-	start := -1
-	for i, l := range lines {
-		if strings.Contains(l, "Active account/provider usage") {
-			start = i + 1
-		}
-	}
-	if start < 0 {
-		return nil, nil, errors.New("the /usage screen has no plan section")
-	}
-	var meters []usage.Meter
-	var details []usage.Detail
-	for _, raw := range lines[start:] {
-		l := strings.TrimRight(raw, " ")
-		if m := reCopilotRow.FindStringSubmatch(l); m != nil {
-			pct, _ := strconv.ParseFloat(m[2], 64)
-			label := strings.TrimSpace(m[1])
-			mt := usage.Meter{ID: usage.Slug(label), Label: label, UsedPct: pct}
-			switch strings.ToLower(label) {
-			case "weekly":
-				mt.WindowMins = 10080
-			case "plan":
-				mt.Label = "Plan (AI credits)"
-			}
-			if m[3] != "" {
-				if t, ok := parseCopilotReset(m[3], now); ok {
-					mt.ResetsAt = &t
-				} else {
-					mt.Note = strings.TrimSpace(m[3])
-				}
-			}
-			meters = append(meters, mt)
-			continue
-		}
-		if m := reCopilotAIC.FindStringSubmatch(l); m != nil {
-			details = append(details, usage.Detail{Label: "AI credits", Value: m[1] + " / " + m[2]})
-		}
-	}
-	if len(meters) == 0 {
-		return nil, nil, errors.New("no usage rows found in the /usage screen")
-	}
-	return meters, details, nil
+type copilotQuotaSnapshot struct {
+	IsUnlimitedEntitlement bool     `json:"isUnlimitedEntitlement"`
+	EntitlementRequests    float64  `json:"entitlementRequests"`
+	UsedRequests           float64  `json:"usedRequests"`
+	RemainingPercentage    *float64 `json:"remainingPercentage"`
+	ResetDateEpochMs       float64  `json:"resetDateEpochMs"`
+	ResetDate              string   `json:"resetDate"`
 }
 
-// parseCopilotReset understands "resets in 29 days", "in 3h 20m", "in 5 hours"
-// and, failing that, the date forms Claude's parser knows.
-func parseCopilotReset(s string, now time.Time) (time.Time, bool) {
-	s = strings.TrimSpace(reCopilotReset.ReplaceAllString(strings.TrimSpace(s), ""))
-	var d time.Duration
-	found := false
-	for _, m := range reCopilotUnit.FindAllStringSubmatch(s, -1) {
-		n, _ := strconv.ParseFloat(m[1], 64)
-		switch strings.ToLower(m[2])[0] {
-		case 'd':
-			d += time.Duration(n * float64(24*time.Hour))
-		case 'h':
-			d += time.Duration(n * float64(time.Hour))
-		case 'm':
-			d += time.Duration(n * float64(time.Minute))
+type copilotProviderQuota struct {
+	QuotaID          string `json:"quotaId"`
+	QuantityKind     string `json:"quantityKind"`
+	CompatibilityKey string `json:"compatibilityKey"`
+	BudgetMetadata   *struct {
+		Unlimited           bool     `json:"unlimited"`
+		Entitlement         float64  `json:"entitlement"`
+		Consumed            float64  `json:"consumed"`
+		RemainingPercentage *float64 `json:"remainingPercentage"`
+		ResetAtEpochMs      float64  `json:"resetAtEpochMs"`
+	} `json:"budgetMetadata"`
+}
+
+type copilotQuotaProjection struct {
+	Snapshots      map[string]copilotQuotaSnapshot `json:"snapshots"`
+	QuotaSnapshots map[string]copilotQuotaSnapshot `json:"quotaSnapshots"`
+	ProviderQuotas []copilotProviderQuota          `json:"providerQuotas"`
+	IsTbbUser      *bool                           `json:"isTbbUser"`
+	PlanTier       string                          `json:"planTier"`
+}
+
+func copilotPlanName(tier string) string {
+	switch strings.ToLower(strings.TrimSpace(tier)) {
+	case "free":
+		return "Free"
+	case "edu":
+		return "Education"
+	case "pro":
+		return "Pro"
+	case "pro_plus":
+		return "Pro+"
+	case "business":
+		return "Business"
+	case "enterprise":
+		return "Enterprise"
+	case "access":
+		return "Access"
+	case "max":
+		return "Max"
+	default:
+		return ""
+	}
+}
+
+func copilotMeters(q copilotQuotaProjection, now time.Time) (meters []usage.Meter, details []usage.Detail, plan string, unlimited int) {
+	plan = copilotPlanName(q.PlanTier)
+	tbb := q.IsTbbUser == nil || *q.IsTbbUser
+
+	snaps := make(map[string]copilotQuotaSnapshot, len(q.Snapshots)+len(q.QuotaSnapshots))
+	if len(q.Snapshots) > 0 {
+		for k, v := range q.Snapshots {
+			snaps[k] = v
 		}
-		found = true
+	} else {
+		for k, v := range q.QuotaSnapshots {
+			snaps[k] = v
+		}
 	}
-	if found {
-		return now.Add(d), true
+
+	var keys []string
+	for _, k := range []string{"premium_interactions", "chat", "completions"} {
+		if _, ok := snaps[k]; ok {
+			keys = append(keys, k)
+		}
 	}
-	return parseClaudeReset(s, now)
+	var extra []string
+	for k := range snaps {
+		if k != "premium_interactions" && k != "chat" && k != "completions" {
+			extra = append(extra, k)
+		}
+	}
+	sort.Strings(extra)
+	keys = append(keys, extra...)
+
+	appendEntry := func(key string, usedPct float64, ent float64, resetMs float64, resetISO string) {
+		usedPct = math.Round(clamp0100(usedPct)*100) / 100
+		id, label, win := copilotMeterIdentity(key, tbb)
+		mt := usage.Meter{ID: id, Label: label, UsedPct: usedPct, WindowMins: win}
+		if resetMs > 0 {
+			t := time.UnixMilli(int64(resetMs)).UTC()
+			mt.ResetsAt = &t
+		} else if resetISO != "" {
+			if t, err := time.Parse(time.RFC3339Nano, resetISO); err == nil && t.After(now.Add(time.Hour)) {
+				u := t.UTC()
+				mt.ResetsAt = &u
+			}
+		}
+		meters = append(meters, mt)
+		if key == "premium_interactions" && ent > 0 {
+			dLabel := "AI credits"
+			if !tbb {
+				dLabel = "Premium requests"
+			}
+			used := math.Round(ent*(usedPct/100)*10) / 10
+			val := strconv.FormatFloat(used, 'f', -1, 64) + " / " + strconv.FormatFloat(ent, 'f', -1, 64)
+			details = append(details, usage.Detail{Label: dLabel, Value: val})
+		}
+	}
+
+	for _, k := range keys {
+		s := snaps[k]
+		if s.IsUnlimitedEntitlement {
+			unlimited++
+			continue
+		}
+		usedPct, ok := copilotUsedPct(s.RemainingPercentage, s.UsedRequests, s.EntitlementRequests)
+		if !ok {
+			continue
+		}
+		appendEntry(k, usedPct, s.EntitlementRequests, s.ResetDateEpochMs, s.ResetDate)
+	}
+
+	seen := make(map[string]bool, len(snaps))
+	for k := range snaps {
+		seen[k] = true
+	}
+	for _, pq := range q.ProviderQuotas {
+		if pq.QuantityKind != "authoritative_budget" || pq.BudgetMetadata == nil {
+			continue
+		}
+		key := pq.CompatibilityKey
+		if key == "" {
+			key = pq.QuotaID
+		}
+		if key == "" || seen[key] {
+			continue
+		}
+		seen[key] = true
+		bm := pq.BudgetMetadata
+		if bm.Unlimited {
+			unlimited++
+			continue
+		}
+		usedPct, ok := copilotUsedPct(bm.RemainingPercentage, bm.Consumed, bm.Entitlement)
+		if !ok {
+			continue
+		}
+		appendEntry(key, usedPct, bm.Entitlement, bm.ResetAtEpochMs, "")
+	}
+
+	return meters, details, plan, unlimited
+}
+
+func copilotUsedPct(rem *float64, used, ent float64) (float64, bool) {
+	if rem != nil {
+		return 100 - *rem, true
+	}
+	if ent > 0 {
+		return 100 * used / ent, true
+	}
+	return 0, false
+}
+
+func copilotMeterIdentity(key string, tbb bool) (id, label string, windowMins int) {
+	switch key {
+	case "premium_interactions":
+		if tbb {
+			return "plan", "Plan (AI credits)", 0
+		}
+		return "plan", "Premium requests", 0
+	case "chat":
+		return "chat", "Chat", 0
+	case "completions":
+		return "completions", "Completions", 0
+	default:
+		win := 0
+		if strings.Contains(strings.ToLower(key), "week") {
+			win = 10080
+		}
+		return usage.Slug(key), titleCase(strings.ReplaceAll(key, "_", " ")), win
+	}
+}
+
+func clamp0100(v float64) float64 {
+	if math.IsNaN(v) {
+		return 0
+	}
+	return math.Max(0, math.Min(100, v))
 }

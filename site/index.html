@@ -265,8 +265,8 @@
             <span class="meter__pct">37%</span>
           </p>
           <p class="reads">Reads from</p>
-          <code class="reads__cmd"><span class="a-copilot">copilot</span>  (hidden terminal, /usage)</code>
-          <p class="fcard__note">Copilot has no command for its plan, so limitly types <code>/usage</code> in a hidden terminal with a private home. Windows only, at most every 10 minutes.</p>
+          <code class="reads__cmd"><span class="a-copilot">copilot</span> --headless  (JSON-RPC)</code>
+          <p class="fcard__note">Starts Copilot CLI's own JSON-RPC server (the SDK interface) with a private home: no window, no model call. Works on every platform, at most every 10 minutes.</p>
         </article>
       </div>
     </div>
@@ -399,7 +399,7 @@
           <p class="panel__note">Download the archive for your platform from <a href="https://github.com/MarkDev82/limitly/releases/latest">Releases</a>, check it against <code>checksums.txt</code> and put the binary on your PATH.</p>
         </div>
       </div>
-      <p class="panel__note">macOS and Linux: archives are built for amd64 and arm64, but only Windows is tested and has an installer so far. GitHub Copilot support is Windows only.</p>
+      <p class="panel__note">macOS and Linux: archives are built for amd64 and arm64, but only Windows is tested and has an installer so far.</p>
 
       <div class="grid grid--two grid--after">
         <article class="fcard fcard--plain reveal">
@@ -466,7 +466,7 @@
       <div class="faq">
         <details class="reveal">
           <summary>Does it use my quota?</summary>
-          <p>It only asks for usage numbers. For Claude Code, <code>/usage</code> is a local command, so there is no model call. GitHub Copilot's own <code>-p "/usage"</code> would cost a call, so limitly reads its interactive <code>/usage</code> screen instead.</p>
+          <p>It only asks for usage numbers. For Claude Code, <code>/usage</code> is a local command, so there is no model call. For GitHub Copilot, limitly asks the CLI's quota RPC endpoint directly with no prompt or model call.</p>
         </details>
         <details class="reveal">
           <summary>What does it read from my computer?</summary>
@@ -478,7 +478,7 @@
         </details>
         <details class="reveal">
           <summary>Does it work on macOS and Linux?</summary>
-          <p>Release archives are built for macOS and Linux, on amd64 and arm64, but only Windows is tested and has an installer so far. GitHub Copilot support needs Windows.</p>
+          <p>Release archives are built for macOS and Linux, on amd64 and arm64, but only Windows is tested and has an installer so far.</p>
         </details>
         <details class="reveal">
           <summary>Why does a limit say "collecting data"?</summary>

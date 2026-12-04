@@ -113,9 +113,9 @@ limitly looks for a new release at most every 12 hours. **Settings → Updates �
 | **Codex** | `codex app-server` (JSON-RPC `account/rateLimits/read`); if that fails, the newest rate-limit snapshot Codex itself wrote in `~/.codex/sessions` | ~2 s |
 | **Antigravity** | `agy -p /usage --output-format json` | ~2 s |
 | **Grok** | `grok usage --json` (starts Grok's background service, so it is asked at most every 10 min) | ~3 s |
-| **GitHub Copilot** | see below: it has no command for the plan, so the CLI is driven in a hidden terminal | ~3 s, at most every 10 min |
+| **GitHub Copilot** | `copilot --headless --stdio` (the CLI's own JSON-RPC server: `account.getCurrentAuth`, then `session.quota.refresh`; `account.getQuota` on older versions) | ~2 s, at most every 10 min |
 
-**Copilot** is the odd one out: `copilot -p "/usage"` is sent to the model (and costs a call) and ACP only reports the current session, so the plan usage is only on the interactive `/usage` screen. `limitly` therefore runs Copilot CLI in a hidden pseudo-terminal with a private `COPILOT_HOME` (your own Copilot sessions, history and logs are never touched), confirms the folder-trust question for that run only, types `/usage` and reads the screen. Only the account **login names** are copied into the private home, never a credential: the token stays in the Windows credential store. The figure is account-wide, so it includes Visual Studio Code and every other Copilot client. This needs Windows for now and is refreshed at most every 10 minutes.
+**Copilot** has no one-shot command for the plan (`copilot -p "/usage"` is sent to the model and costs a call), so `limitly` starts the CLI's own JSON-RPC server (`--headless --stdio`, the interface the Copilot SDK uses) with a private `COPILOT_HOME`, asks for the account quota and closes it. No terminal or window is opened, no prompt is sent and no model is called. Only the account **login names** are copied into the private home, never a credential: the token stays in the system credential store. The figure is account-wide, so it includes Visual Studio Code and every other Copilot client. It works on every platform and is refreshed at most every 10 minutes.
 
 What it stores: only the resulting numbers, in `%LOCALAPPDATA%\limitly` (so a new window opens with data on screen, and several open panels share one set of calls). `claude auth status` also prints your account e-mail; it is read in memory for the plan name and discarded.
 
@@ -125,7 +125,7 @@ Token counts come from the logs each tool already keeps on your computer: `~/.cl
 
 This section is about the usage numbers; the update check above is the only other thing limitly asks the network for. Child processes run hidden, at low priority, with a hard timeout, and are killed as a tree if they hang. If a CLI changes its output or a call fails, the panel keeps showing the last good data with a warning and backs off before trying again.
 
-Tested with Claude Code 2.1.333, Codex CLI 0.172.0, Antigravity CLI 1.5.21, Grok 2.0.6 and GitHub Copilot CLI 1.0.118 on Windows 11. These are the vendors' own commands rather than a published API, so a future CLI update could change them — `limitly doctor` shows exactly what each source returned.
+Tested with Claude Code 2.1.333, Codex CLI 0.172.0, Antigravity CLI 1.5.21, Grok 2.0.6 and GitHub Copilot CLI 1.0.120 on Windows 11. These are the vendors' own commands rather than a published API, so a future CLI update could change them — `limitly doctor` shows exactly what each source returned.
 
 ## Commands
 
@@ -153,7 +153,6 @@ Needs Go 1.26+. The TUI is built with [Bubble Tea](https://github.com/charmbrace
 
 ## Roadmap
 
-- Copilot on macOS / Linux (needs a pseudo-terminal runner there)
 - macOS / Linux installer script and Homebrew / Scoop / winget packages
 
 ## License

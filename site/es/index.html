@@ -265,8 +265,8 @@
             <span class="meter__pct">37%</span>
           </p>
           <p class="reads">Lee de</p>
-          <code class="reads__cmd"><span class="a-copilot">copilot</span>  (hidden terminal, /usage)</code>
-          <p class="fcard__note">Copilot no tiene un comando para su plan, así que limitly teclea <code>/usage</code> en un terminal oculto con un directorio home privado. Solo Windows, como mucho cada 10 minutos.</p>
+          <code class="reads__cmd"><span class="a-copilot">copilot</span> --headless  (JSON-RPC)</code>
+          <p class="fcard__note">Arranca el servidor JSON-RPC de Copilot CLI (la interfaz del SDK) con un directorio home privado: sin ventanas ni llamadas al modelo. Funciona en todas las plataformas, como mucho cada 10 minutos.</p>
         </article>
       </div>
     </div>
@@ -399,7 +399,7 @@
           <p class="panel__note">Descarga el archivo de tu plataforma desde <a href="https://github.com/MarkDev82/limitly/releases/latest">Releases</a>, compruébalo con <code>checksums.txt</code> y pon el binario en tu PATH.</p>
         </div>
       </div>
-      <p class="panel__note">macOS y Linux: hay archivos para amd64 y arm64, pero de momento solo Windows está probado y tiene instalador. La compatibilidad con GitHub Copilot es solo para Windows.</p>
+      <p class="panel__note">macOS y Linux: hay archivos para amd64 y arm64, pero de momento solo Windows está probado y tiene instalador.</p>
 
       <div class="grid grid--two grid--after">
         <article class="fcard fcard--plain reveal">
@@ -466,7 +466,7 @@
       <div class="faq">
         <details class="reveal">
           <summary>¿Gasta mi cuota?</summary>
-          <p>Solo pide números de uso. En Claude Code, <code>/usage</code> es un comando local, así que no hay llamada al modelo. El <code>-p "/usage"</code> de GitHub Copilot costaría una llamada, así que limitly lee su pantalla interactiva de <code>/usage</code>.</p>
+          <p>Solo pide números de uso. En Claude Code, <code>/usage</code> es un comando local, así que no hay llamada al modelo. En GitHub Copilot, limitly consulta directamente el endpoint RPC de cuota de la CLI, sin prompt ni llamada al modelo.</p>
         </details>
         <details class="reveal">
           <summary>¿Qué lee de mi equipo?</summary>
@@ -478,7 +478,7 @@
         </details>
         <details class="reveal">
           <summary>¿Funciona en macOS y Linux?</summary>
-          <p>Hay archivos de release para macOS y Linux, en amd64 y arm64, pero de momento solo Windows está probado y tiene instalador. La compatibilidad con GitHub Copilot necesita Windows.</p>
+          <p>Hay archivos de release para macOS y Linux, en amd64 y arm64, pero de momento solo Windows está probado y tiene instalador.</p>
         </details>
         <details class="reveal">
           <summary>¿Por qué un límite dice "collecting data"?</summary>

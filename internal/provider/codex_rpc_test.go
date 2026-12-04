@@ -7,15 +7,16 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 )
 
-// TestMain lets the test binary impersonate `codex app-server`.
+// TestMain lets the test binary impersonate `codex app-server` and `copilot --headless`.
 func TestMain(m *testing.M) {
-	if mode := os.Getenv("FAKE_COPILOT_TUI"); mode != "" {
-		fakeCopilotTUI(mode)
+	if mode := os.Getenv("FAKE_COPILOT_RPC"); mode != "" && slices.Contains(os.Args[1:], "--headless") {
+		fakeCopilotServer(mode)
 		os.Exit(0)
 	}
 	if len(os.Args) > 1 && os.Args[1] == "app-server" {
