@@ -32,6 +32,17 @@ func (*Agy) Detect() (string, bool) {
 	})
 }
 
+func agyUsageCmd(bin, logFile, dir string) proc.Cmd {
+	return proc.Cmd{
+		Name: bin,
+		Args: []string{"-p", "/usage", "--output-format", "json", "--log-file", logFile},
+		Dir:  dir,
+		// A quota read must not start agy's background updater. Besides opening
+		// a stray console on Windows, that updater can replace the CLI mid-read.
+		Env: []string{"AGY_CLI_DISABLE_AUTO_UPDATE=true"},
+	}
+}
+
 func (a *Agy) Fetch(ctx context.Context, bin string) (usage.Snapshot, error) {
 	now := time.Now()
 	snap := usage.Snapshot{Provider: a.ID(), FetchedAt: now, Source: "agy -p /usage"}
@@ -40,11 +51,7 @@ func (a *Agy) Fetch(ctx context.Context, bin string) (usage.Snapshot, error) {
 	logFile := filepath.Join(config.CacheDir(), "agy.log")
 	_ = os.Remove(logFile)
 
-	res, err := proc.Run(ctx, 45*time.Second, proc.Cmd{
-		Name: bin,
-		Args: []string{"-p", "/usage", "--output-format", "json", "--log-file", logFile},
-		Dir:  workDir(),
-	})
+	res, err := proc.Run(ctx, 45*time.Second, agyUsageCmd(bin, logFile, workDir()))
 	if err != nil {
 		return snap, fmt.Errorf("agy /usage: %w", err)
 	}
